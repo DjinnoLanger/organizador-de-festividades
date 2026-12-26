@@ -12,7 +12,7 @@ var HOJA_PARTICIPANTES = 'Participantes';
 var HOJA_AVISOS = 'Avisos';               // teléfonos con la app instalada y avisos activados
 // Dirección donde queda la app instalable (GitHub Pages). Cámbiala si usas otra.
 var URL_APP_INSTALABLE = 'https://djinnolanger.github.io/organizador-de-festividades/';   // nombres y WhatsApp: solo los ve el administrador
-var COLUMNAS = ['id', 'orden', 'nombre', 'descripcion', 'fecha', 'hora', 'cupos', 'personas', 'hechoPor', 'hechoEn', 'calificaciones', 'pasos', 'creadaPor', 'grupo', 'estado'];
+var COLUMNAS = ['id', 'orden', 'nombre', 'descripcion', 'fecha', 'hora', 'cupos', 'personas', 'hechoPor', 'hechoEn', 'calificaciones', 'pasos', 'creadaPor', 'grupo', 'momento', 'estado'];
 
 function doGet() {
   libro_();
@@ -67,7 +67,7 @@ function leer_(ss) {
       id: f[0], orden: Number(f[1]) || 0, nombre: f[2], descripcion: f[3], fecha: f[4], hora: f[5],
       cupos: Number(f[6]) || 0,
       personas: f[7] ? f[7].split(',').map(function (p) { return p.trim(); }).filter(String) : [],
-      hechoPor: f[8], hechoEn: f[9], votos: Array.isArray(votos) ? votos : [], pasos: Array.isArray(pasos) ? pasos : [], creadaPor: f[12], grupo: f[13] || f[0]
+      hechoPor: f[8], hechoEn: f[9], votos: Array.isArray(votos) ? votos : [], pasos: Array.isArray(pasos) ? pasos : [], creadaPor: f[12], grupo: f[13] || f[0], momento: momentoDe(f[14], f[5])
     });
   });
   return ordenarComisiones(lista);
@@ -80,7 +80,7 @@ function escribir_(ss, lista) {
   if (!lista.length) return;
   var filas = lista.map(function (c) {
     return [c.id, String(c.orden), c.nombre, c.descripcion, c.fecha, c.hora, String(c.cupos), c.personas.join(', '),
-            c.hechoPor, c.hechoEn, JSON.stringify(c.votos), JSON.stringify(c.pasos || []), c.creadaPor, c.grupo || c.id, NOMBRE_ESTADO[estadoDe(c)]];
+            c.hechoPor, c.hechoEn, JSON.stringify(c.votos), JSON.stringify(c.pasos || []), c.creadaPor, c.grupo || c.id, momentoDe(c.momento, c.hora), NOMBRE_ESTADO[estadoDe(c)]];
   });
   var rango = hoja.getRange(2, 1, filas.length, COLUMNAS.length);
   rango.setNumberFormat('@');   // todo como texto: así "21:00" no se vuelve hora

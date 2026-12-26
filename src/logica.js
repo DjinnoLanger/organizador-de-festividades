@@ -5,12 +5,37 @@
 var LIMITES = { nombre: 40, comision: 60, descripcion: 200, comentario: 100, cupos: 30, paso: 80, pasos: 15, horarios: 20 };
 var DIA_FIESTA = '2026-12-31';
 
-// Ordena por día y hora límite; las que no tienen hora van al final.
+var MOMENTOS = ['Desayuno', 'Almuerzo', 'Cena'];
+
+// Desayuno, Almuerzo o Cena según lo que eligió el administrador, o según la hora.
+function momentoDe(m, hora) {
+  for (var i = 0; i < MOMENTOS.length; i++) if (String(m || '').toLowerCase() === MOMENTOS[i].toLowerCase()) return MOMENTOS[i];
+  var h = parseInt(String(hora || '').split(':')[0], 10);
+  if (isNaN(h)) return 'Cena';
+  return h >= 5 && h < 11 ? 'Desayuno' : h >= 11 && h < 17 ? 'Almuerzo' : 'Cena';
+}
+
+// Día al que pertenece en la lista: una cena que termina de madrugada (antes de las 5) cuenta como la noche anterior.
+function diaDeGrupo(c) {
+  var f = c.fecha || DIA_FIESTA;
+  if (c.hora && c.hora < '05:00' && momentoDe(c.momento, c.hora) === 'Cena') return sumarDia(f, -1);
+  return f;
+}
+
+function sumarDia(f, n) {
+  var d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10) + n));
+  return d.toISOString().slice(0, 10);
+}
+
+// Ordena por día, luego Desayuno / Almuerzo / Cena, luego hora límite (sin hora al final).
 function ordenarComisiones(lista) {
   lista.sort(function (a, b) {
-    var ka = a.hora ? (a.fecha || DIA_FIESTA) + ' ' + a.hora : '9999';
-    var kb = b.hora ? (b.fecha || DIA_FIESTA) + ' ' + b.hora : '9999';
-    if (ka !== kb) return ka < kb ? -1 : 1;
+    var fa = diaDeGrupo(a), fb = diaDeGrupo(b);
+    if (fa !== fb) return fa < fb ? -1 : 1;
+    var ma = MOMENTOS.indexOf(momentoDe(a.momento, a.hora)), mb = MOMENTOS.indexOf(momentoDe(b.momento, b.hora));
+    if (ma !== mb) return ma - mb;
+    var ha = (a.fecha || '') + (a.hora || '99'), hb = (b.fecha || '') + (b.hora || '99');
+    if (ha !== hb) return ha < hb ? -1 : 1;
     return (a.orden || 0) - (b.orden || 0);
   });
   return lista;
@@ -127,7 +152,7 @@ function buscarComision(lista, id) {
 }
 
 function comisionVacia() {
-  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '' };
+  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '', momento: '' };
 }
 
 // Aplica una acción a la lista (la cambia) y devuelve el texto para el historial.
@@ -156,13 +181,14 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
       if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) throw new Error('Un día no es válido.');
       if (hr && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hr)) throw new Error('Una hora no es válida. Usa el formato 21:00.');
       if (!f) f = DIA_FIESTA;
-      if (vistos[f + ' ' + hr]) return;
-      vistos[f + ' ' + hr] = 1;
+      var clave = f + ' ' + hr + ' ' + momentoDe(h && h.momento, hr);
+      if (vistos[clave]) return;
+      vistos[clave] = 1;
       var cp = h.cupos === '' || h.cupos == null ? cupos : Math.max(0, Math.min(LIMITES.cupos, parseInt(h.cupos, 10) || 0));
-      horarios.push({ fecha: f, hora: hr, cupos: cp });
+      horarios.push({ fecha: f, hora: hr, cupos: cp, momento: momentoDe(h.momento, hr) });
     });
     if (horarios.length > LIMITES.horarios) throw new Error('Una tarea puede tener hasta ' + LIMITES.horarios + ' horarios.');
-    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos });
+    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos, momento: momentoDe(d.momento, '') });
     var grupo = d.grupo ? String(d.grupo) : '';
     var existentes = grupo ? lista.filter(function (x) { return (x.grupo || x.id) === grupo; }) : [];
     if (grupo && !existentes.length) throw new Error('Esa tarea ya no existe. Recarga la página.');
@@ -172,6 +198,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
     var usados = [];
     horarios.forEach(function (h) {
       var x = null;
+      existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && e.fecha === h.fecha && e.hora === h.hora && momentoDe(e.momento, e.hora) === h.momento) x = e; });
       existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && e.fecha === h.fecha && e.hora === h.hora) x = e; });
       if (!x) existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && existentes.length === 1 && horarios.length === 1) x = e; });
       if (!x) {
@@ -180,7 +207,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
         lista.push(x);
       }
       usados.push(x);
-      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora;
+      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora; x.momento = h.momento;
       x.pasos = armarPasos(d.pasos, x.pasos);
       if (x.hechoPor && pasosListos(x) < x.pasos.length) { x.hechoPor = ''; x.hechoEn = ''; }
     });
@@ -271,11 +298,6 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
 }
 
 // Tareas de ejemplo para partir; el administrador las cambia.
-function sumarDia(f, n) {
-  var d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10) + n));
-  return d.toISOString().slice(0, 10);
-}
-
 function comisionesIniciales(desde, hasta) {
   desde = desde || DIA_FIESTA; hasta = hasta || sumarDia(desde, 1);
   var dosDias = hasta > desde;
@@ -298,10 +320,10 @@ function comisionesIniciales(desde, hasta) {
     c.id = 'c' + (i + 1); c.orden = i + 1; c.nombre = b[0]; c.descripcion = b[1]; c.cupos = b[4]; c.creadaPor = 'Inicio';
     c.fecha = segundo && dosDias ? sumarDia(desde, 1) : desde;
     c.hora = segundo && !dosDias ? tarde[b[3]] : b[3];
-    c.grupo = c.id;
+    c.grupo = c.id; c.momento = 'Cena';
     c.pasos = b[5].map(function (t, j) { return { id: 'p' + (i + 1) + '-' + (j + 1), texto: t, hechoPor: '', en: '' }; });
     return c;
   });
 }
 
-if (typeof module !== 'undefined') module.exports = { fechaHoraAMs: fechaHoraAMs, desfaseZona: desfaseZona, promedioEstrellas: promedioEstrellas, pasosListos: pasosListos, armarPasos: armarPasos, limiteMs: limiteMs, normalizarTelefono: normalizarTelefono, aplicarAccion: aplicarAccion, ordenarComisiones: ordenarComisiones, estadoDe: estadoDe, comisionesIniciales: comisionesIniciales, limpiarNombre: limpiarNombre, mismoNombre: mismoNombre, NOMBRE_ESTADO: NOMBRE_ESTADO };
+if (typeof module !== 'undefined') module.exports = { diaDeGrupo: diaDeGrupo, MOMENTOS: MOMENTOS, momentoDe: momentoDe, fechaHoraAMs: fechaHoraAMs, desfaseZona: desfaseZona, promedioEstrellas: promedioEstrellas, pasosListos: pasosListos, armarPasos: armarPasos, limiteMs: limiteMs, normalizarTelefono: normalizarTelefono, aplicarAccion: aplicarAccion, ordenarComisiones: ordenarComisiones, estadoDe: estadoDe, comisionesIniciales: comisionesIniciales, limpiarNombre: limpiarNombre, mismoNombre: mismoNombre, NOMBRE_ESTADO: NOMBRE_ESTADO };

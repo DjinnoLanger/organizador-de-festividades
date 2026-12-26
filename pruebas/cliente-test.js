@@ -55,8 +55,7 @@ const marcarTodo = async (n) => { for (const cb of [...tarjeta(n).querySelectorA
     $('bCambiar').click(); await esperar(20);
   }
   ok($('tEvento').textContent === 'Año Nuevo Familia Norambuena' && $('cuando').textContent.includes('31 de diciembre'), 'título del evento y días: ' + $('cuando').textContent);
-  ok(d.querySelectorAll('article.com').length === 10 && d.querySelectorAll('h2.dia').length === 2, '10 tarjetas agrupadas en 2 días');
-  ok(d.querySelectorAll('#dias button').length === 3, 'filtro por día');
+  ok(d.querySelectorAll('article.com').length === 10 && d.querySelectorAll('h2.dia').length === 1 && d.querySelectorAll('h3.momento').length === 1 && d.querySelectorAll('#dias button').length === 3, '10 tarjetas: todas de la cena del 31 (la loza de madrugada también)');
   $('nNombre').value = 'Ana'; $('nTel').value = '123'; $('nOk').click(); await esperar(500);
   ok($('velo').classList.contains('ver') && $('toast').textContent.includes('válido'), 'WhatsApp inválido no pasa');
   $('nTel').value = '9 8765 4321'; $('nOk').click(); await esperar(500);
@@ -105,7 +104,7 @@ const marcarTodo = async (n) => { for (const cb of [...tarjeta(n).querySelectorA
   $('eNom').value = 'Traer el pan'; $('eDesc').value = 'Comprar marraquetas'; d.querySelector('#eHor [data-k=hora]').value = '19:30'; $('ePasos').value = 'Ir a la panadería\n\nPagar';
   $('eMasHor').click(); await esperar(10);
   const filas = d.querySelectorAll('#eHor .hor'); ok(filas.length === 2, 'agrega un segundo horario');
-  filas[1].querySelector('[data-k=fecha]').value = '2027-01-01'; filas[1].querySelector('[data-k=hora]').value = '09:00'; filas[1].querySelector('[data-k=cupos]').value = '3';
+  filas[1].querySelector('[data-k=fecha]').value = '2027-01-01'; filas[1].querySelector('[data-k=hora]').value = '09:00'; filas[1].querySelector('[data-k=cupos]').value = '3'; filas[1].querySelector('[data-k=momento]').value = 'Desayuno';
   $('eOk').click(); await esperar(500);
   const panes = [...d.querySelectorAll('article.com')].filter(a => a.querySelector('h3').textContent.startsWith('Traer el pan'));
   ok(panes.length === 2 && panes[0].querySelector('.rep').textContent.includes('2 veces') && panes[0].querySelectorAll('input[data-paso]').length === 2, 'tarea repetida en 2 horarios con micro tareas');
@@ -124,14 +123,14 @@ const marcarTodo = async (n) => { for (const cb of [...tarjeta(n).querySelectorA
   ok(![...d.querySelectorAll('article.com h3')].some(h => h.textContent.startsWith('Traer el pan')), 'tarea borrada en todos sus horarios');
   btn('Invitar', $('admbar')).click(); await esperar(20); ok($('hoja').textContent.includes('Invitación'), 'botón Invitar'); $('mCerrar').click();
   [...d.querySelectorAll('#dias button')][2].click(); await esperar(20);
-  ok(d.querySelectorAll('article.com').length === 3, 'filtro del 1 de enero: 3 tareas');
+  ok(d.querySelectorAll('article.com').length === 0, 'filtro del 1 de enero: sin tareas (la loza cuenta en la noche del 31)');
   d.querySelector('#dias button').click(); await esperar(20);
   btn('Salir', $('admbar')).click(); await esperar(20); ok($('bNueva').hidden && !$('wsp').textContent, 'salió del admin y se ocultan los números');
   $('bAdmin').click(); await esperar(20); $('aUsu').value = 'Pedro'; $('aPass').value = 'secreto1'; $('aOk').click(); await esperar(500);
   ok($('bNueva').hidden && $('toast').textContent.includes('incorrectos'), 'otro usuario no entra');
   $('aNo').click();
   $('bResumen').click(); await esperar(20);
-  ok($('hoja').textContent.includes('Poner la mesa (hasta las 20:30, jue, 31 dic): Ana, calificada') && $('hoja').textContent.includes('Tareas de Año Nuevo Familia Norambuena'), 'resumen para el grupo');
+  ok($('hoja').textContent.includes('Cena, Poner la mesa (hasta las 20:30, jue, 31 dic): Ana, calificada') && $('hoja').textContent.includes('Tareas de Año Nuevo Familia Norambuena'), 'resumen para el grupo');
   $('mCerrar').click();
   // avisos
   if (S) {

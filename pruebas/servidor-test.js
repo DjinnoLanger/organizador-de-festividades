@@ -69,6 +69,13 @@ e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', da
   horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1 }, { fecha: '2027-01-01', hora: '09:00', cupos: 3 }] } });
 panes = e.comisiones.filter(c => c.grupo === pan.grupo);
 ok(panes[0].cupos === 1 && panes[1].cupos === 3, 'personas distintas por horario');
+ok(panes[0].momento === 'Cena' && panes[1].momento === 'Desayuno', 'comida según la hora si no se elige');
+e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'Comprar marraquetas', cupos: 1, pasos: ['Ir a la panadería', 'Pagar'],
+  horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1, momento: 'Cena' }, { fecha: '2027-01-01', hora: '09:00', cupos: 3, momento: 'Almuerzo' }] } });
+panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+ok(panes[1].momento === 'Almuerzo' && panes[0].personas.join() === 'Tito', 'comida elegida por el admin, sin perder gente');
+const iA = e.comisiones.indexOf(panes[1]), iL = e.comisiones.findIndex(c => c.nombre === 'Lavar la loza');
+ok(iL < iA && ctx.diaDeGrupo(e.comisiones[iL]) === '2026-12-31', 'lavar la loza a la 01:00 cuenta en la cena del 31');
 ok(/incorrect/.test(intenta(() => ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Rosa', nombre: 'Tito' }))), 'solo el admin asigna personas');
 e = ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Rosa', usuario: 'Norambuena', clave: 'secreto1' });
 e = ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Tito', usuario: 'Norambuena', clave: 'secreto1' });

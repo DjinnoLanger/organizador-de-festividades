@@ -40,9 +40,12 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .dia{font:600 22px/1.1 Fredoka,sans-serif;margin:16px 0 0;padding-top:6px;border-top:2px solid var(--line)}
 .dia:first-child{margin-top:0;border-top:0}
 .rep{font-size:13px;color:var(--soft);font-weight:700;margin-left:6px}
-.hor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:6px;align-items:center;margin-top:8px}
-.hor input{padding:10px 6px}
-.horcab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:6px;font-size:13px;color:var(--soft);font-weight:700}
+.hor{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr) auto;gap:6px;align-items:center;margin-top:8px}
+.hor input,.hor select{padding:10px 4px;border:2px solid var(--line);background:var(--card);border-radius:12px;width:100%}
+.horcab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr) auto;gap:6px;font-size:13px;color:var(--soft);font-weight:700}
+.horcab span:last-child{width:62px}
+.momento{font:600 18px/1.1 Fredoka,sans-serif;margin:10px 0 -2px;color:var(--coral)}
+@media(max-width:480px){.hor,.horcab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.horcab{display:none}.hor{border-top:1px solid var(--line);padding-top:8px}}
 .gente .p button{min-height:28px;min-width:28px;padding:0 6px;margin-left:4px;background:transparent;color:inherit;font-size:15px}
 .gente button.mas{min-height:34px;padding:2px 10px;font-size:14px;background:transparent;border:2px dashed var(--line)}
 .hor button{min-height:44px;padding:4px 12px;background:transparent;border:2px solid var(--line)}
@@ -221,12 +224,37 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 var LIMITES = { nombre: 40, comision: 60, descripcion: 200, comentario: 100, cupos: 30, paso: 80, pasos: 15, horarios: 20 };
 var DIA_FIESTA = '2026-12-31';
 
-// Ordena por día y hora límite; las que no tienen hora van al final.
+var MOMENTOS = ['Desayuno', 'Almuerzo', 'Cena'];
+
+// Desayuno, Almuerzo o Cena según lo que eligió el administrador, o según la hora.
+function momentoDe(m, hora) {
+  for (var i = 0; i < MOMENTOS.length; i++) if (String(m || '').toLowerCase() === MOMENTOS[i].toLowerCase()) return MOMENTOS[i];
+  var h = parseInt(String(hora || '').split(':')[0], 10);
+  if (isNaN(h)) return 'Cena';
+  return h >= 5 && h < 11 ? 'Desayuno' : h >= 11 && h < 17 ? 'Almuerzo' : 'Cena';
+}
+
+// Día al que pertenece en la lista: una cena que termina de madrugada (antes de las 5) cuenta como la noche anterior.
+function diaDeGrupo(c) {
+  var f = c.fecha || DIA_FIESTA;
+  if (c.hora && c.hora < '05:00' && momentoDe(c.momento, c.hora) === 'Cena') return sumarDia(f, -1);
+  return f;
+}
+
+function sumarDia(f, n) {
+  var d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10) + n));
+  return d.toISOString().slice(0, 10);
+}
+
+// Ordena por día, luego Desayuno / Almuerzo / Cena, luego hora límite (sin hora al final).
 function ordenarComisiones(lista) {
   lista.sort(function (a, b) {
-    var ka = a.hora ? (a.fecha || DIA_FIESTA) + ' ' + a.hora : '9999';
-    var kb = b.hora ? (b.fecha || DIA_FIESTA) + ' ' + b.hora : '9999';
-    if (ka !== kb) return ka < kb ? -1 : 1;
+    var fa = diaDeGrupo(a), fb = diaDeGrupo(b);
+    if (fa !== fb) return fa < fb ? -1 : 1;
+    var ma = MOMENTOS.indexOf(momentoDe(a.momento, a.hora)), mb = MOMENTOS.indexOf(momentoDe(b.momento, b.hora));
+    if (ma !== mb) return ma - mb;
+    var ha = (a.fecha || '') + (a.hora || '99'), hb = (b.fecha || '') + (b.hora || '99');
+    if (ha !== hb) return ha < hb ? -1 : 1;
     return (a.orden || 0) - (b.orden || 0);
   });
   return lista;
@@ -343,7 +371,7 @@ function buscarComision(lista, id) {
 }
 
 function comisionVacia() {
-  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '' };
+  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '', momento: '' };
 }
 
 // Aplica una acción a la lista (la cambia) y devuelve el texto para el historial.
@@ -372,13 +400,14 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
       if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) throw new Error('Un día no es válido.');
       if (hr && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hr)) throw new Error('Una hora no es válida. Usa el formato 21:00.');
       if (!f) f = DIA_FIESTA;
-      if (vistos[f + ' ' + hr]) return;
-      vistos[f + ' ' + hr] = 1;
+      var clave = f + ' ' + hr + ' ' + momentoDe(h && h.momento, hr);
+      if (vistos[clave]) return;
+      vistos[clave] = 1;
       var cp = h.cupos === '' || h.cupos == null ? cupos : Math.max(0, Math.min(LIMITES.cupos, parseInt(h.cupos, 10) || 0));
-      horarios.push({ fecha: f, hora: hr, cupos: cp });
+      horarios.push({ fecha: f, hora: hr, cupos: cp, momento: momentoDe(h.momento, hr) });
     });
     if (horarios.length > LIMITES.horarios) throw new Error('Una tarea puede tener hasta ' + LIMITES.horarios + ' horarios.');
-    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos });
+    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos, momento: momentoDe(d.momento, '') });
     var grupo = d.grupo ? String(d.grupo) : '';
     var existentes = grupo ? lista.filter(function (x) { return (x.grupo || x.id) === grupo; }) : [];
     if (grupo && !existentes.length) throw new Error('Esa tarea ya no existe. Recarga la página.');
@@ -388,6 +417,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
     var usados = [];
     horarios.forEach(function (h) {
       var x = null;
+      existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && e.fecha === h.fecha && e.hora === h.hora && momentoDe(e.momento, e.hora) === h.momento) x = e; });
       existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && e.fecha === h.fecha && e.hora === h.hora) x = e; });
       if (!x) existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && existentes.length === 1 && horarios.length === 1) x = e; });
       if (!x) {
@@ -396,7 +426,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
         lista.push(x);
       }
       usados.push(x);
-      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora;
+      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora; x.momento = h.momento;
       x.pasos = armarPasos(d.pasos, x.pasos);
       if (x.hechoPor && pasosListos(x) < x.pasos.length) { x.hechoPor = ''; x.hechoEn = ''; }
     });
@@ -487,11 +517,6 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
 }
 
 // Tareas de ejemplo para partir; el administrador las cambia.
-function sumarDia(f, n) {
-  var d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10) + n));
-  return d.toISOString().slice(0, 10);
-}
-
 function comisionesIniciales(desde, hasta) {
   desde = desde || DIA_FIESTA; hasta = hasta || sumarDia(desde, 1);
   var dosDias = hasta > desde;
@@ -514,7 +539,7 @@ function comisionesIniciales(desde, hasta) {
     c.id = 'c' + (i + 1); c.orden = i + 1; c.nombre = b[0]; c.descripcion = b[1]; c.cupos = b[4]; c.creadaPor = 'Inicio';
     c.fecha = segundo && dosDias ? sumarDia(desde, 1) : desde;
     c.hora = segundo && !dosDias ? tarde[b[3]] : b[3];
-    c.grupo = c.id;
+    c.grupo = c.id; c.momento = 'Cena';
     c.pasos = b[5].map(function (t, j) { return { id: 'p' + (i + 1) + '-' + (j + 1), texto: t, hechoPor: '', en: '' }; });
     return c;
   });
@@ -624,6 +649,19 @@ function limite(c) {
   if (!c.hora) return null;
   return msDe(c.fecha || diaBase(), c.hora);
 }
+const MOMENTOS = ['Desayuno', 'Almuerzo', 'Cena'];
+function momentoDe(m, hora) {
+  const v = MOMENTOS.find(x => x.toLowerCase() === String(m || '').toLowerCase());
+  if (v) return v;
+  const h = parseInt(String(hora || '').split(':')[0], 10);
+  if (isNaN(h)) return 'Cena';
+  return h >= 5 && h < 11 ? 'Desayuno' : h >= 11 && h < 17 ? 'Almuerzo' : 'Cena';
+}
+function diaDeGrupo(c) { // una cena que termina de madrugada cuenta como la noche anterior
+  const f = c.fecha || diaBase();
+  if (c.hora && c.hora < '05:00' && momentoDe(c.momento, c.hora) === 'Cena') return partesChile(msDe(f, '12:00') - 864e5).fecha;
+  return f;
+}
 const grupoDe = c => c.grupo || c.id;
 const hermanos = c => datos.comisiones.filter(x => grupoDe(x) === grupoDe(c));
 function textoPlazo(c) {
@@ -676,7 +714,7 @@ function pintarEvento() {
   $('cuando').textContent = e ? (dias.length > 1 ? 'Del ' + nombreDia(e.desde) + ' al ' + nombreDia(e.hasta) : nombreDia(e.desde)) + (e.hora ? ', desde las ' + e.hora : '') + (e.descripcion ? '. ' + e.descripcion : '')
     : 'Todavía no hay un evento. El administrador lo crea.';
   cuenta();
-  const usados = [...new Set(datos.comisiones.map(c => c.fecha).filter(Boolean))].sort();
+  const usados = [...new Set(datos.comisiones.map(diaDeGrupo).filter(Boolean))].sort();
   const lista = [...new Set(dias.concat(usados))].sort();
   if (diaFiltro && !lista.includes(diaFiltro)) diaFiltro = '';
   $('dias').hidden = lista.length < 2;
@@ -710,7 +748,7 @@ function pintarAvance() {
 function visibles() {
   return datos.comisiones.filter(c => {
     const e = estadoDe(c);
-    if (diaFiltro && c.fecha !== diaFiltro) return false;
+    if (diaFiltro && diaDeGrupo(c) !== diaFiltro) return false;
     if (filtro === 'mias') return soyDe(c);
     if (filtro === 'verificar') return c.hechoPor && !soyDe(c) && !c.votos.some(v => igual(v.nombre, yo));
     if (filtro === 'libres') return !c.cupos || c.personas.length < c.cupos;
@@ -765,7 +803,7 @@ function tabla(cs) {
   return `<table><thead><tr><th>Tarea</th><th>Quiénes</th><th>Estado</th></tr></thead><tbody>${cs.map(c => {
     const e = estadoDe(c), llena = c.cupos && c.personas.length >= c.cupos;
     const boton = soyDe(c) ? '' : (!llena ? `<br><button class="pri" data-a="anotar" data-id="${esc(c.id)}">Me anoto</button>` : '');
-    return `<tr><td><b>${esc(c.nombre)}</b>${c.descripcion ? `<br><span class="mini">${esc(c.descripcion)}</span>` : ''}${c.hora ? `<br><span class="mini">${esc(textoPlazo(c))}</span>` : ''}${atrasada(c) ? '<br><span class="est tarde">Atrasada</span>' : ''}</td>
+    return `<tr><td><span class="mini">${esc(nombreDia(diaDeGrupo(c)).split(' ')[0])} · ${momentoDe(c.momento, c.hora)}</span><br><b>${esc(c.nombre)}</b>${c.descripcion ? `<br><span class="mini">${esc(c.descripcion)}</span>` : ''}${c.hora ? `<br><span class="mini">${esc(textoPlazo(c))}</span>` : ''}${atrasada(c) ? '<br><span class="est tarde">Atrasada</span>' : ''}</td>
       <td>${c.personas.length ? c.personas.map(esc).join(', ') : '<span class="mini">Nadie</span>'}${c.cupos ? `<br><span class="mini">${c.personas.length} de ${c.cupos}</span>` : ''}${boton}</td>
       <td><span class="est ${e}">${NOM[e]}</span>${c.pasos.length ? `<br><span class="mini">${c.pasos.filter(x => x.hechoPor).length} de ${c.pasos.length} checks</span>` : ''}${c.votos.length ? `<br><span class="mini">${coma(promedio(c))} de 5 estrellas</span>` : ''}</td></tr>`;
   }).join('')}</tbody></table>`;
@@ -776,10 +814,12 @@ function pintarLista() {
   const vacios = {mias: 'No estás en ninguna comisión todavía. Elige una con «Me anoto».', verificar: 'No hay tareas listas esperando tu calificación.', libres: 'Todas las comisiones están completas.'};
   if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay un evento. El administrador lo crea en «Administrador», abajo.')}</p>`; return; }
   if (filtro === 'tabla') { $('lista').innerHTML = tabla(cs); return; }
-  let dia = null, html = '';
-  const varios = new Set(cs.map(c => c.fecha || '')).size > 1 || diasEvento().length > 1;
+  let dia = null, mom = null, html = '';
+  const varios = new Set(cs.map(diaDeGrupo)).size > 1 || diasEvento().length > 1;
   cs.forEach(c => {
-    if (varios && (c.fecha || '') !== dia) { dia = c.fecha || ''; const t = dia ? nombreDia(dia) : 'Sin día'; html += `<h2 class="dia">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</h2>`; }
+    if (varios && diaDeGrupo(c) !== dia) { dia = diaDeGrupo(c); mom = null; const t = dia ? nombreDia(dia) : 'Sin día'; html += `<h2 class="dia">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</h2>`; }
+    const m = momentoDe(c.momento, c.hora);
+    if (m !== mom) { mom = m; html += `<h3 class="momento">${m}</h3>`; }
     html += tarjeta(c);
   });
   $('lista').innerHTML = html;
@@ -814,7 +854,7 @@ function mensajePara(nombre) {
   if (!faltan.length) return `¡Gracias ${nom}! Tus tareas para ${nombreEvento()} ya están listas.`;
   const lineas = faltan.map(c => {
     const pend = c.pasos.filter(x => !x.hechoPor).map(x => x.texto);
-    return `• ${c.nombre}${c.descripcion ? ': ' + c.descripcion : ''}${c.hora ? ' ' + textoPlazo(c) + '.' : ''}${pend.length ? ' Falta: ' + pend.join(', ') + '.' : ''}`;
+    return `• ${momentoDe(c.momento, c.hora)}, ${c.nombre}${c.descripcion ? ': ' + c.descripcion : ''}${c.hora ? ' ' + textoPlazo(c) + '.' : ''}${pend.length ? ' Falta: ' + pend.join(', ') + '.' : ''}`;
   });
   return `Hola ${nom}, te recuerdo ${faltan.length === 1 ? 'tu tarea' : 'tus tareas'} para ${nombreEvento()}:\n${lineas.join('\n')}\n\nVe marcando los checks en la app: ${urlApp()}`;
 }
@@ -935,33 +975,34 @@ function editar(c) {
   const nueva = !c;
   const grupo = c ? hermanos(c) : [];
   c = c || {id: '', nombre: '', descripcion: '', cupos: 1, pasos: []};
-  let horarios = nueva ? [{fecha: diaBase(), hora: '', cupos: 1}] : grupo.map(x => ({fecha: x.fecha || diaBase(), hora: x.hora || '', cupos: x.cupos}));
+  let horarios = nueva ? [{fecha: diaBase(), hora: '', cupos: 1, momento: 'Cena'}] : grupo.map(x => ({fecha: x.fecha || diaBase(), hora: x.hora || '', cupos: x.cupos, momento: momentoDe(x.momento, x.hora)}));
   const e = ev();
   const filaHor = (h, i) => `<div class="hor" data-i="${i}">
       <input type="date" aria-label="Día" min="${esc(e.desde)}" max="${esc(e.hasta)}" value="${esc(h.fecha)}" data-k="fecha">
+      <select aria-label="Comida" data-k="momento">${MOMENTOS.map(m => `<option${momentoDe(h.momento, h.hora) === m ? ' selected' : ''}>${m}</option>`).join('')}</select>
       <input type="time" aria-label="Hora límite" value="${esc(h.hora)}" data-k="hora">
       <input type="number" aria-label="Personas para este horario" min="0" max="30" inputmode="numeric" value="${esc(h.cupos)}" data-k="cupos">
       <button type="button" data-quitar="${i}" aria-label="Quitar este horario">Quitar</button></div>`;
   abrir(`<h2>${nueva ? 'Nueva tarea' : 'Editar tarea'}</h2>
     <label for="eNom">Tarea (nombre general)</label><input id="eNom" maxlength="60" value="${esc(c.nombre)}" placeholder="Por ejemplo: Traer el pan">
     <label for="eDesc">Descripción: qué significa esta tarea</label><textarea id="eDesc" rows="3" maxlength="200">${esc(c.descripcion)}</textarea>
-    <label>Días, horas límite y personas</label>
-    <div class="horcab"><span>Día</span><span>Hora</span><span>Personas</span><span></span></div>
+    <label>Día, comida, hora límite y personas</label>
+    <div class="horcab"><span>Día</span><span>Comida</span><span>Hora</span><span>Personas</span><span></span></div>
     <div id="eHor"></div>
     <div class="fila"><button class="sut" type="button" id="eMasHor">Agregar otro día u hora</button></div>
-    <p class="mini">Si la tarea se repite (por ejemplo, lavar la loza cada noche), agrega un horario por vez. Cada horario tiene sus propias personas y checks, y su propio número de personas (0 = sin límite). Deja la hora vacía si no tiene hora.</p>
+    <p class="mini">Elige si la tarea es del desayuno, el almuerzo o la cena. Si se repite (por ejemplo, lavar la loza después de cada comida), agrega una fila por vez. Cada horario tiene sus propias personas y checks, y su propio número de personas (0 = sin límite). Deja la hora vacía si no tiene hora.</p>
     <label for="ePasos">Micro tareas (una por línea)</label>
     <textarea id="ePasos" rows="5" placeholder="Mantel&#10;Platos y cubiertos&#10;Copas">${esc((c.pasos || []).map(x => x.texto).join('\n'))}</textarea>
     <p class="mini">Quienes estén en la tarea marcan cada una con un check. Hasta 15.</p>
     <div class="fila"><button class="pri" id="eOk">Guardar</button><button class="sut" id="eNo">Cancelar</button></div>
     ${nueva ? '' : `<div class="fila">${grupo.length > 1 ? '<button class="sut" id="eBorrarUno">Borrar solo este horario</button>' : ''}<button class="sut" id="eBorrar">Borrar la tarea${grupo.length > 1 ? ' en todos sus horarios' : ''}</button></div>`}`);
-  const leerHor = () => { horarios = [...$('eHor').querySelectorAll('.hor')].map(r => ({fecha: r.querySelector('[data-k=fecha]').value, hora: r.querySelector('[data-k=hora]').value, cupos: r.querySelector('[data-k=cupos]').value})); };
+  const leerHor = () => { horarios = [...$('eHor').querySelectorAll('.hor')].map(r => ({fecha: r.querySelector('[data-k=fecha]').value, hora: r.querySelector('[data-k=hora]').value, cupos: r.querySelector('[data-k=cupos]').value, momento: r.querySelector('[data-k=momento]').value})); };
   const pintarHor = () => {
     $('eHor').innerHTML = horarios.map(filaHor).join('');
     $('eHor').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leerHor(); if (horarios.length > 1) { horarios.splice(+b.dataset.quitar, 1); pintarHor(); } else toast('La tarea necesita al menos un día.'); });
   };
   pintarHor();
-  $('eMasHor').onclick = () => { leerHor(); if (horarios.length >= 20) { toast('Hasta 20 horarios.'); return; } const u = horarios[horarios.length - 1] || {fecha: diaBase(), hora: ''}; horarios.push({fecha: u.fecha, hora: u.hora, cupos: u.cupos}); pintarHor(); };
+  $('eMasHor').onclick = () => { leerHor(); if (horarios.length >= 20) { toast('Hasta 20 horarios.'); return; } const u = horarios[horarios.length - 1] || {fecha: diaBase(), hora: ''}; horarios.push({fecha: u.fecha, hora: u.hora, cupos: u.cupos, momento: u.momento}); pintarHor(); };
   $('eNo').onclick = cerrar;
   $('eOk').onclick = () => {
     leerHor();
@@ -1182,7 +1223,7 @@ function resumen() {
   const cs = datos.comisiones;
   const lineas = cs.map(c => {
     const e = estadoDe(c);
-    return `• ${c.nombre}${c.hora ? ' (' + textoPlazo(c).toLowerCase() + ')' : ''}: ${c.personas.length ? c.personas.join(', ') : 'falta gente'}, ${NOM[e].toLowerCase()}`;
+    return `• ${momentoDe(c.momento, c.hora)}, ${c.nombre}${c.hora ? ' (' + textoPlazo(c).toLowerCase() + ')' : ''}: ${c.personas.length ? c.personas.join(', ') : 'falta gente'}, ${NOM[e].toLowerCase()}`;
   });
   const libres = cs.filter(c => !c.personas.length).length;
   const texto = `Tareas de ${nombreEvento()}\n\n${lineas.join('\n')}\n\n${libres ? `Quedan ${libres} sin gente. ` : ''}Anótense y marquen lo que hagan aquí: ${urlApp()}`;
