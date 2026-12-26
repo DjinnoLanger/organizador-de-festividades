@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organizador de festividades (prueba)</title>
+<meta name="claude:search" content="Organizador de festividades: app para repartir las tareas de un evento familiar de uno a cinco días, como una cena de Año Nuevo. El administrador crea el evento, las tareas con sus horarios y micro tareas, e invita por enlace. Cada persona se anota, marca los checks y los demás califican con estrellas. Tiene cuenta regresiva, vista por día y en tabla, y avisos por calendario, WhatsApp, mensaje de texto o notificación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbf2e2,#231429);--ink:light-dark(#2b1830,#f7ead6);--soft:light-dark(#6d5560,#c9b2bd);
+ --card:light-dark(#ffffff,#311d38);--line:light-dark(#ecdcc6,#4a3150);
+ --hero:#2b1830;--heroInk:#f7ead6;--gold:#f2c36b;--coral:light-dark(#d9383f,#ff7a73);
+ --ok:light-dark(#1f7a4d,#6fd39d);--okbg:light-dark(#dff3e7,#1f3d2c);
+ --wait:light-dark(#a05a00,#ffc46b);--waitbg:light-dark(#fff0d6,#46341a);
+ --no:light-dark(#b3261e,#ff8f86);--nobg:light-dark(#fde3e0,#4b2226);
+ --free:light-dark(#5a4a8a,#b9a8ff);--freebg:light-dark(#ece7ff,#2f2a4e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:800;background:var(--line);color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--coral);color:#fff}
+button.ok{background:var(--ok);color:#fff}
+button.no{background:var(--no);color:#fff}
+button.sut{background:transparent;border:2px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+input,textarea{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+label{font-weight:700;display:block;margin:12px 0 4px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--hero);color:var(--heroInk);padding:22px 0 26px;position:relative;overflow:hidden}
+header svg.fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+header .wrap{position:relative}
+header h1{font-size:clamp(30px,8vw,46px);max-width:16ch}
+header .app{margin:0 0 6px;font-size:14px;font-weight:800;color:var(--gold)}
+header .cuando{margin:8px 0 0;font-weight:700}
+.dia{font:600 22px/1.1 Fredoka,sans-serif;margin:16px 0 0;padding-top:6px;border-top:2px solid var(--line)}
+.dia:first-child{margin-top:0;border-top:0}
+.rep{font-size:13px;color:var(--soft);font-weight:700;margin-left:6px}
+.hor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.hor button{min-height:44px;padding:4px 12px;background:transparent;border:2px solid var(--line)}
+.inv{word-break:break-all;background:var(--bg);border-radius:10px;padding:10px;font-weight:700;font-size:15px}
+.ck{display:flex;gap:10px;align-items:center;font-weight:600}.ck input{width:24px;height:24px}
+.cuenta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.cuenta div{background:rgba(255,255,255,.09);border-radius:14px;padding:8px 12px;text-align:center;min-width:64px}
+.cuenta b{display:block;font:700 26px/1 Fredoka,sans-serif;color:var(--gold)}
+.cuenta span{font-size:13px}
+.hola{margin-top:14px;font-size:15px}
+.hola button{min-height:36px;padding:4px 10px;background:rgba(255,255,255,.14);color:var(--heroInk);font-size:14px;margin-left:6px}
+.avance{background:var(--card);border-radius:18px;padding:16px;margin:-14px 0 14px;position:relative;box-shadow:0 6px 20px rgba(43,24,48,.12)}
+.avance h2{font-size:20px}
+.barra{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--line);margin:10px 0 8px}
+.barra i{display:block;height:100%}
+.ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--soft)}
+.ley b{color:var(--ink)}
+.filtros{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.filtros button{flex:none;background:var(--card);border:2px solid var(--line);min-height:40px;font-size:15px}
+.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lista{display:grid;gap:12px}
+.com{background:var(--card);border-radius:18px;padding:14px 16px;border-left:8px solid var(--free)}
+.com.pendiente{border-color:var(--wait)}.com.hecha{border-color:var(--gold)}.com.calificada{border-color:var(--ok)}
+.com.mia{box-shadow:0 0 0 2px var(--coral) inset}
+.cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.com h3{font-size:21px}
+.est{flex:none;font-size:13px;font-weight:800;border-radius:20px;padding:3px 10px}
+.est.sin_gente{background:var(--freebg);color:var(--free)}.est.pendiente{background:var(--waitbg);color:var(--wait)}
+.est.hecha{background:var(--waitbg);color:var(--wait)}.est.calificada{background:var(--okbg);color:var(--ok)}
+.est.tarde{background:var(--nobg);color:var(--no)}
+.desc{margin:6px 0 0;color:var(--soft)}
+.hora{font-size:14px;font-weight:700;margin-top:4px}
+.gente{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gente .p{background:var(--bg);border-radius:20px;padding:3px 10px;font-weight:700;font-size:15px}
+.gente .p.yo{background:var(--coral);color:#fff}
+.gente small{color:var(--soft)}
+.votos{margin:10px 0 0;padding:0;list-style:none;font-size:15px}
+.votos li{padding:3px 0}
+.votos .e,.prom .e{color:#d99a1e;letter-spacing:1px;font-weight:800}
+.prom{margin-top:10px;font-weight:800}
+.estrellas{display:flex;gap:6px;margin:10px 0}
+.estrellas button{font-size:30px;line-height:1;min-width:48px;min-height:48px;padding:0;background:var(--bg);color:#c9b2bd}
+.estrellas button.on{color:#d99a1e}
+.acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acc button{flex:1 1 auto}
+.nota{font-size:14px;color:var(--soft);margin-top:8px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+td button{min-height:36px;padding:4px 10px;font-size:14px}
+.abajo{display:grid;gap:10px;margin:18px 0}
+.abajo button{width:100%}
+.nov{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:30px}
+.nov h2{font-size:19px;margin-bottom:6px}
+.nov ol{margin:0;padding:0;list-style:none;font-size:15px}
+.nov li{padding:5px 0;border-bottom:1px solid var(--line)}
+.nov li:last-child{border:0}
+.nov time{color:var(--soft);font-size:13px;display:block}
+.aviso{position:sticky;top:0;z-index:5;background:var(--gold);color:#2b1830;font-weight:700;padding:8px 16px;text-align:center;font-size:15px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;max-width:92vw;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.ver{opacity:1}
+.velo{position:fixed;inset:0;background:rgba(20,10,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.velo.ver{display:flex}
+.hoja{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+.hoja h2{font-size:23px;margin-bottom:6px}
+.hoja .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hoja .fila button{flex:1 1 auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{background:var(--bg);min-height:40px}
+.enl{display:grid;gap:8px;margin-top:12px}
+.enl a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:800;text-decoration:none;color:#fff}
+.enl .cal{background:#2f6fde}.enl .wa{background:#1f8f4e}.enl .sms{background:#5a4a8a}
+.mini{font-size:14px;color:var(--soft)}
+.vacio{text-align:center;color:var(--soft);padding:24px 0}
+.plazo{display:inline-block;font-size:14px;font-weight:800;margin-top:6px;background:var(--bg);border-radius:8px;padding:2px 8px}
+.plazo.tarde{background:var(--nobg);color:var(--no)}
+.admbar{background:var(--gold);color:#2b1830;border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admbar b{flex:1 1 180px}
+.admbar button{min-height:40px;background:#2b1830;color:#f7ead6;font-size:15px}
+.pie{text-align:center;margin:0 0 28px}
+.pie button{background:transparent;color:var(--soft);font-weight:700;text-decoration:underline;min-height:44px}
+.pasos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.pasos label{display:flex;gap:10px;align-items:center;margin:0;font-weight:600;min-height:40px;cursor:pointer}
+.pasos input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin:0}
+.pasos .quien{font-size:13px;color:var(--soft);font-weight:600}
+.pasos .listo span.t{text-decoration:line-through;color:var(--soft)}
+.pasos input:disabled+span{opacity:.85}
+.mbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:10px}
+.mbar i{display:block;height:100%;background:var(--ok)}
+.avi{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.avi h2{font-size:21px;margin-bottom:6px}
+.avi ol{margin:8px 0;padding-left:22px}.avi li{margin:6px 0}
+.avi .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.avi a.inst{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none}
+.listo-ok{color:var(--ok);font-weight:800}
+.ico{display:inline-block;vertical-align:-4px}
+.wsp{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.wsp h2{font-size:21px}
+.per{border-top:1px solid var(--line);padding:12px 0}
+.per:first-of-type{border-top:0}
+.per .tel{font-size:15px;color:var(--soft)}
+.per ul{margin:6px 0 8px;padding-left:20px;font-size:15px}
+.per .bot{display:flex;flex-wrap:wrap;gap:8px}
+.per a.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:800;text-decoration:none}
+.per button{min-height:44px;background:transparent;border:2px solid var(--line);font-size:14px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(min-width:700px){.velo{align-items:center}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="aviso" id="aviso" hidden></div>
+<header>
+ <svg class="fw" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <g stroke="#f2c36b" stroke-width="3" stroke-linecap="round">
+   <path d="M330 60l0-26M330 60l18-18M330 60l26 0M330 60l18 18M330 60l0 26M330 60l-18 18M330 60l-26 0M330 60l-18-18"/>
+  </g>
+  <g stroke="#ff7a73" stroke-width="2.5" stroke-linecap="round">
+   <path d="M372 132l0-18M372 132l13-13M372 132l18 0M372 132l13 13M372 132l0 18M372 132l-13 13M372 132l-18 0M372 132l-13-13"/>
+  </g>
+  <g fill="#f7ead6"><circle cx="280" cy="30" r="2"/><circle cx="300" cy="120" r="2.5"/><circle cx="390" cy="40" r="2"/><circle cx="250" cy="90" r="1.5"/><circle cx="350" cy="175" r="2"/></g>
+ </svg>
+ <div class="wrap">
+  <p class="app">Organizador de festividades</p>
+  <h1 id="tEvento">Organizador de festividades</h1>
+  <p class="cuando" id="cuando"></p>
+  <div class="cuenta" id="cuenta" aria-live="off"></div>
+  <div class="hola" id="hola"></div>
+ </div>
+</header>
+
+<main class="wrap">
+ <section class="avance" aria-labelledby="tAv">
+  <h2 id="tAv">Cargando las tareas…</h2>
+  <div class="barra" id="barra"></div>
+  <div class="ley" id="ley"></div>
+ </section>
+
+ <div class="filtros" role="toolbar" aria-label="Qué mostrar">
+  <button data-f="todas" aria-pressed="true">Todas</button>
+  <button data-f="mias" aria-pressed="false">Las mías</button>
+  <button data-f="verificar" aria-pressed="false">Por calificar</button>
+  <button data-f="libres" aria-pressed="false">Con cupo</button>
+  <button data-f="tabla" aria-pressed="false">Ver como tabla</button>
+ </div>
+ <div class="filtros" id="dias" role="toolbar" aria-label="Qué día mostrar"></div>
+
+ <div id="admbar"></div>
+ <div id="wsp"></div>
+ <div id="lista" class="lista"></div>
+
+ <div class="abajo">
+  <button class="pri" id="bNueva" hidden>Agregar una tarea</button>
+  <button class="sut" id="bResumen">Mandar el resumen al grupo</button>
+ </div>
+
+ <section class="avi" id="avisos" aria-labelledby="tAvi"></section>
+
+ <section class="nov">
+  <h2>Novedades</h2>
+  <ol id="nov"><li class="mini">Todavía no hay cambios.</li></ol>
+  <p class="mini" id="actualizado"></p>
+ </section>
+ <div class="pie"><button id="bAdmin">Administrador</button></div>
+</main>
+
+<div class="velo" id="velo" role="dialog" aria-modal="true"><div class="hoja" id="hoja"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<div style="background:#5a4a8a;color:#fff;font-weight:700;text-align:center;padding:8px 14px;font-size:15px">Modo prueba: los cambios quedan solo en este navegador. La versión real se comparte entre todos. <a href="index.html" style="color:#fff">Volver a los pasos</a></div>
+<script>
+// ============================================================
+//  REGLAS DE LAS COMISIONES (las usa el servidor y el modo prueba)
+// ============================================================
+
+var LIMITES = { nombre: 40, comision: 60, descripcion: 200, comentario: 100, cupos: 30, paso: 80, pasos: 15, horarios: 20 };
+var DIA_FIESTA = '2026-12-31';
+
+// Ordena por día y hora límite; las que no tienen hora van al final.
+function ordenarComisiones(lista) {
+  lista.sort(function (a, b) {
+    var ka = a.hora ? (a.fecha || DIA_FIESTA) + ' ' + a.hora : '9999';
+    var kb = b.hora ? (b.fecha || DIA_FIESTA) + ' ' + b.hora : '9999';
+    if (ka !== kb) return ka < kb ? -1 : 1;
+    return (a.orden || 0) - (b.orden || 0);
+  });
+  return lista;
+}
+
+function limpiarTexto(s, max) {
+  return String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+// Los nombres no llevan comas, porque en la planilla se separan con comas.
+function limpiarNombre(s) {
+  return limpiarTexto(String(s == null ? '' : s).replace(/[,;]/g, ' '), LIMITES.nombre);
+}
+
+function claveNombre(s) {
+  return limpiarNombre(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function mismoNombre(a, b) { return claveNombre(a) === claveNombre(b); }
+
+function estaEn(lista, nombre) {
+  for (var i = 0; i < lista.length; i++) if (mismoNombre(lista[i], nombre)) return true;
+  return false;
+}
+
+// sin_gente | pendiente | hecha (por calificar) | calificada
+function estadoDe(c) {
+  if (!c.hechoPor) return c.personas.length ? 'pendiente' : 'sin_gente';
+  return c.votos.length ? 'calificada' : 'hecha';
+}
+
+// Promedio de estrellas (1 a 5) con un decimal, o 0 si nadie ha calificado.
+function promedioEstrellas(c) {
+  if (!c.votos.length) return 0;
+  var t = 0;
+  for (var i = 0; i < c.votos.length; i++) t += Number(c.votos[i].estrellas) || 0;
+  return Math.round(t / c.votos.length * 10) / 10;
+}
+
+var NOMBRE_ESTADO = {
+  sin_gente: 'Sin gente', pendiente: 'Pendiente', hecha: 'Lista, por calificar', calificada: 'Calificada'
+};
+
+// WhatsApp: devuelve solo dígitos con código de país (Chile por defecto), o '' si viene vacío.
+function normalizarTelefono(t) {
+  var crudo = String(t == null ? '' : t).trim();
+  if (!crudo) return '';
+  var d = crudo.replace(/\D/g, '');
+  if (crudo.charAt(0) !== '+' && d.indexOf('00') === 0) d = d.slice(2);
+  else if (crudo.charAt(0) !== '+') {
+    if (d.length === 9 && d.charAt(0) === '9') d = '56' + d;        // 9 1234 5678
+    else if (d.length === 8) d = '569' + d;                          // 1234 5678
+    else if (d.length === 10 && d.indexOf('09') === 0) d = '56' + d.slice(1);
+  }
+  if (d.length < 10 || d.length > 15) throw new Error('El número de WhatsApp no parece válido. Escríbelo así: +56 9 1234 5678');
+  return d;
+}
+
+var ZONA_HORARIA = 'America/Santiago';
+
+// Minutos de diferencia entre la hora de la zona y UTC en ese momento (Chile: -180 en verano, -240 en invierno).
+function desfaseZona(ms, zona) {
+  try {
+    var p = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: zona || ZONA_HORARIA, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(ms / 60000) * 60000) / 60000);
+  } catch (e) { return -180; }
+}
+
+// Día "2026-12-31" y hora "21:00" en Chile -> milisegundos.
+function fechaHoraAMs(fecha, hora) {
+  var f = String(fecha).split('-'), h = String(hora).split(':');
+  var comoUtc = Date.UTC(+f[0], +f[1] - 1, +f[2], +h[0], +h[1]);
+  var t = comoUtc - desfaseZona(comoUtc) * 60000;
+  return comoUtc - desfaseZona(t) * 60000;
+}
+
+// Hora límite en milisegundos, o 0 si no tiene hora.
+function limiteMs(c) {
+  if (!c.hora) return 0;
+  return fechaHoraAMs(c.fecha || DIA_FIESTA, c.hora);
+}
+
+function nuevaId() {
+  return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// Micro tareas: [{id, texto, hechoPor, en}]
+function pasosListos(c) {
+  var n = 0;
+  for (var i = 0; i < c.pasos.length; i++) if (c.pasos[i].hechoPor) n++;
+  return n;
+}
+
+// Arma la lista de micro tareas desde los textos del administrador, sin perder los checks que ya estaban.
+function armarPasos(textos, anteriores) {
+  var out = [], vistos = {};
+  (Array.isArray(textos) ? textos : String(textos || '').split('\n')).forEach(function (t) {
+    t = limpiarTexto(String(t).replace(/^\s*[-•*·]\s*/, ''), LIMITES.paso);
+    if (!t || vistos[t.toLowerCase()] || out.length >= LIMITES.pasos) return;
+    vistos[t.toLowerCase()] = 1;
+    var previo = null;
+    (anteriores || []).forEach(function (p) { if (p.texto.toLowerCase() === t.toLowerCase()) previo = p; });
+    out.push(previo ? { id: previo.id, texto: t, hechoPor: previo.hechoPor, en: previo.en }
+                    : { id: 'p' + Math.random().toString(36).slice(2, 8), texto: t, hechoPor: '', en: '' });
+  });
+  return out;
+}
+
+function buscarComision(lista, id) {
+  for (var i = 0; i < lista.length; i++) if (lista[i].id === id) return lista[i];
+  throw new Error('Esa comisión ya no existe. Recarga la página.');
+}
+
+function comisionVacia() {
+  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '' };
+}
+
+// Aplica una acción a la lista (la cambia) y devuelve el texto para el historial.
+function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
+  accion = accion || {};
+  var tipo = String(accion.tipo || '');
+  var quien = limpiarNombre(accion.nombre);
+  if (!quien) throw new Error('Escribe tu nombre antes de hacer cambios.');
+  var c, i;
+
+  if (tipo === 'guardar' || tipo === 'borrar') {
+    if (!esAdmin) throw new Error('Solo el administrador puede agregar, cambiar o borrar tareas.');
+  }
+
+  if (tipo === 'guardar') {
+    var d = accion.datos || {};
+    var nombre = limpiarTexto(d.nombre, LIMITES.comision);
+    if (!nombre) throw new Error('La tarea necesita un nombre.');
+    var desc = limpiarTexto(d.descripcion, LIMITES.descripcion);
+    var cupos = Math.max(0, Math.min(LIMITES.cupos, parseInt(d.cupos, 10) || 0));
+    // Horarios: la misma tarea puede repetirse en varios días y horas.
+    var horarios = [], vistos = {};
+    (Array.isArray(d.horarios) ? d.horarios : [{ fecha: d.fecha, hora: d.hora }]).forEach(function (h) {
+      var f = limpiarTexto(h && h.fecha, 10), hr = limpiarTexto(h && h.hora, 5);
+      if (!f && !hr) return;
+      if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f)) throw new Error('Un día no es válido.');
+      if (hr && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hr)) throw new Error('Una hora no es válida. Usa el formato 21:00.');
+      if (!f) f = DIA_FIESTA;
+      if (vistos[f + ' ' + hr]) return;
+      vistos[f + ' ' + hr] = 1;
+      horarios.push({ fecha: f, hora: hr });
+    });
+    if (horarios.length > LIMITES.horarios) throw new Error('Una tarea puede tener hasta ' + LIMITES.horarios + ' horarios.');
+    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '' });
+    var grupo = d.grupo ? String(d.grupo) : '';
+    var existentes = grupo ? lista.filter(function (x) { return (x.grupo || x.id) === grupo; }) : [];
+    if (grupo && !existentes.length) throw new Error('Esa tarea ya no existe. Recarga la página.');
+    if (!grupo) grupo = nuevaId();
+    var orden = 0;
+    for (i = 0; i < lista.length; i++) orden = Math.max(orden, lista[i].orden || 0);
+    var usados = [];
+    horarios.forEach(function (h) {
+      var x = null;
+      existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && e.fecha === h.fecha && e.hora === h.hora) x = e; });
+      if (!x) existentes.forEach(function (e) { if (!x && usados.indexOf(e) < 0 && existentes.length === 1 && horarios.length === 1) x = e; });
+      if (!x) {
+        x = comisionVacia();
+        x.id = nuevaId() + usados.length; x.orden = ++orden; x.creadaPor = quien; x.grupo = grupo;
+        lista.push(x);
+      }
+      usados.push(x);
+      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = cupos; x.fecha = h.fecha; x.hora = h.hora;
+      x.pasos = armarPasos(d.pasos, x.pasos);
+      if (x.hechoPor && pasosListos(x) < x.pasos.length) { x.hechoPor = ''; x.hechoEn = ''; }
+    });
+    existentes.forEach(function (e) { if (usados.indexOf(e) < 0) lista.splice(lista.indexOf(e), 1); });
+    ordenarComisiones(lista);
+    var n = horarios.length > 1 ? ' (' + horarios.length + ' horarios)' : '';
+    return (existentes.length ? 'El administrador cambió la tarea «' : 'El administrador agregó la tarea «') + nombre + '»' + n;
+  }
+
+  if (tipo === 'borrar' && accion.grupo) {
+    var g = String(accion.grupo), antes = lista.length, nom = '';
+    for (i = lista.length - 1; i >= 0; i--) if ((lista[i].grupo || lista[i].id) === g) { nom = lista[i].nombre; lista.splice(i, 1); }
+    if (lista.length === antes) throw new Error('Esa tarea ya no existe. Recarga la página.');
+    return 'El administrador borró la tarea «' + nom + '» en todos sus horarios';
+  }
+
+  c = buscarComision(lista, String(accion.id || ''));
+
+  if (tipo === 'borrar') {
+    lista.splice(lista.indexOf(c), 1);
+    return 'El administrador borró «' + c.nombre + '»' + (c.hora ? ' de las ' + c.hora : '');
+  }
+  if (tipo === 'anotar') {
+    if (estaEn(c.personas, quien)) throw new Error('Ya estás en «' + c.nombre + '».');
+    if (c.cupos && c.personas.length >= c.cupos) throw new Error('«' + c.nombre + '» ya está completa.');
+    c.personas.push(quien);
+    return quien + ' se anotó en «' + c.nombre + '»';
+  }
+  if (tipo === 'salir') {
+    if (!estaEn(c.personas, quien)) throw new Error('No estás en «' + c.nombre + '».');
+    c.personas = c.personas.filter(function (p) { return !mismoNombre(p, quien); });
+    if (!c.personas.length) { c.hechoPor = ''; c.hechoEn = ''; c.votos = []; }
+    return quien + ' salió de «' + c.nombre + '»';
+  }
+  if (tipo === 'paso') {
+    if (!estaEn(c.personas, quien)) throw new Error('Solo quienes están en «' + c.nombre + '» pueden marcar sus checks.');
+    var paso = null;
+    for (i = 0; i < c.pasos.length; i++) if (c.pasos[i].id === String(accion.paso)) paso = c.pasos[i];
+    if (!paso) throw new Error('Esa micro tarea ya no existe. Recarga la página.');
+    if (accion.ok) {
+      paso.hechoPor = quien; paso.en = ahoraIso;
+      if (!c.hechoPor && pasosListos(c) === c.pasos.length) {
+        c.hechoPor = quien; c.hechoEn = ahoraIso;
+        return quien + ' marcó «' + paso.texto + '» y terminó «' + c.nombre + '»';
+      }
+      return quien + ' marcó «' + paso.texto + '» en «' + c.nombre + '»';
+    }
+    paso.hechoPor = ''; paso.en = '';
+    c.hechoPor = ''; c.hechoEn = '';
+    return quien + ' desmarcó «' + paso.texto + '» en «' + c.nombre + '»';
+  }
+  if (tipo === 'hecho') {   // para tareas sin micro tareas
+    if (!estaEn(c.personas, quien)) throw new Error('Solo quienes están en «' + c.nombre + '» pueden marcarla como hecha.');
+    if (pasosListos(c) < c.pasos.length) throw new Error('Faltan ' + (c.pasos.length - pasosListos(c)) + ' checks por marcar en «' + c.nombre + '».');
+    c.hechoPor = quien; c.hechoEn = ahoraIso;
+    return quien + ' marcó «' + c.nombre + '» como hecha';
+  }
+  if (tipo === 'deshacer') {
+    if (!estaEn(c.personas, quien)) throw new Error('Solo quienes están en «' + c.nombre + '» pueden cambiarla.');
+    c.hechoPor = ''; c.hechoEn = '';
+    return quien + ' volvió a dejar «' + c.nombre + '» como pendiente';
+  }
+  if (tipo === 'calificar') {
+    if (!c.hechoPor) throw new Error('«' + c.nombre + '» todavía no está terminada.');
+    if (estaEn(c.personas, quien)) throw new Error('No puedes calificar tu propia tarea. Le toca a otra persona.');
+    var estrellas = parseInt(accion.estrellas, 10) || 0;
+    if (estrellas < 0 || estrellas > 5) throw new Error('La calificación va de 1 a 5 estrellas.');
+    c.votos = c.votos.filter(function (v) { return !mismoNombre(v.nombre, quien); });
+    if (!estrellas) return quien + ' quitó su calificación de «' + c.nombre + '»';
+    c.votos.push({ nombre: quien, estrellas: estrellas, comentario: limpiarTexto(accion.comentario, LIMITES.comentario), en: ahoraIso });
+    return quien + ' le dio ' + estrellas + (estrellas === 1 ? ' estrella' : ' estrellas') + ' a «' + c.nombre + '»';
+  }
+  throw new Error('No entendí esa acción.');
+}
+
+// Tareas de ejemplo para partir; el administrador las cambia.
+function sumarDia(f, n) {
+  var d = new Date(Date.UTC(+f.slice(0, 4), +f.slice(5, 7) - 1, +f.slice(8, 10) + n));
+  return d.toISOString().slice(0, 10);
+}
+
+function comisionesIniciales(desde, hasta) {
+  desde = desde || DIA_FIESTA; hasta = hasta || sumarDia(desde, 1);
+  var dosDias = hasta > desde;
+  var tarde = { '01:00': '23:00', '01:30': '23:30', '02:00': '23:50' };
+  var base = [
+    ['Bebidas y hielo', 'Que las bebidas estén heladas y haya hielo suficiente.', '2026-12-31', '20:00', 1, ['Comprar bebidas y jugos', 'Dejarlas en el refrigerador', 'Comprar o preparar hielo']],
+    ['Música', 'Armar la lista de canciones para la noche.', '2026-12-31', '20:00', 1, ['Armar la lista de canciones', 'Probar el parlante', 'Dejar el cargador a mano']],
+    ['Poner la mesa', 'Mantel, platos, cubiertos, copas y servilletas para todos.', '2026-12-31', '20:30', 2, ['Mantel', 'Platos y cubiertos', 'Copas y vasos', 'Servilletas', 'Sillas para todos']],
+    ['Plato de fondo', 'Preparar la carne o el plato principal de la cena.', '2026-12-31', '21:00', 2, ['Comprar los ingredientes', 'Cocinar', 'Servir en fuentes']],
+    ['Ensaladas y acompañamientos', 'Ensaladas, papas o arroz para acompañar.', '2026-12-31', '21:00', 2, ['Lavar y picar las verduras', 'Preparar las ensaladas', 'Preparar el acompañamiento caliente']],
+    ['Postre', 'Preparar o traer el postre.', '2026-12-31', '22:30', 1, ['Preparar o comprar el postre', 'Platos y cucharas de postre']],
+    ['Brindis y cábalas', 'Espumante para el brindis, las 12 uvas, lentejas y lo que haga falta para las cábalas.', '2026-12-31', '23:45', 1, ['Espumante helado', 'Copas listas', '12 uvas por persona', 'Lentejas', 'Maleta para la vuelta a la cuadra']],
+    ['Lavar la loza', 'Lavar platos, ollas y copas después de la cena.', '2027-01-01', '01:00', 2, ['Platos y cubiertos', 'Copas', 'Ollas y fuentes']],
+    ['Secar y guardar la loza', 'Secar y dejar todo en su lugar.', '2027-01-01', '01:30', 1, ['Secar todo', 'Guardar en su lugar']],
+    ['Ordenar y limpiar al final', 'Basura, mesa y cocina ordenadas antes de irse.', '2027-01-01', '02:00', 2, ['Sacar la basura', 'Limpiar la mesa', 'Barrer']]
+  ];
+  return base.map(function (b, i) {
+    var c = comisionVacia();
+    var segundo = b[2] !== '2026-12-31';
+    c.id = 'c' + (i + 1); c.orden = i + 1; c.nombre = b[0]; c.descripcion = b[1]; c.cupos = b[4]; c.creadaPor = 'Inicio';
+    c.fecha = segundo && dosDias ? sumarDia(desde, 1) : desde;
+    c.hora = segundo && !dosDias ? tarde[b[3]] : b[3];
+    c.grupo = c.id;
+    c.pasos = b[5].map(function (t, j) { return { id: 'p' + (i + 1) + '-' + (j + 1), texto: t, hechoPor: '', en: '' }; });
+    return c;
+  });
+}
+
+
+window.MODO_APP = 'demo';
+window.API_COMISIONES = (function () {
+  var K = 'demo-festividades-v1', mem = null;
+  function cargar() {
+    if (mem) return mem;
+    try { mem = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
+    if (!mem) mem = { comisiones: ordenarComisiones(comisionesIniciales('2026-12-31', '2027-01-01')), historial: [], clave: '',
+      evento: { nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00', descripcion: '' } };
+    if (!mem.participantes) mem.participantes = [];
+    return mem;
+  }
+  function guardar() { try { localStorage.setItem(K, JSON.stringify(mem)); } catch (e) {} }
+  function pub() { var m = cargar(); return JSON.parse(JSON.stringify({ comisiones: m.comisiones, historial: m.historial.slice(0, 25), url: '', ahora: new Date().toISOString(), hayClave: !!m.clave, evento: m.evento })); }
+  function demora(f) { return new Promise(function (ok, mal) { setTimeout(function () { try { ok(f()); } catch (e) { mal(e); } }, 250); }); }
+  function revisar(u, c) { var m = cargar(); if (!m.clave) throw new Error('Primero hay que crear la contraseña del administrador.'); if (String(u).trim().toLowerCase() !== 'norambuena' || c !== m.clave) throw new Error('Usuario o contraseña incorrectos.'); }
+  return {
+    estado: function () { return demora(pub); },
+    accion: function (a) { return demora(function () {
+      var m = cargar(), admin = a.tipo === 'guardar' || a.tipo === 'borrar';
+      if (admin) { revisar(a.usuario, a.clave); a.nombre = a.nombre || 'Norambuena'; }
+      if (a.tipo === 'guardar' && m.evento && a.datos && Array.isArray(a.datos.horarios)) a.datos.horarios.forEach(function (h) { if (h.fecha < m.evento.desde || h.fecha > m.evento.hasta) throw new Error('Cada horario debe caer entre los días del evento.'); });
+      var t = aplicarAccion(m.comisiones, a, new Date().toISOString(), admin);
+      m.historial.unshift({ en: new Date().toISOString(), texto: t }); guardar(); return pub();
+    }); },
+    entrarAdmin: function (u, c) { return demora(function () { revisar(u, c); return true; }); },
+    guardarClave: function (u, a, n) { return demora(function () {
+      var m = cargar();
+      if (String(u).trim().toLowerCase() !== 'norambuena') throw new Error('Solo el usuario Norambuena puede ser administrador.');
+      if (n.length < 6) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
+      if (m.clave) revisar(u, a);
+      m.clave = n; guardar(); return true;
+    }); },
+    guardarEvento: function (u, c, d, ej) { return demora(function () {
+      revisar(u, c); var m = cargar();
+      m.evento = { nombre: limpiarTexto(d.nombre, 80), desde: d.desde, hasta: d.hasta || d.desde, hora: d.hora || '', descripcion: limpiarTexto(d.descripcion, 200) };
+      if (ej && !m.comisiones.length) m.comisiones = ordenarComisiones(comisionesIniciales(m.evento.desde, m.evento.hasta));
+      guardar(); return pub();
+    }); },
+    registrar: function (n, t) { return demora(function () {
+      var m = cargar(), tel = normalizarTelefono(t); n = limpiarNombre(n);
+      if (!tel) return true;
+      m.participantes = m.participantes.filter(function (p) { return !mismoNombre(p.nombre, n); });
+      m.participantes.push({ nombre: n, whatsapp: tel }); guardar(); return true;
+    }); },
+    obtenerParticipantes: function (u, c) { return demora(function () { revisar(u, c); return JSON.parse(JSON.stringify(cargar().participantes)); }); },
+    borrarParticipante: function (u, c, n) { return demora(function () {
+      revisar(u, c); var m = cargar();
+      m.participantes = m.participantes.filter(function (p) { return !mismoNombre(p.nombre, n); }); guardar();
+      return JSON.parse(JSON.stringify(m.participantes));
+    }); }
+  };
+})();
+</script>
+<script>
+{
+const API = window.API_COMISIONES;
+const ZONA = 'America/Santiago';
+const FIN = Date.UTC(2027, 0, 1, 3, 0, 0); // 1 de enero 2027, 00:00 en Chile
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clave = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const igual = (a, b) => clave(a) === clave(b);
+const NOM = {sin_gente:'Sin gente', pendiente:'Pendiente', hecha:'Lista, por calificar', calificada:'Calificada'};
+
+let datos = {comisiones: [], historial: [], url: ''};
+let filtro = 'todas', ocupado = false, ultimaLectura = 0;
+let yo = '';
+try { yo = localStorage.getItem('comisiones.nombre') || ''; } catch (e) {}
+// Sesión del administrador: solo mientras la pestaña esté abierta, nunca en el teléfono para siempre.
+let admin = null, participantes = [];
+try { admin = JSON.parse(sessionStorage.getItem('comisiones.admin') || 'null'); } catch (e) {}
+let diaFiltro = '';
+const ev = () => datos.evento || null;
+const nombreEvento = () => (ev() && ev().nombre) || 'el evento';
+const hoyChile = () => partesChile(Date.now()).fecha;
+const diaBase = () => (ev() && ev().desde) || hoyChile();
+function desfase(ms) {
+  try {
+    const p = {};
+    new Intl.DateTimeFormat('en-US', {timeZone: ZONA, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+    return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(ms / 60000) * 60000) / 60000);
+  } catch (e) { return -180; }
+}
+function msDe(fecha, hora) { // día y hora en Chile -> milisegundos
+  const [y, mo, d] = fecha.split('-').map(Number), [h, mi] = (hora || '00:00').split(':').map(Number);
+  const u = Date.UTC(y, mo - 1, d, h, mi);
+  return u - desfase(u - desfase(u) * 60000) * 60000;
+}
+function partesChile(ms) { // milisegundos -> {fecha, hora} en Chile
+  const f = new Date(ms + desfase(ms) * 60000).toISOString();
+  return {fecha: f.slice(0, 10), hora: f.slice(11, 16)};
+}
+const nombreDia = f => new Date(msDe(f, '12:00')).toLocaleDateString('es-CL', {timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long'});
+function diasEvento() {
+  const e = ev(); if (!e) return [];
+  const out = []; let f = e.desde;
+  for (let i = 0; i < 5 && f <= e.hasta; i++) { out.push(f); f = partesChile(msDe(f, '12:00') + 864e5).fecha; }
+  return out;
+}
+function limite(c) {
+  if (!c.hora) return null;
+  return msDe(c.fecha || diaBase(), c.hora);
+}
+const grupoDe = c => c.grupo || c.id;
+const hermanos = c => datos.comisiones.filter(x => grupoDe(x) === grupoDe(c));
+function textoPlazo(c) {
+  if (!c.hora) return '';
+  const d = new Date(limite(c));
+  const dia = d.toLocaleDateString('es-CL', {timeZone: ZONA, weekday: 'short', day: 'numeric', month: 'short'});
+  return 'Hasta las ' + c.hora + ', ' + dia;
+}
+const atrasada = c => c.hora && !c.hechoPor && Date.now() > limite(c);
+
+function estadoDe(c) {
+  if (!c.hechoPor) return c.personas.length ? 'pendiente' : 'sin_gente';
+  return c.votos.length ? 'calificada' : 'hecha';
+}
+const promedio = c => c.votos.length ? Math.round(c.votos.reduce((t, v) => t + (+v.estrellas || 0), 0) / c.votos.length * 10) / 10 : 0;
+const estrellasTxt = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+const coma = n => String(n).replace('.', ',');
+const soyDe = c => yo && c.personas.some(p => igual(p, yo));
+const urlApp = () => datos.url || location.href.split('#')[0];
+
+function toast(t) {
+  const el = $('toast'); el.textContent = t; el.classList.add('ver');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('ver'), 3200);
+}
+function aviso(t) { const a = $('aviso'); a.textContent = t || ''; a.hidden = !t; }
+
+function hora(iso) {
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  return d.toLocaleString('es-CL', {timeZone: ZONA, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+}
+
+// ---------- Cuenta regresiva ----------
+function cuenta() {
+  const e = ev();
+  if (!e) { $('cuenta').innerHTML = ''; return; }
+  const ini = msDe(e.desde, e.hora || '00:00'), fin = msDe(e.hasta, '23:59'), ms = ini - Date.now();
+  if (Date.now() > fin) { $('cuenta').innerHTML = '<div><b>¡Gracias!</b><span>El evento terminó</span></div>'; return; }
+  if (ms <= 0) { $('cuenta').innerHTML = '<div><b>¡A celebrar!</b><span>El evento está en curso</span></div>'; return; }
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  $('cuenta').innerHTML = [[d, d === 1 ? 'día' : 'días'], [h, 'horas'], [m, 'min']]
+    .map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('') + '<div><b>Faltan</b><span>para empezar</span></div>';
+}
+
+function pintarEvento() {
+  const e = ev();
+  $('tEvento').textContent = e ? e.nombre : 'Organizador de festividades';
+  document.title = e ? e.nombre : 'Organizador de festividades';
+  const dias = diasEvento();
+  $('cuando').textContent = e ? (dias.length > 1 ? 'Del ' + nombreDia(e.desde) + ' al ' + nombreDia(e.hasta) : nombreDia(e.desde)) + (e.hora ? ', desde las ' + e.hora : '') + (e.descripcion ? '. ' + e.descripcion : '')
+    : 'Todavía no hay un evento. El administrador lo crea.';
+  cuenta();
+  const usados = [...new Set(datos.comisiones.map(c => c.fecha).filter(Boolean))].sort();
+  const lista = [...new Set(dias.concat(usados))].sort();
+  if (diaFiltro && !lista.includes(diaFiltro)) diaFiltro = '';
+  $('dias').hidden = lista.length < 2;
+  $('dias').innerHTML = lista.length < 2 ? '' : [['', 'Todos los días']].concat(lista.map(f => [f, nombreDia(f).replace(/ de [a-záéíóú]+$/i, '')]))
+    .map(([f, t]) => `<button data-dia="${esc(f)}" aria-pressed="${diaFiltro === f}">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</button>`).join('');
+}
+
+function pintarHola() {
+  $('hola').innerHTML = yo
+    ? `Hola, <b>${esc(yo)}</b><button id="bCambiar">No soy yo</button>`
+    : `<button id="bCambiar">Escribir mi nombre</button>`;
+  $('bCambiar').onclick = pedirNombre;
+}
+
+// ---------- Avance ----------
+function pintarAvance() {
+  const cs = datos.comisiones, n = cs.length;
+  const cont = {calificada: 0, hecha: 0, pendiente: 0, sin_gente: 0};
+  cs.forEach(c => cont[estadoDe(c)]++);
+  $('tAv').textContent = n ? `${cont.calificada + cont.hecha} de ${n} tareas listas` : 'Todavía no hay tareas';
+  const seg = [['calificada', 'var(--ok)'], ['hecha', 'var(--gold)']];
+  $('barra').innerHTML = n ? seg.map(([k, col]) => cont[k] ? `<i style="width:${cont[k] / n * 100}%;background:${col}" title="${NOM[k]}"></i>` : '').join('') : '';
+  const conNota = cs.filter(c => c.votos.length);
+  const general = conNota.length ? Math.round(conNota.reduce((t, c) => t + promedio(c), 0) / conNota.length * 10) / 10 : 0;
+  $('ley').innerHTML = [['calificada', 'calificadas'], ['hecha', 'por calificar'], ['pendiente', 'en preparación'], ['sin_gente', 'sin gente']]
+    .filter(([k]) => cont[k]).map(([k, t]) => `<span><b>${cont[k]}</b> ${t}</span>`).join('') +
+    (general ? `<span>Nota de la familia: <b>${coma(general)}</b> de 5</span>` : '');
+}
+
+// ---------- Lista ----------
+function visibles() {
+  return datos.comisiones.filter(c => {
+    const e = estadoDe(c);
+    if (diaFiltro && c.fecha !== diaFiltro) return false;
+    if (filtro === 'mias') return soyDe(c);
+    if (filtro === 'verificar') return c.hechoPor && !soyDe(c) && !c.votos.some(v => igual(v.nombre, yo));
+    if (filtro === 'libres') return !c.cupos || c.personas.length < c.cupos;
+    return true;
+  });
+}
+
+function tarjeta(c) {
+  const e = estadoDe(c), mia = soyDe(c), llena = c.cupos && c.personas.length >= c.cupos;
+  const gente = c.personas.length
+    ? c.personas.map(p => `<span class="p${igual(p, yo) ? ' yo' : ''}">${esc(p)}</span>`).join('')
+    : '<small>Nadie todavía.</small>';
+  const cupo = c.cupos ? `<small>${c.personas.length} de ${c.cupos}</small>` : '';
+  const prom = promedio(c);
+  const votos = c.votos.length ? `<div class="prom"><span class="e" aria-hidden="true">${estrellasTxt(prom)}</span> ${coma(prom)} de 5 · ${c.votos.length} ${c.votos.length === 1 ? 'calificación' : 'calificaciones'}</div>
+    <ul class="votos">${c.votos.map(v => `<li><b>${esc(v.nombre)}</b> <span class="e" aria-label="${+v.estrellas} estrellas">${estrellasTxt(+v.estrellas)}</span>${v.comentario ? ' «' + esc(v.comentario) + '»' : ''}</li>`).join('')}</ul>` : '';
+  const nP = c.pasos.length, listos = c.pasos.filter(x => x.hechoPor).length;
+  const pasos = nP ? `<div class="mbar" title="${listos} de ${nP} checks"><i style="width:${listos / nP * 100}%"></i></div>
+    <ul class="pasos">${c.pasos.map(x => `<li class="${x.hechoPor ? 'listo' : ''}"><label><input type="checkbox" data-paso="${esc(x.id)}" ${x.hechoPor ? 'checked' : ''} ${mia ? '' : 'disabled'}>
+      <span><span class="t">${esc(x.texto)}</span>${x.hechoPor ? ` <span class="quien">· ${esc(x.hechoPor)}</span>` : ''}</span></label></li>`).join('')}</ul>
+    <p class="mini">${listos} de ${nP} checks${mia ? (listos < nP ? ' · al marcar todos, la tarea queda lista' : '') : ' · los marcan quienes están en la tarea'}</p>` : '';
+  const hecha = c.hechoPor ? `<p class="nota">Lista ${esc(hora(c.hechoEn))}, último check de ${esc(c.hechoPor)}.</p>` : '';
+  let b = [];
+  if (mia) {
+    if (!c.hechoPor && !nP) b.push(`<button class="ok" data-a="hecho">¡Lo hicimos!</button>`);
+    if (c.hechoPor) {
+      b.push(`<button class="sut" data-a="pedir">Pedir que la califiquen</button>`);
+      if (!nP) b.push(`<button class="sut" data-a="deshacer">Volver a pendiente</button>`);
+    }
+    b.push(`<button class="sut" data-a="recordar">Recordatorio</button>`);
+    b.push(`<button class="sut" data-a="salir">Salirme</button>`);
+  } else {
+    if (c.hechoPor) {
+      const mio = c.votos.find(v => igual(v.nombre, yo));
+      b.push(`<button class="ok" data-a="calificar">${mio ? 'Cambiar mi calificación' : 'Calificar'}</button>`);
+    }
+    if (!llena) b.push(`<button class="pri" data-a="anotar">Me anoto</button>`);
+    if (!c.hechoPor && c.personas.length) b.push(`<button class="sut" data-a="recordar">Recordarles</button>`);
+  }
+  if (admin) b.push(`<button class="sut" data-a="editar">Editar tarea</button>`);
+  return `<article class="com ${e}${mia ? ' mia' : ''}" id="c-${esc(c.id)}" data-id="${esc(c.id)}">
+    <div class="cab"><h3>${esc(c.nombre)}${hermanos(c).length > 1 ? `<span class="rep">· se repite ${hermanos(c).length} veces</span>` : ''}</h3><span class="est ${e}">${NOM[e]}</span></div>
+    ${c.descripcion ? `<p class="desc">${esc(c.descripcion)}</p>` : ''}
+    ${c.hora ? `<span class="plazo${atrasada(c) ? ' tarde' : ''}">${esc(textoPlazo(c))}${atrasada(c) ? ' · atrasada' : ''}</span>` : ''}
+    <div class="gente">${gente} ${cupo}</div>
+    ${pasos}${hecha}${votos}
+    <div class="acc">${b.join('')}</div>
+  </article>`;
+}
+
+function tabla(cs) {
+  return `<table><thead><tr><th>Tarea</th><th>Quiénes</th><th>Estado</th></tr></thead><tbody>${cs.map(c => {
+    const e = estadoDe(c), llena = c.cupos && c.personas.length >= c.cupos;
+    const boton = soyDe(c) ? '' : (!llena ? `<br><button class="pri" data-a="anotar" data-id="${esc(c.id)}">Me anoto</button>` : '');
+    return `<tr><td><b>${esc(c.nombre)}</b>${c.descripcion ? `<br><span class="mini">${esc(c.descripcion)}</span>` : ''}${c.hora ? `<br><span class="mini">${esc(textoPlazo(c))}</span>` : ''}${atrasada(c) ? '<br><span class="est tarde">Atrasada</span>' : ''}</td>
+      <td>${c.personas.length ? c.personas.map(esc).join(', ') : '<span class="mini">Nadie</span>'}${c.cupos ? `<br><span class="mini">${c.personas.length} de ${c.cupos}</span>` : ''}${boton}</td>
+      <td><span class="est ${e}">${NOM[e]}</span>${c.pasos.length ? `<br><span class="mini">${c.pasos.filter(x => x.hechoPor).length} de ${c.pasos.length} checks</span>` : ''}${c.votos.length ? `<br><span class="mini">${coma(promedio(c))} de 5 estrellas</span>` : ''}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function pintarLista() {
+  const cs = visibles();
+  const vacios = {mias: 'No estás en ninguna comisión todavía. Elige una con «Me anoto».', verificar: 'No hay tareas listas esperando tu calificación.', libres: 'Todas las comisiones están completas.'};
+  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay un evento. El administrador lo crea en «Administrador», abajo.')}</p>`; return; }
+  if (filtro === 'tabla') { $('lista').innerHTML = tabla(cs); return; }
+  let dia = null, html = '';
+  const varios = new Set(cs.map(c => c.fecha || '')).size > 1 || diasEvento().length > 1;
+  cs.forEach(c => {
+    if (varios && (c.fecha || '') !== dia) { dia = c.fecha || ''; const t = dia ? nombreDia(dia) : 'Sin día'; html += `<h2 class="dia">${esc(t.charAt(0).toUpperCase() + t.slice(1))}</h2>`; }
+    html += tarjeta(c);
+  });
+  $('lista').innerHTML = html;
+}
+
+function pintarNovedades() {
+  const h = datos.historial || [];
+  $('nov').innerHTML = h.length ? h.slice(0, 15).map(x => `<li>${esc(x.texto)}<time>${esc(hora(x.en))}</time></li>`).join('') : '<li class="mini">Todavía no hay cambios.</li>';
+}
+
+function pintarAdmin() {
+  $('bNueva').hidden = !admin;
+  $('bAdmin').textContent = admin ? 'Salir del modo administrador' : 'Administrador';
+  $('admbar').innerHTML = admin ? `<div class="admbar"><b>Modo administrador: puedes crear el evento, agregar, cambiar y borrar tareas.</b>
+    <button id="aEvento">${ev() ? 'Datos del evento' : 'Crear el evento'}</button>${ev() ? '<button id="aInvitar">Invitar</button>' : ''}
+    <button id="aClave">Cambiar contraseña</button><button id="aSalir">Salir</button></div>` : '';
+  if (admin) {
+    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => crearClave(true); $('aEvento').onclick = datosEvento;
+    if ($('aInvitar')) $('aInvitar').onclick = invitar;
+  }
+}
+function telVisible(d) {
+  if (!d) return '';
+  const m = /^569(\d{4})(\d{4})$/.exec(d);
+  return m ? '+56 9 ' + m[1] + ' ' + m[2] : '+' + d;
+}
+function mensajePara(nombre) {
+  const mias = datos.comisiones.filter(c => c.personas.some(p => igual(p, nombre)));
+  const faltan = mias.filter(c => !c.hechoPor);
+  const nom = nombre.split(' ')[0];
+  if (!mias.length) return `Hola ${nom}, todavía no te anotas en ninguna tarea para ${nombreEvento()}. Elige una aquí: ${urlApp()}`;
+  if (!faltan.length) return `¡Gracias ${nom}! Tus tareas para ${nombreEvento()} ya están listas.`;
+  const lineas = faltan.map(c => {
+    const pend = c.pasos.filter(x => !x.hechoPor).map(x => x.texto);
+    return `• ${c.nombre}${c.descripcion ? ': ' + c.descripcion : ''}${c.hora ? ' ' + textoPlazo(c) + '.' : ''}${pend.length ? ' Falta: ' + pend.join(', ') + '.' : ''}`;
+  });
+  return `Hola ${nom}, te recuerdo ${faltan.length === 1 ? 'tu tarea' : 'tus tareas'} para ${nombreEvento()}:\n${lineas.join('\n')}\n\nVe marcando los checks en la app: ${urlApp()}`;
+}
+function pintarWhatsApp() {
+  if (!admin) { $('wsp').innerHTML = ''; return; }
+  const m = new Map();
+  participantes.forEach(p => m.set(clave(p.nombre), {nombre: p.nombre, whatsapp: p.whatsapp}));
+  datos.comisiones.forEach(c => c.personas.forEach(p => { if (!m.has(clave(p))) m.set(clave(p), {nombre: p, whatsapp: ''}); }));
+  const primera = n => Math.min(...datos.comisiones.filter(c => c.personas.some(p => igual(p, n)) && c.hora).map(limite), Infinity);
+  const gente = [...m.values()].sort((a, b) => primera(a.nombre) - primera(b.nombre) || a.nombre.localeCompare(b.nombre, 'es'));
+  $('wsp').innerHTML = `<section class="wsp"><h2>Recordatorios por WhatsApp</h2>
+    <p class="mini">Cada botón abre tu WhatsApp con el mensaje escrito para esa persona; tú solo tocas Enviar. Los números solo los ves tú.</p>
+    ${gente.length ? gente.map(p => {
+      const mias = datos.comisiones.filter(c => c.personas.some(x => igual(x, p.nombre)));
+      const texto = mensajePara(p.nombre);
+      const href = 'https://wa.me/' + (p.whatsapp || '') + '?text=' + encodeURIComponent(texto);
+      return `<div class="per"><b>${esc(p.nombre)}</b> <span class="tel">${p.whatsapp ? esc(telVisible(p.whatsapp)) : 'sin WhatsApp registrado'}</span>
+        <ul>${mias.length ? mias.map(c => `<li>${esc(c.nombre)}${c.hora ? ', ' + esc(textoPlazo(c).toLowerCase()) : ''} · ${NOM[estadoDe(c)].toLowerCase()}</li>`).join('') : '<li>No se ha anotado en ninguna tarea</li>'}</ul>
+        <div class="bot"><a class="wa" href="${esc(href)}" target="_blank" rel="noopener">${p.whatsapp ? 'Enviar por WhatsApp' : 'Elegir contacto en WhatsApp'}</a>
+        ${p.whatsapp ? `<button data-borrartel="${esc(p.nombre)}">Borrar número</button>` : ''}</div></div>`;
+    }).join('') : '<p class="mini">Todavía no hay nadie anotado ni registrado.</p>'}
+    <div class="fila"><button class="sut" id="wRec">Actualizar números</button></div></section>`;
+  $('wRec').onclick = cargarParticipantes;
+  $('wsp').querySelectorAll('[data-borrartel]').forEach(b => b.onclick = () => {
+    const n = b.dataset.borrartel;
+    abrir(`<h2>¿Borrar el WhatsApp de ${esc(n)}?</h2><p>Se borra el número de la planilla. La persona sigue en sus tareas.</p>
+      <div class="fila"><button class="no" id="tSi">Sí, borrar</button><button class="sut" id="tNo">No</button></div>`);
+    $('tNo').onclick = cerrar;
+    $('tSi').onclick = async () => { cerrar(); try { participantes = await API.borrarParticipante(admin.usuario, admin.clave, n); pintarWhatsApp(); toast('Número borrado'); } catch (e) { toast((e && e.message) || 'No pude borrarlo.'); } };
+  });
+}
+async function cargarParticipantes() {
+  if (!admin) return;
+  try { participantes = await API.obtenerParticipantes(admin.usuario, admin.clave) || []; pintarWhatsApp(); }
+  catch (e) { const msg = (e && e.message) || ''; if (/contraseña|intentos/.test(msg)) salirAdmin(); toast(msg || 'No pude cargar los números.'); }
+}
+function pintar() { pintarEvento(); pintarHola(); pintarAdmin(); pintarWhatsApp(); pintarAvisos(); pintarAvance(); pintarLista(); pintarNovedades(); }
+
+// ---------- Datos ----------
+async function leer(silencioso) {
+  try {
+    const d = await API.estado();
+    if (!ocupado) { datos = d; ultimaLectura = Date.now(); pintar(); }
+    aviso('');
+  } catch (e) {
+    if (!silencioso) aviso('No pude cargar las comisiones. Revisa tu conexión; vuelvo a intentar solo.');
+  }
+}
+
+async function hacer(accion, exito) {
+  const deAdmin = accion.tipo === 'guardar' || accion.tipo === 'borrar';
+  if (!yo && !deAdmin) { pedirNombre(() => hacer(accion, exito)); return; }
+  if (ocupado) return;
+  ocupado = true;
+  document.querySelectorAll('.acc button, td button, .hoja button, .pasos input').forEach(b => b.disabled = true);
+  try {
+    accion.nombre = yo;
+    if (deAdmin) { if (!admin) throw new Error('Entra como administrador primero.'); accion.usuario = admin.usuario; accion.clave = admin.clave; }
+    datos = await API.accion(accion);
+    ultimaLectura = Date.now();
+    if (exito) toast(exito);
+  } catch (e) {
+    const msg = (e && e.message) || 'No se pudo guardar. Intenta de nuevo.';
+    if (deAdmin && /contraseña|intentos/.test(msg)) salirAdmin();
+    toast(msg);
+  } finally {
+    ocupado = false;
+    pintar();
+  }
+}
+
+// ---------- Hojas (ventanas) ----------
+let alCerrar = null;
+function abrir(html) { $('hoja').innerHTML = html; $('velo').classList.add('ver'); const f = $('hoja').querySelector('input,button'); if (f) f.focus(); }
+function cerrar() { $('velo').classList.remove('ver'); $('hoja').innerHTML = ''; }
+$('velo').addEventListener('click', e => { if (e.target.id === 'velo' && yo) cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && yo) cerrar(); });
+
+function nombresConocidos() {
+  const m = new Map();
+  datos.comisiones.forEach(c => { c.personas.forEach(p => m.set(clave(p), p)); c.votos.forEach(v => m.set(clave(v.nombre), v.nombre)); });
+  return [...m.values()].sort((a, b) => a.localeCompare(b, 'es'));
+}
+
+function pedirNombre(despues) {
+  const conocidos = nombresConocidos();
+  abrir(`<h2>¿Quién eres?</h2>
+    ${ev() ? `<p>Te registras para <b>${esc(ev().nombre)}</b>.</p>` : ''}<p class="mini">Tu nombre aparece en las tareas que tomes y cuando verifiques las de otros. Queda guardado en este teléfono.</p>
+    ${conocidos.length ? `<div class="chips">${conocidos.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <label for="nNombre">Tu nombre</label>
+    <input id="nNombre" maxlength="40" autocomplete="given-name" value="${esc(yo)}" placeholder="Por ejemplo: Tía Carmen">
+    <label for="nTel">Tu WhatsApp (opcional)</label>
+    <input id="nTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678">
+    <p class="mini">Solo lo ve el administrador, para mandarte recordatorios de tus tareas. ${yo ? 'Déjalo vacío si ya lo diste.' : ''}</p>
+    <div class="fila"><button class="pri" id="nOk">Listo</button></div>`);
+  const ok = async n => {
+    n = String(n || '').replace(/[,;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!n) { $('nNombre').focus(); toast('Escribe tu nombre.'); return; }
+    const tel = $('nTel').value.trim();
+    if (tel) {
+      $('nOk').disabled = true;
+      try { await API.registrar(n, tel); }
+      catch (e) { $('nOk').disabled = false; toast((e && e.message) || 'No pude guardar tu WhatsApp.'); $('nTel').focus(); return; }
+    }
+    yo = n; try { localStorage.setItem('comisiones.nombre', yo); } catch (e) {}
+    if (suscripcion) API.suscribir(yo, suscripcion.endpoint).catch(() => {});
+    cerrar(); pintar(); toast(tel ? 'Hola, ' + yo + '. Guardé tu WhatsApp.' : 'Hola, ' + yo);
+    if (typeof despues === 'function') despues();
+  };
+  $('hoja').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { $('nNombre').value = b.dataset.n; $('nTel').focus(); });
+  $('nOk').onclick = () => ok($('nNombre').value);
+  $('nNombre').onkeydown = e => { if (e.key === 'Enter') ok($('nNombre').value); };
+}
+
+function editar(c) {
+  if (!admin) { entrarAdmin(); return; }
+  if (!ev()) { datosEvento(); return; }
+  const nueva = !c;
+  const grupo = c ? hermanos(c) : [];
+  c = c || {id: '', nombre: '', descripcion: '', cupos: 1, pasos: []};
+  let horarios = nueva ? [{fecha: diaBase(), hora: ''}] : grupo.map(x => ({fecha: x.fecha || diaBase(), hora: x.hora || ''}));
+  const e = ev();
+  const filaHor = (h, i) => `<div class="hor" data-i="${i}">
+      <input type="date" aria-label="Día" min="${esc(e.desde)}" max="${esc(e.hasta)}" value="${esc(h.fecha)}" data-k="fecha">
+      <input type="time" aria-label="Hora límite" value="${esc(h.hora)}" data-k="hora">
+      <button type="button" data-quitar="${i}" aria-label="Quitar este horario">Quitar</button></div>`;
+  abrir(`<h2>${nueva ? 'Nueva tarea' : 'Editar tarea'}</h2>
+    <label for="eNom">Tarea (nombre general)</label><input id="eNom" maxlength="60" value="${esc(c.nombre)}" placeholder="Por ejemplo: Traer el pan">
+    <label for="eDesc">Descripción: qué significa esta tarea</label><textarea id="eDesc" rows="3" maxlength="200">${esc(c.descripcion)}</textarea>
+    <label>Días y horas límite</label>
+    <div id="eHor"></div>
+    <div class="fila"><button class="sut" type="button" id="eMasHor">Agregar otro día u hora</button></div>
+    <p class="mini">Si la tarea se repite (por ejemplo, lavar la loza cada noche), agrega un horario por vez. Cada horario tiene sus propias personas y checks. Deja la hora vacía si no tiene hora.</p>
+    <label for="ePasos">Micro tareas (una por línea)</label>
+    <textarea id="ePasos" rows="5" placeholder="Mantel&#10;Platos y cubiertos&#10;Copas">${esc((c.pasos || []).map(x => x.texto).join('\n'))}</textarea>
+    <p class="mini">Quienes estén en la tarea marcan cada una con un check. Hasta 15.</p>
+    <label for="eCup">Cuántas personas por horario (0 = sin límite)</label><input id="eCup" type="number" min="0" max="30" inputmode="numeric" value="${esc(c.cupos)}">
+    <div class="fila"><button class="pri" id="eOk">Guardar</button><button class="sut" id="eNo">Cancelar</button></div>
+    ${nueva ? '' : `<div class="fila">${grupo.length > 1 ? '<button class="sut" id="eBorrarUno">Borrar solo este horario</button>' : ''}<button class="sut" id="eBorrar">Borrar la tarea${grupo.length > 1 ? ' en todos sus horarios' : ''}</button></div>`}`);
+  const leerHor = () => { horarios = [...$('eHor').querySelectorAll('.hor')].map(r => ({fecha: r.querySelector('[data-k=fecha]').value, hora: r.querySelector('[data-k=hora]').value})); };
+  const pintarHor = () => {
+    $('eHor').innerHTML = horarios.map(filaHor).join('');
+    $('eHor').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leerHor(); if (horarios.length > 1) { horarios.splice(+b.dataset.quitar, 1); pintarHor(); } else toast('La tarea necesita al menos un día.'); });
+  };
+  pintarHor();
+  $('eMasHor').onclick = () => { leerHor(); if (horarios.length >= 20) { toast('Hasta 20 horarios.'); return; } const u = horarios[horarios.length - 1] || {fecha: diaBase(), hora: ''}; horarios.push({fecha: u.fecha, hora: u.hora}); pintarHor(); };
+  $('eNo').onclick = cerrar;
+  $('eOk').onclick = () => {
+    leerHor();
+    const d = {grupo: nueva ? '' : grupoDe(c), nombre: $('eNom').value, descripcion: $('eDesc').value, horarios, cupos: $('eCup').value, pasos: $('ePasos').value.split('\n')};
+    if (!d.nombre.trim()) { toast('Ponle un nombre a la tarea.'); $('eNom').focus(); return; }
+    if (!d.descripcion.trim()) { toast('Escribe qué significa la tarea.'); $('eDesc').focus(); return; }
+    if (horarios.some(h => !h.fecha || h.fecha < e.desde || h.fecha > e.hasta)) { toast('Cada horario debe caer entre los días del evento.'); return; }
+    cerrar(); hacer({tipo: 'guardar', datos: d}, nueva ? 'Tarea agregada' : 'Cambios guardados');
+  };
+  if (!nueva) {
+    const confirmar = (texto, accion, ok) => {
+      abrir(`<h2>${texto}</h2><p>Se borra para todos, con las personas anotadas, sus checks y calificaciones. No se puede recuperar.</p>
+        <div class="fila"><button class="no" id="bSi">Sí, borrar</button><button class="sut" id="bNo">No</button></div>`);
+      $('bNo').onclick = cerrar;
+      $('bSi').onclick = () => { cerrar(); hacer(accion, ok); };
+    };
+    $('eBorrar').onclick = () => confirmar(`¿Borrar «${esc(c.nombre)}»${grupo.length > 1 ? ' en sus ' + grupo.length + ' horarios' : ''}?`, {tipo: 'borrar', grupo: grupoDe(c)}, 'Tarea borrada');
+    if ($('eBorrarUno')) $('eBorrarUno').onclick = () => confirmar(`¿Borrar «${esc(c.nombre)}» ${esc(c.hora ? textoPlazo(c).toLowerCase() : 'de este día')}?`, {tipo: 'borrar', id: c.id}, 'Horario borrado');
+  }
+}
+
+// ---------- Evento e invitación ----------
+function datosEvento() {
+  if (!admin) { entrarAdmin(); return; }
+  const e = ev() || {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: ''};
+  const sinTareas = !datos.comisiones.length;
+  abrir(`<h2>${ev() ? 'Datos del evento' : 'Crear el evento'}</h2>
+    <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" value="${esc(e.nombre)}" placeholder="Por ejemplo: Año Nuevo Familia Norambuena">
+    <div class="dos">
+      <div><label for="vDesde">Primer día</label><input id="vDesde" type="date" value="${esc(e.desde)}"></div>
+      <div><label for="vHasta">Último día</label><input id="vHasta" type="date" value="${esc(e.hasta)}"></div>
+    </div>
+    <p class="mini">El evento puede durar de 1 a 5 días.</p>
+    <label for="vHora">Hora de inicio (opcional)</label><input id="vHora" type="time" value="${esc(e.hora)}">
+    <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" value="${esc(e.descripcion)}" placeholder="Por ejemplo: en la casa de la abuela">
+    ${sinTareas ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
+    <div class="fila"><button class="pri" id="vOk">${ev() ? 'Guardar' : 'Crear el evento'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
+  $('vNo').onclick = cerrar;
+  $('vDesde').onchange = () => { if ($('vHasta').value < $('vDesde').value) $('vHasta').value = $('vDesde').value; };
+  $('vOk').onclick = async () => {
+    const d = {nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
+    if (!d.nombre) { toast('Escribe el nombre del evento.'); $('vNom').focus(); return; }
+    if (!d.desde) { toast('Elige el primer día.'); return; }
+    const n = Math.round((msDe(d.hasta, '12:00') - msDe(d.desde, '12:00')) / 864e5) + 1;
+    if (n < 1) { toast('El último día no puede ser antes del primero.'); return; }
+    if (n > 5) { toast('El evento puede durar de 1 a 5 días.'); return; }
+    const era = !!ev();
+    $('vOk').disabled = true;
+    try {
+      datos = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
+      cerrar(); pintar();
+      if (!era) invitar(); else toast('Evento guardado');
+    } catch (x) { toast((x && x.message) || 'No pude guardar el evento.'); $('vOk').disabled = false; }
+  };
+}
+
+function invitar() {
+  const url = urlApp();
+  const texto = `¡Te invito a ${nombreEvento()}! Regístrate con tu nombre y elige en qué tarea ayudas aquí: ${url}`;
+  abrir(`<h2>Invitación a ${esc(nombreEvento())}</h2>
+    <p>Comparte este enlace. Cada persona escribe su nombre, su WhatsApp si quiere, y elige sus tareas.</p>
+    <p class="inv">${esc(url)}</p>
+    <div class="fila"><button class="pri" id="iCopiar">Copiar el enlace</button></div>
+    <p class="mini">Mensaje listo: «${esc(texto)}»</p>
+    ${botonesMensaje(texto)}`);
+  conectarMensaje(texto);
+  $('iCopiar').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch (e) { toast('No pude copiar. Mantén apretado el enlace para copiarlo.'); } };
+}
+
+// ---------- Administrador ----------
+function guardarSesion(a) {
+  admin = a;
+  try { a ? sessionStorage.setItem('comisiones.admin', JSON.stringify(a)) : sessionStorage.removeItem('comisiones.admin'); } catch (e) {}
+}
+function salirAdmin() { guardarSesion(null); participantes = []; cerrar(); pintar(); }
+
+function entrarAdmin() {
+  if (!datos.hayClave) { crearClave(false); return; }
+  abrir(`<h2>Administrador</h2>
+    <p class="mini">Solo para el usuario administrador de la familia.</p>
+    <label for="aUsu">Usuario</label><input id="aUsu" autocomplete="username" autocapitalize="words" maxlength="40">
+    <label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password" maxlength="60">
+    <div class="fila"><button class="pri" id="aOk">Entrar</button><button class="sut" id="aNo">Cancelar</button></div>`);
+  $('aNo').onclick = cerrar;
+  const ir = async () => {
+    const u = $('aUsu').value.trim(), p = $('aPass').value;
+    if (!u || !p) { toast('Escribe usuario y contraseña.'); return; }
+    $('aOk').disabled = true;
+    try { await API.entrarAdmin(u, p); guardarSesion({usuario: u, clave: p}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes(); if (!ev()) datosEvento(); }
+    catch (e) { toast((e && e.message) || 'No pude entrar.'); $('aOk').disabled = false; }
+  };
+  $('aOk').onclick = ir; $('aPass').onkeydown = e => { if (e.key === 'Enter') ir(); };
+}
+
+function crearClave(cambio) {
+  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador'}</h2>
+    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez. Quien la cree será el único que podrá agregar y cambiar tareas, así que hazlo tú antes de compartir el enlace.'}</p>
+    <label for="cUsu">Usuario</label><input id="cUsu" autocomplete="username" maxlength="40" value="${cambio && admin ? esc(admin.usuario) : ''}">
+    ${cambio ? `<label for="cAct">Contraseña actual</label><input id="cAct" type="password" autocomplete="current-password" maxlength="60">` : ''}
+    <label for="cNue">Contraseña nueva (6 caracteres o más)</label><input id="cNue" type="password" autocomplete="new-password" maxlength="60">
+    <label for="cRep">Repite la contraseña nueva</label><input id="cRep" type="password" autocomplete="new-password" maxlength="60">
+    <div class="fila"><button class="pri" id="cOk">Guardar contraseña</button><button class="sut" id="cNo">Cancelar</button></div>`);
+  $('cNo').onclick = cerrar;
+  $('cOk').onclick = async () => {
+    const u = $('cUsu').value.trim(), n = $('cNue').value, r = $('cRep').value, act = cambio ? $('cAct').value : '';
+    if (!u) { toast('Escribe el usuario.'); return; }
+    if (n.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+    if (n !== r) { toast('Las dos contraseñas nuevas no son iguales.'); return; }
+    $('cOk').disabled = true;
+    try {
+      await API.guardarClave(u, act, n);
+      datos.hayClave = true; guardarSesion({usuario: u, clave: n}); cerrar(); pintar(); cargarParticipantes();
+      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador.');
+      if (!cambio && !ev()) datosEvento();
+    } catch (e) { toast((e && e.message) || 'No pude guardar la contraseña.'); $('cOk').disabled = false; }
+  };
+}
+
+// ---------- Mensajes gratis: calendario, WhatsApp y SMS ----------
+const enlaceWA = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+const enlaceSMS = t => 'sms:?body=' + encodeURIComponent(t);
+function enlaceCalendario(titulo, detalle, fecha, horaTxt) {
+  const [h, m] = horaTxt.split(':').map(Number);
+  const ini = fecha.replace(/-/g, '') + 'T' + String(h).padStart(2, '0') + String(m).padStart(2, '0') + '00';
+  const finMin = h * 60 + m + 30;
+  const fin = fecha.replace(/-/g, '') + 'T' + String(Math.min(23, Math.floor(finMin / 60))).padStart(2, '0') + String(finMin >= 1440 ? 59 : finMin % 60).padStart(2, '0') + '00';
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titulo) +
+    '&details=' + encodeURIComponent(detalle) + '&dates=' + ini + '/' + fin + '&ctz=' + encodeURIComponent(ZONA);
+}
+
+function botonesMensaje(texto) {
+  return `<div class="enl">
+    <a class="wa" href="${esc(enlaceWA(texto))}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <a class="sms" href="${esc(enlaceSMS(texto))}" target="_top">Enviar por mensaje de texto</a>
+  </div>
+  <p class="mini">Se abre WhatsApp o tu app de mensajes con el texto listo. Tú eliges a quién y lo envías; no tiene costo extra.</p>
+  <div class="fila"><button class="sut" id="mCopiar">Copiar el texto</button><button class="sut" id="mCerrar">Cerrar</button></div>`;
+}
+function conectarMensaje(texto) {
+  $('mCerrar').onclick = cerrar;
+  $('mCopiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(texto); toast('Texto copiado'); }
+    catch (e) { toast('No pude copiar. Mantén apretado el texto para copiarlo.'); }
+  };
+}
+
+function aviso30(c) { return partesChile(limite(c) - 30 * 60000); } // alarma 30 minutos antes
+function recordar(c) {
+  const mia = soyDe(c);
+  const plazo = c.hora ? ' (' + textoPlazo(c).toLowerCase() + ')' : '';
+  const ini = c.hora ? aviso30(c) : {fecha: c.fecha || diaBase(), hora: '20:00'};
+  const texto = mia
+    ? `Recordatorio para ${nombreEvento()}: me toca «${c.nombre}»${plazo}. Cuando esté listo lo marco en la app: ${urlApp()}`
+    : `Hola ${c.personas.join(', ')}: les recuerdo que les toca «${c.nombre}»${plazo} para ${nombreEvento()}. Cuando esté listo, márquenlo en la app: ${urlApp()}`;
+  abrir(`<h2>Recordatorio: ${esc(c.nombre)}</h2>
+    ${mia ? `<p>Pon una alarma en tu calendario y tu teléfono te avisa, gratis.${c.hora ? ' Te propongo 30 minutos antes de la hora límite.' : ''}</p>
+      <div class="dos"><div><label for="rFecha">Día</label><input id="rFecha" type="date" value="${esc(ini.fecha)}"></div>
+      <div><label for="rHora">Hora del aviso</label><input id="rHora" type="time" value="${esc(ini.hora)}"></div></div>
+      <div class="enl"><a class="cal" id="rCal" href="#" target="_blank" rel="noopener">Agregar a Google Calendar</a></div>
+      <p class="mini">Abre Google Calendar con el evento listo; solo tienes que guardarlo.</p>
+      <h2 style="font-size:19px;margin-top:18px">O mándate un mensaje</h2>` : `<p>Mándales un recordatorio a ${esc(c.personas.join(', '))}.</p>`}
+    <p class="mini">«${esc(texto)}»</p>
+    ${botonesMensaje(texto)}`);
+  conectarMensaje(texto);
+  if (mia) {
+    const act = () => { $('rCal').href = enlaceCalendario(nombreEvento() + ': ' + c.nombre, (c.descripcion || '') + (c.hora ? '\n' + textoPlazo(c) : '') + '\n\nApp: ' + urlApp(), $('rFecha').value || ini.fecha, $('rHora').value || ini.hora); };
+    $('rFecha').oninput = act; $('rHora').oninput = act; act();
+  }
+}
+
+function calificar(c) {
+  if (!yo) { pedirNombre(() => calificar(c)); return; }
+  if (soyDe(c)) { toast('No puedes calificar tu propia tarea.'); return; }
+  const mio = c.votos.find(v => igual(v.nombre, yo));
+  let n = mio ? +mio.estrellas : 0;
+  abrir(`<h2>Calificar: ${esc(c.nombre)}</h2>
+    <p class="mini">Hecha por ${esc(c.personas.join(', '))}. ¿Cómo quedó?</p>
+    <div class="estrellas" role="radiogroup" aria-label="Estrellas">${[1, 2, 3, 4, 5].map(i => `<button role="radio" data-e="${i}" aria-label="${i} ${i === 1 ? 'estrella' : 'estrellas'}">★</button>`).join('')}</div>
+    <label for="kCom">Comentario (opcional)</label>
+    <textarea id="kCom" rows="2" maxlength="100" placeholder="Por ejemplo: ¡quedó preciosa la mesa!">${esc(mio ? mio.comentario : '')}</textarea>
+    <div class="fila"><button class="pri" id="kOk">Guardar calificación</button><button class="sut" id="kNo">Cancelar</button></div>
+    ${mio ? '<div class="fila"><button class="sut" id="kQuitar">Quitar mi calificación</button></div>' : ''}`);
+  const marcar = () => $('hoja').querySelectorAll('[data-e]').forEach(b => { const on = +b.dataset.e <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', +b.dataset.e === n); });
+  $('hoja').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { n = +b.dataset.e; marcar(); });
+  marcar();
+  $('kNo').onclick = cerrar;
+  $('kOk').onclick = () => {
+    if (!n) { toast('Elige de 1 a 5 estrellas.'); return; }
+    const com = $('kCom').value; cerrar();
+    hacer({tipo: 'calificar', id: c.id, estrellas: n, comentario: com}, '¡Gracias por calificar!');
+  };
+  if (mio) $('kQuitar').onclick = () => { cerrar(); hacer({tipo: 'calificar', id: c.id, estrellas: 0}, 'Calificación quitada'); };
+}
+
+function pedirVerificacion(c) {
+  const texto = `¡Listo «${c.nombre}»! ¿Alguien la puede revisar y calificar con estrellas en la app? ${urlApp()}`;
+  abrir(`<h2>Pedir que la califiquen</h2><p class="mini">«${esc(texto)}»</p>${botonesMensaje(texto)}`);
+  conectarMensaje(texto);
+}
+
+function resumen() {
+  const cs = datos.comisiones;
+  const lineas = cs.map(c => {
+    const e = estadoDe(c);
+    return `• ${c.nombre}${c.hora ? ' (' + textoPlazo(c).toLowerCase() + ')' : ''}: ${c.personas.length ? c.personas.join(', ') : 'falta gente'}, ${NOM[e].toLowerCase()}`;
+  });
+  const libres = cs.filter(c => !c.personas.length).length;
+  const texto = `Tareas de ${nombreEvento()}\n\n${lineas.join('\n')}\n\n${libres ? `Quedan ${libres} sin gente. ` : ''}Anótense y marquen lo que hagan aquí: ${urlApp()}`;
+  abrir(`<h2>Resumen para el grupo</h2><p class="mini" style="white-space:pre-line">${esc(texto)}</p>${botonesMensaje(texto)}`);
+  conectarMensaje(texto);
+}
+
+// ---------- App instalable y avisos con sonido ----------
+const MODO = window.MODO_APP || 'gas';
+const ua = navigator.userAgent || '';
+const esIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const esAndroid = /Android/.test(ua);
+const instalada = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const pushPosible = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+let pedirInstalar = null, suscripcion = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; pintarAvisos(); });
+addEventListener('appinstalled', () => { pedirInstalar = null; pintarAvisos(); toast('App instalada. Ábrela desde el ícono y activa los avisos.'); });
+
+const ICONO_COMPARTIR = '<svg class="ico" width="20" height="22" viewBox="0 0 20 22" aria-label="Compartir"><path d="M10 1v13M5 6l5-5 5 5M3 10v10h14V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICONO_MAS = '<svg class="ico" width="22" height="22" viewBox="0 0 22 22" aria-label="Agregar"><rect x="2" y="2" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 7v8M7 11h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function urlInstalable() {
+  const base = datos.appInstalable || '';
+  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) : base;
+}
+
+function pintarAvisos() {
+  const el = $('avisos'); if (!el) return;
+  if (MODO !== 'pwa') {
+    const u = urlInstalable();
+    el.innerHTML = `<h2 id="tAvi">Avisos con sonido en tu teléfono</h2>
+      <p>Instala la app en tu teléfono y te suena un aviso 30 minutos antes de la hora de cada tarea tuya. Es gratis.</p>
+      ${MODO === 'demo' ? '<p class="mini">En la versión real este botón abre la app para instalar.</p>' : ''}
+      <div class="fila">${u && MODO !== 'demo' ? `<a class="inst" href="${esc(u)}" target="_blank" rel="noopener">Instalar la app en mi teléfono</a>` : '<button class="pri" disabled>Instalar la app en mi teléfono</button>'}</div>`;
+    return;
+  }
+  let paso1;
+  if (instalada()) paso1 = '<p class="listo-ok">La app ya está instalada en este teléfono.</p>';
+  else if (pedirInstalar) paso1 = `<p>Primero, instálala con un toque:</p><div class="fila"><button class="pri" id="bInstalar">Instalar app</button></div>`;
+  else if (esIOS) paso1 = `<p>En iPhone se instala desde Safari:</p><ol>
+      <li>Abre este enlace en <b>Safari</b>.</li>
+      <li>Toca ${ICONO_COMPARTIR} <b>Compartir</b> (abajo al centro, o arriba en iPad).</li>
+      <li>Baja y elige ${ICONO_MAS} <b>Agregar a inicio</b>, y luego <b>Agregar</b>.</li>
+      <li>Abre la app desde el ícono nuevo y vuelve aquí para activar los avisos.</li></ol>`;
+  else if (esAndroid) paso1 = `<p>En Android: toca el menú <b>⋮</b> de Chrome y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>. Después ábrela desde el ícono.</p>`;
+  else paso1 = `<p>En un computador puedes instalarla con el ícono de instalar de la barra de direcciones de Chrome, pero los avisos sirven más en el teléfono.</p>`;
+
+  let paso2;
+  if (!pushPosible()) paso2 = esIOS && !instalada()
+    ? '<p class="mini">En iPhone los avisos se activan después de instalarla (necesita iOS 16.4 o más nuevo).</p>'
+    : '<p class="mini">Este navegador no permite avisos. En Android usa Chrome; en iPhone, instálala desde Safari.</p>';
+  else if (Notification.permission === 'denied') paso2 = '<p>Los avisos están bloqueados para esta app. Actívalos en los ajustes de notificaciones del teléfono y vuelve a intentar.</p>';
+  else if (suscripcion) paso2 = `<p class="listo-ok">Avisos activos para ${esc(yo || 'este teléfono')}.</p>
+      <div class="fila"><button class="sut" id="bProbar">Probar el sonido</button><button class="sut" id="bApagar">Desactivar avisos</button></div>`;
+  else paso2 = `<p>Después, activa los avisos para que te suene 30 minutos antes de tus tareas:</p><div class="fila"><button class="ok" id="bActivar">Activar avisos con sonido</button></div>`;
+  el.innerHTML = `<h2 id="tAvi">Avisos con sonido</h2>${paso1}${paso2}
+    <p class="mini">El sonido depende del volumen y del modo silencio de tu teléfono.</p>`;
+  if ($('bInstalar')) $('bInstalar').onclick = async () => { const e = pedirInstalar; pedirInstalar = null; e.prompt(); try { await e.userChoice; } catch (x) {} pintarAvisos(); };
+  if ($('bActivar')) $('bActivar').onclick = () => yo ? activarAvisos() : pedirNombre(activarAvisos);
+  if ($('bProbar')) $('bProbar').onclick = async () => { try { await API.probarAviso(suscripcion.endpoint); toast('Listo: debería sonar en unos segundos.'); } catch (e) { toast(e.message); } };
+  if ($('bApagar')) $('bApagar').onclick = apagarAvisos;
+}
+
+function b64aBytes(b) {
+  const s = atob(b.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b.length + 3) % 4));
+  return Uint8Array.from(s, ch => ch.charCodeAt(0));
+}
+async function registroSW() {
+  return navigator.serviceWorker.register('sw.js?api=' + encodeURIComponent(window.API_URL || ''));
+}
+async function activarAvisos() {
+  try {
+    const permiso = await Notification.requestPermission();
+    if (permiso !== 'granted') { toast('Sin permiso no puedo avisarte. Puedes darlo en los ajustes del teléfono.'); pintarAvisos(); return; }
+    const reg = await registroSW(); await navigator.serviceWorker.ready;
+    const clave = await API.clavePublicaAvisos();
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
+    await API.suscribir(yo, sub.endpoint);
+    suscripcion = sub; pintarAvisos(); toast('Avisos activos. Prueba el sonido.');
+  } catch (e) { toast((e && e.message) || 'No pude activar los avisos.'); }
+}
+async function apagarAvisos() {
+  try { if (suscripcion) { await API.desuscribir(suscripcion.endpoint); await suscripcion.unsubscribe(); } } catch (e) {}
+  suscripcion = null; pintarAvisos(); toast('Avisos desactivados en este teléfono.');
+}
+async function revisarSuscripcion() {
+  if (MODO !== 'pwa' || !pushPosible()) return;
+  try {
+    const reg = await registroSW();
+    suscripcion = await reg.pushManager.getSubscription();
+    if (suscripcion && yo) API.suscribir(yo, suscripcion.endpoint).catch(() => {});
+  } catch (e) {}
+  pintarAvisos();
+}
+
+// ---------- Eventos ----------
+$('dias').addEventListener('click', e => {
+  const b = e.target.closest('button[data-dia]'); if (!b) return;
+  diaFiltro = b.dataset.dia; pintarEvento(); pintarLista();
+});
+document.querySelector('.filtros').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filtro = b.dataset.f;
+  document.querySelectorAll('.filtros button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  pintarLista();
+});
+
+$('lista').addEventListener('change', e => {
+  const cb = e.target.closest('input[data-paso]'); if (!cb) return;
+  const id = cb.closest('[data-id]').dataset.id;
+  hacer({tipo: 'paso', id, paso: cb.dataset.paso, ok: cb.checked}, cb.checked ? 'Check marcado' : 'Check quitado');
+});
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.dataset.id || b.closest('[data-id]').dataset.id;
+  const c = datos.comisiones.find(x => x.id === id); if (!c) return;
+  const a = b.dataset.a;
+  if (a === 'anotar') hacer({tipo: 'anotar', id}, 'Te anotaste en «' + c.nombre + '»');
+  else if (a === 'salir') hacer({tipo: 'salir', id}, 'Saliste de «' + c.nombre + '»');
+  else if (a === 'hecho') hacer({tipo: 'hecho', id}, '¡Bien! Ahora los demás pueden calificarla.');
+  else if (a === 'deshacer') hacer({tipo: 'deshacer', id}, 'Volvió a pendiente');
+  else if (a === 'calificar') calificar(c);
+  else if (a === 'editar') editar(c);
+  else if (a === 'recordar') recordar(c);
+  else if (a === 'pedir') pedirVerificacion(c);
+});
+$('bNueva').onclick = () => editar(null);
+$('bAdmin').onclick = () => admin ? salirAdmin() : entrarAdmin();
+$('bResumen').onclick = resumen;
+
+pintarEvento(); setInterval(cuenta, 30000);
+pintarHola();
+leer(false).then(() => { if (!yo) pedirNombre(); if (admin) cargarParticipantes(); revisarSuscripcion(); });
+setInterval(() => {
+  if (document.visibilityState === 'visible' && !ocupado && !$('velo').classList.contains('ver')) leer(true);
+  const s = Math.round((Date.now() - ultimaLectura) / 1000);
+  if (ultimaLectura) $('actualizado').textContent = s < 60 ? 'Se actualiza sola cada 15 segundos.' : 'Última actualización hace ' + Math.round(s / 60) + ' min.';
+}, 15000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leer(true); });
+}
+</script>
+</body>
+</html>
