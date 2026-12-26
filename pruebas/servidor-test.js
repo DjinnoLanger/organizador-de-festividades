@@ -65,6 +65,20 @@ e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', da
 let panes = e.comisiones.filter(c => c.grupo === pan.grupo);
 ok(panes.length === 2 && panes[0].personas.join() === 'Tito' && panes[1].personas.length === 0 && panes[1].fecha === '2027-01-01', 'se repite en 2 horarios, conserva a Tito en el primero');
 ok(panes[0].id !== panes[1].id && panes[1].pasos.length === 2, 'cada horario con sus propios checks');
+e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'Comprar marraquetas', cupos: 1, pasos: ['Ir a la panadería', 'Pagar'],
+  horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1 }, { fecha: '2027-01-01', hora: '09:00', cupos: 3 }] } });
+panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+ok(panes[0].cupos === 1 && panes[1].cupos === 3, 'personas distintas por horario');
+ok(/incorrect/.test(intenta(() => ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Rosa', nombre: 'Tito' }))), 'solo el admin asigna personas');
+e = ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Rosa', usuario: 'Norambuena', clave: 'secreto1' });
+e = ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'Tito', usuario: 'Norambuena', clave: 'secreto1' });
+ok(/ya está/.test(intenta(() => ctx.ejecutar({ tipo: 'asignar', id: panes[1].id, persona: 'rosa', usuario: 'Norambuena', clave: 'secreto1' }))), 'no duplica persona');
+panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+ok(panes[1].personas.join() === 'Rosa,Tito' && panes[0].personas.join() === 'Tito', 'admin agrega gente solo en ese horario');
+e = ctx.ejecutar({ tipo: 'quitarPersona', id: panes[0].id, persona: 'Tito', usuario: 'Norambuena', clave: 'secreto1' });
+panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+ok(!panes[0].personas.length && panes[1].personas.length === 2 && e.historial[0].texto.includes('sacó a Tito'), 'admin saca a alguien de un horario');
+e = ctx.ejecutar({ tipo: 'asignar', id: panes[0].id, persona: 'Tito', usuario: 'Norambuena', clave: 'secreto1' });
 e = ctx.ejecutar({ tipo: 'borrar', id: panes[1].id, usuario: 'Norambuena', clave: 'secreto1' });
 ok(e.comisiones.filter(c => c.grupo === pan.grupo).length === 1, 'borrar solo un horario');
 e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'x', cupos: 1, pasos: [], horarios: [{ fecha: '2026-12-31', hora: '18:00' }] } });

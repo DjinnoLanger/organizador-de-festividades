@@ -40,7 +40,11 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .dia{font:600 22px/1.1 Fredoka,sans-serif;margin:16px 0 0;padding-top:6px;border-top:2px solid var(--line)}
 .dia:first-child{margin-top:0;border-top:0}
 .rep{font-size:13px;color:var(--soft);font-weight:700;margin-left:6px}
-.hor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}
+.hor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:6px;align-items:center;margin-top:8px}
+.hor input{padding:10px 6px}
+.horcab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.7fr) auto;gap:6px;font-size:13px;color:var(--soft);font-weight:700}
+.gente .p button{min-height:28px;min-width:28px;padding:0 6px;margin-left:4px;background:transparent;color:inherit;font-size:15px}
+.gente button.mas{min-height:34px;padding:2px 10px;font-size:14px;background:transparent;border:2px dashed var(--line)}
 .hor button{min-height:44px;padding:4px 12px;background:transparent;border:2px solid var(--line)}
 .inv{word-break:break-all;background:var(--bg);border-radius:10px;padding:10px;font-weight:700;font-size:15px}
 .ck{display:flex;gap:10px;align-items:center;font-weight:600}.ck input{width:24px;height:24px}
@@ -356,7 +360,7 @@ function visibles() {
 function tarjeta(c) {
   const e = estadoDe(c), mia = soyDe(c), llena = c.cupos && c.personas.length >= c.cupos;
   const gente = c.personas.length
-    ? c.personas.map(p => `<span class="p${igual(p, yo) ? ' yo' : ''}">${esc(p)}</span>`).join('')
+    ? c.personas.map(p => `<span class="p${igual(p, yo) ? ' yo' : ''}">${esc(p)}${admin ? `<button data-a="sacar" data-persona="${esc(p)}" aria-label="Sacar a ${esc(p)}">×</button>` : ''}</span>`).join('')
     : '<small>Nadie todavía.</small>';
   const cupo = c.cupos ? `<small>${c.personas.length} de ${c.cupos}</small>` : '';
   const prom = promedio(c);
@@ -390,7 +394,7 @@ function tarjeta(c) {
     <div class="cab"><h3>${esc(c.nombre)}${hermanos(c).length > 1 ? `<span class="rep">· se repite ${hermanos(c).length} veces</span>` : ''}</h3><span class="est ${e}">${NOM[e]}</span></div>
     ${c.descripcion ? `<p class="desc">${esc(c.descripcion)}</p>` : ''}
     ${c.hora ? `<span class="plazo${atrasada(c) ? ' tarde' : ''}">${esc(textoPlazo(c))}${atrasada(c) ? ' · atrasada' : ''}</span>` : ''}
-    <div class="gente">${gente} ${cupo}</div>
+    <div class="gente">${gente} ${cupo}${admin ? '<button class="mas" data-a="asignar">+ Agregar persona</button>' : ''}</div>
     ${pasos}${hecha}${votos}
     <div class="acc">${b.join('')}</div>
   </article>`;
@@ -500,7 +504,7 @@ async function leer(silencioso) {
 }
 
 async function hacer(accion, exito) {
-  const deAdmin = accion.tipo === 'guardar' || accion.tipo === 'borrar';
+  const deAdmin = ['guardar', 'borrar', 'asignar', 'quitarPersona'].includes(accion.tipo);
   if (!yo && !deAdmin) { pedirNombre(() => hacer(accion, exito)); return; }
   if (ocupado) return;
   ocupado = true;
@@ -570,36 +574,37 @@ function editar(c) {
   const nueva = !c;
   const grupo = c ? hermanos(c) : [];
   c = c || {id: '', nombre: '', descripcion: '', cupos: 1, pasos: []};
-  let horarios = nueva ? [{fecha: diaBase(), hora: ''}] : grupo.map(x => ({fecha: x.fecha || diaBase(), hora: x.hora || ''}));
+  let horarios = nueva ? [{fecha: diaBase(), hora: '', cupos: 1}] : grupo.map(x => ({fecha: x.fecha || diaBase(), hora: x.hora || '', cupos: x.cupos}));
   const e = ev();
   const filaHor = (h, i) => `<div class="hor" data-i="${i}">
       <input type="date" aria-label="Día" min="${esc(e.desde)}" max="${esc(e.hasta)}" value="${esc(h.fecha)}" data-k="fecha">
       <input type="time" aria-label="Hora límite" value="${esc(h.hora)}" data-k="hora">
+      <input type="number" aria-label="Personas para este horario" min="0" max="30" inputmode="numeric" value="${esc(h.cupos)}" data-k="cupos">
       <button type="button" data-quitar="${i}" aria-label="Quitar este horario">Quitar</button></div>`;
   abrir(`<h2>${nueva ? 'Nueva tarea' : 'Editar tarea'}</h2>
     <label for="eNom">Tarea (nombre general)</label><input id="eNom" maxlength="60" value="${esc(c.nombre)}" placeholder="Por ejemplo: Traer el pan">
     <label for="eDesc">Descripción: qué significa esta tarea</label><textarea id="eDesc" rows="3" maxlength="200">${esc(c.descripcion)}</textarea>
-    <label>Días y horas límite</label>
+    <label>Días, horas límite y personas</label>
+    <div class="horcab"><span>Día</span><span>Hora</span><span>Personas</span><span></span></div>
     <div id="eHor"></div>
     <div class="fila"><button class="sut" type="button" id="eMasHor">Agregar otro día u hora</button></div>
-    <p class="mini">Si la tarea se repite (por ejemplo, lavar la loza cada noche), agrega un horario por vez. Cada horario tiene sus propias personas y checks. Deja la hora vacía si no tiene hora.</p>
+    <p class="mini">Si la tarea se repite (por ejemplo, lavar la loza cada noche), agrega un horario por vez. Cada horario tiene sus propias personas y checks, y su propio número de personas (0 = sin límite). Deja la hora vacía si no tiene hora.</p>
     <label for="ePasos">Micro tareas (una por línea)</label>
     <textarea id="ePasos" rows="5" placeholder="Mantel&#10;Platos y cubiertos&#10;Copas">${esc((c.pasos || []).map(x => x.texto).join('\n'))}</textarea>
     <p class="mini">Quienes estén en la tarea marcan cada una con un check. Hasta 15.</p>
-    <label for="eCup">Cuántas personas por horario (0 = sin límite)</label><input id="eCup" type="number" min="0" max="30" inputmode="numeric" value="${esc(c.cupos)}">
     <div class="fila"><button class="pri" id="eOk">Guardar</button><button class="sut" id="eNo">Cancelar</button></div>
     ${nueva ? '' : `<div class="fila">${grupo.length > 1 ? '<button class="sut" id="eBorrarUno">Borrar solo este horario</button>' : ''}<button class="sut" id="eBorrar">Borrar la tarea${grupo.length > 1 ? ' en todos sus horarios' : ''}</button></div>`}`);
-  const leerHor = () => { horarios = [...$('eHor').querySelectorAll('.hor')].map(r => ({fecha: r.querySelector('[data-k=fecha]').value, hora: r.querySelector('[data-k=hora]').value})); };
+  const leerHor = () => { horarios = [...$('eHor').querySelectorAll('.hor')].map(r => ({fecha: r.querySelector('[data-k=fecha]').value, hora: r.querySelector('[data-k=hora]').value, cupos: r.querySelector('[data-k=cupos]').value})); };
   const pintarHor = () => {
     $('eHor').innerHTML = horarios.map(filaHor).join('');
     $('eHor').querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => { leerHor(); if (horarios.length > 1) { horarios.splice(+b.dataset.quitar, 1); pintarHor(); } else toast('La tarea necesita al menos un día.'); });
   };
   pintarHor();
-  $('eMasHor').onclick = () => { leerHor(); if (horarios.length >= 20) { toast('Hasta 20 horarios.'); return; } const u = horarios[horarios.length - 1] || {fecha: diaBase(), hora: ''}; horarios.push({fecha: u.fecha, hora: u.hora}); pintarHor(); };
+  $('eMasHor').onclick = () => { leerHor(); if (horarios.length >= 20) { toast('Hasta 20 horarios.'); return; } const u = horarios[horarios.length - 1] || {fecha: diaBase(), hora: ''}; horarios.push({fecha: u.fecha, hora: u.hora, cupos: u.cupos}); pintarHor(); };
   $('eNo').onclick = cerrar;
   $('eOk').onclick = () => {
     leerHor();
-    const d = {grupo: nueva ? '' : grupoDe(c), nombre: $('eNom').value, descripcion: $('eDesc').value, horarios, cupos: $('eCup').value, pasos: $('ePasos').value.split('\n')};
+    const d = {grupo: nueva ? '' : grupoDe(c), nombre: $('eNom').value, descripcion: $('eDesc').value, horarios, cupos: (horarios[0] || {}).cupos || 0, pasos: $('ePasos').value.split('\n')};
     if (!d.nombre.trim()) { toast('Ponle un nombre a la tarea.'); $('eNom').focus(); return; }
     if (!d.descripcion.trim()) { toast('Escribe qué significa la tarea.'); $('eDesc').focus(); return; }
     if (horarios.some(h => !h.fecha || h.fecha < e.desde || h.fecha > e.hasta)) { toast('Cada horario debe caer entre los días del evento.'); return; }
@@ -615,6 +620,22 @@ function editar(c) {
     $('eBorrar').onclick = () => confirmar(`¿Borrar «${esc(c.nombre)}»${grupo.length > 1 ? ' en sus ' + grupo.length + ' horarios' : ''}?`, {tipo: 'borrar', grupo: grupoDe(c)}, 'Tarea borrada');
     if ($('eBorrarUno')) $('eBorrarUno').onclick = () => confirmar(`¿Borrar «${esc(c.nombre)}» ${esc(c.hora ? textoPlazo(c).toLowerCase() : 'de este día')}?`, {tipo: 'borrar', id: c.id}, 'Horario borrado');
   }
+}
+
+function asignarPersona(c) {
+  const conocidos = new Map();
+  participantes.forEach(p => conocidos.set(clave(p.nombre), p.nombre));
+  nombresConocidos().forEach(n => conocidos.set(clave(n), n));
+  const libres = [...conocidos.values()].filter(n => !c.personas.some(p => igual(p, n))).sort((a, b) => a.localeCompare(b, 'es'));
+  abrir(`<h2>Agregar persona</h2>
+    <p class="mini">A «${esc(c.nombre)}»${c.hora ? ' ' + esc(textoPlazo(c).toLowerCase()) : ''}${c.cupos ? ` · ${c.personas.length} de ${c.cupos}` : ''}.</p>
+    ${libres.length ? `<div class="chips">${libres.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <label for="pNom">O escribe el nombre</label><input id="pNom" maxlength="40">
+    <div class="fila"><button class="pri" id="pOk">Agregar</button><button class="sut" id="pNo">Cancelar</button></div>`);
+  const ir = n => { n = String(n || '').trim(); if (!n) { toast('Elige o escribe un nombre.'); return; } cerrar(); hacer({tipo: 'asignar', id: c.id, persona: n}, n + ' quedó en la tarea'); };
+  $('hoja').querySelectorAll('[data-n]').forEach(b => b.onclick = () => ir(b.dataset.n));
+  $('pOk').onclick = () => ir($('pNom').value);
+  $('pNo').onclick = cerrar;
 }
 
 // ---------- Evento e invitación ----------
@@ -925,6 +946,14 @@ $('lista').addEventListener('click', e => {
   else if (a === 'hecho') hacer({tipo: 'hecho', id}, '¡Bien! Ahora los demás pueden calificarla.');
   else if (a === 'deshacer') hacer({tipo: 'deshacer', id}, 'Volvió a pendiente');
   else if (a === 'calificar') calificar(c);
+  else if (a === 'asignar') asignarPersona(c);
+  else if (a === 'sacar') {
+    const n = b.dataset.persona;
+    abrir(`<h2>¿Sacar a ${esc(n)}?</h2><p>Sale de «${esc(c.nombre)}»${c.hora ? ' ' + esc(textoPlazo(c).toLowerCase()) : ''}. Sus checks quedan marcados.</p>
+      <div class="fila"><button class="no" id="sSi">Sí, sacar</button><button class="sut" id="sNo">No</button></div>`);
+    $('sNo').onclick = cerrar;
+    $('sSi').onclick = () => { cerrar(); hacer({tipo: 'quitarPersona', id, persona: n}, n + ' salió de la tarea'); };
+  }
   else if (a === 'editar') editar(c);
   else if (a === 'recordar') recordar(c);
   else if (a === 'pedir') pedirVerificacion(c);

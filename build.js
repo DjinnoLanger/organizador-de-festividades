@@ -70,7 +70,7 @@ window.API_COMISIONES = (function () {
   return {
     estado: function () { return demora(pub); },
     accion: function (a) { return demora(function () {
-      var m = cargar(), admin = a.tipo === 'guardar' || a.tipo === 'borrar';
+      var m = cargar(), admin = ['guardar', 'borrar', 'asignar', 'quitarPersona'].indexOf(a.tipo) >= 0;
       if (admin) { revisar(a.usuario, a.clave); a.nombre = a.nombre || 'Norambuena'; }
       if (a.tipo === 'guardar' && m.evento && a.datos && Array.isArray(a.datos.horarios)) a.datos.horarios.forEach(function (h) { if (h.fecha < m.evento.desde || h.fecha > m.evento.hasta) throw new Error('Cada horario debe caer entre los días del evento.'); });
       var t = aplicarAccion(m.comisiones, a, new Date().toISOString(), admin);

@@ -138,7 +138,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
   if (!quien) throw new Error('Escribe tu nombre antes de hacer cambios.');
   var c, i;
 
-  if (tipo === 'guardar' || tipo === 'borrar') {
+  if (tipo === 'guardar' || tipo === 'borrar' || tipo === 'asignar' || tipo === 'quitarPersona') {
     if (!esAdmin) throw new Error('Solo el administrador puede agregar, cambiar o borrar tareas.');
   }
 
@@ -158,10 +158,11 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
       if (!f) f = DIA_FIESTA;
       if (vistos[f + ' ' + hr]) return;
       vistos[f + ' ' + hr] = 1;
-      horarios.push({ fecha: f, hora: hr });
+      var cp = h.cupos === '' || h.cupos == null ? cupos : Math.max(0, Math.min(LIMITES.cupos, parseInt(h.cupos, 10) || 0));
+      horarios.push({ fecha: f, hora: hr, cupos: cp });
     });
     if (horarios.length > LIMITES.horarios) throw new Error('Una tarea puede tener hasta ' + LIMITES.horarios + ' horarios.');
-    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '' });
+    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos });
     var grupo = d.grupo ? String(d.grupo) : '';
     var existentes = grupo ? lista.filter(function (x) { return (x.grupo || x.id) === grupo; }) : [];
     if (grupo && !existentes.length) throw new Error('Esa tarea ya no existe. Recarga la página.');
@@ -179,7 +180,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
         lista.push(x);
       }
       usados.push(x);
-      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = cupos; x.fecha = h.fecha; x.hora = h.hora;
+      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora;
       x.pasos = armarPasos(d.pasos, x.pasos);
       if (x.hechoPor && pasosListos(x) < x.pasos.length) { x.hechoPor = ''; x.hechoEn = ''; }
     });
@@ -201,6 +202,20 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
   if (tipo === 'borrar') {
     lista.splice(lista.indexOf(c), 1);
     return 'El administrador borró «' + c.nombre + '»' + (c.hora ? ' de las ' + c.hora : '');
+  }
+  if (tipo === 'asignar') {
+    var persona = limpiarNombre(accion.persona);
+    if (!persona) throw new Error('Escribe el nombre de la persona.');
+    if (estaEn(c.personas, persona)) throw new Error(persona + ' ya está en «' + c.nombre + '».');
+    c.personas.push(persona);
+    return 'El administrador agregó a ' + persona + ' en «' + c.nombre + '»' + (c.hora ? ' (' + c.fecha + ' ' + c.hora + ')' : '');
+  }
+  if (tipo === 'quitarPersona') {
+    var fuera = limpiarNombre(accion.persona);
+    if (!estaEn(c.personas, fuera)) throw new Error(fuera + ' no está en «' + c.nombre + '».');
+    c.personas = c.personas.filter(function (p) { return !mismoNombre(p, fuera); });
+    if (!c.personas.length) { c.hechoPor = ''; c.hechoEn = ''; }
+    return 'El administrador sacó a ' + fuera + ' de «' + c.nombre + '»' + (c.hora ? ' (' + c.fecha + ' ' + c.hora + ')' : '');
   }
   if (tipo === 'anotar') {
     if (estaEn(c.personas, quien)) throw new Error('Ya estás en «' + c.nombre + '».');

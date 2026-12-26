@@ -116,7 +116,7 @@ function ejecutar(accion) {
     var ahora = new Date().toISOString();
     var tipo = accion && accion.tipo;
     var esAdmin = false;
-    if (tipo === 'guardar' || tipo === 'borrar') {
+    if (tipo === 'guardar' || tipo === 'borrar' || tipo === 'asignar' || tipo === 'quitarPersona') {
       revisarClave_(accion.usuario, accion.clave);
       esAdmin = true;
       accion.nombre = accion.nombre || USUARIO_ADMIN;
