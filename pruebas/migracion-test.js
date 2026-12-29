@@ -1,0 +1,31 @@
+// Lo cargado con la versión anterior (un solo evento) pasa a ser el primer evento al actualizar.
+const fs = require('fs'), path = require('path');
+const ok = (c, m) => { if (!c) { console.error('FALLA:', m); process.exit(1); } else console.log('ok -', m); };
+const S = require('./simulador.js')(fs.readFileSync(path.join(__dirname, 'codigo-anterior.gs'), 'utf8')), ctx = S.ctx;
+ctx.doGet();
+ctx.guardarClave('Norambuena', '', 'secreto1');
+let e = ctx.guardarEvento('Norambuena', 'secreto1', { nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00' }, true);
+const mesa = e.comisiones.find(c => c.nombre === 'Poner la mesa');
+ctx.ejecutar({ tipo: 'anotar', id: mesa.id, nombre: 'Ana' });
+ctx.ejecutar({ tipo: 'paso', id: mesa.id, paso: mesa.pasos[0].id, ok: true, nombre: 'Ana' });
+ctx.registrar('Ana', '9 8765 4321');
+ctx.suscribir('Ana', 'https://fcm.googleapis.com/fcm/send/ana1');
+ok(S.props.EVENTO && !S.props.MIGRADO_EVENTOS, 'versión anterior con un evento');
+// Se pega el código nuevo como nueva versión
+S.cargar(fs.readFileSync(path.join(__dirname, '../dist/Codigo.gs'), 'utf8'));
+e = ctx.obtenerEstado('');
+ok(e.evento && e.evento.nombre === 'Año Nuevo Familia Norambuena' && e.evento.admin === 'Norambuena' && e.eventos.length === 1, 'el evento pasa a ser el primero, administrado por Norambuena');
+ok(e.comisiones.length === 10, 'conserva las 10 tareas');
+const m2 = e.comisiones.find(c => c.nombre === 'Poner la mesa');
+ok(m2.personas.join() === 'Ana' && m2.pasos[0].hechoPor === 'Ana' && m2.evento === e.evento.id, 'conserva gente y checks');
+ok(S.props.MIGRADO_EVENTOS === '1' && !S.props.EVENTO, 'migración hecha una sola vez');
+const E = e.evento.id;
+ok(ctx.entrarAdmin(E, 'Norambuena', 'secreto1').rol === 'master', 'la contraseña de Norambuena sigue igual');
+ok(ctx.obtenerParticipantes(E, 'Norambuena', 'secreto1')[0].whatsapp === '56987654321', 'conserva los WhatsApp');
+ok(ctx.leerAvisos_(S.libro()).filter(a => a.evento === E).length === 1, 'conserva los teléfonos con avisos');
+ok(ctx.historial_(S.libro(), E, 25).length >= 3, 'conserva el historial');
+e = ctx.ejecutar({ evento: E, tipo: 'anotar', id: m2.id, nombre: 'José' });
+ok(e.comisiones.find(c => c.id === m2.id).personas.length === 2, 'se sigue usando normal');
+const e2 = ctx.guardarEvento('Norambuena', 'secreto1', { nombre: 'Cumple', desde: '2027-02-01', hasta: '2027-02-01', admin: 'Carla', claveAdmin: 'carla123' }, true);
+ok(e2.eventos.length === 2 && ctx.obtenerEstado(E).comisiones.length === 10, 'se puede crear otro evento sin tocar el primero');
+console.log('TODO OK');

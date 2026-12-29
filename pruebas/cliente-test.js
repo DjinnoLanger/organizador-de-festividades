@@ -39,7 +39,7 @@ const marcarTodo = async (n) => { for (const cb of [...tarjeta(n).querySelectorA
   if (S) ok(w.API_URL === 'https://script.google.com/macros/s/ABC_123/exec' && w.location.search === '', 'toma el enlace ?api= y lo limpia');
   ok($('velo').classList.contains('ver') && $('hoja').textContent.includes('¿Quién eres?') && $('nTel'), 'pide nombre y WhatsApp');
   if (S) {
-    ok(d.querySelectorAll('article.com').length === 0 && $('lista').textContent.includes('Todavía no hay un evento') && $('tEvento').textContent === 'Organizador de festividades', 'sin evento al comienzo');
+    ok(d.querySelectorAll('article.com').length === 0 && $('lista').textContent.includes('Todavía no hay eventos') && $('tEvento').textContent === 'Organizador de festividades', 'sin evento al comienzo');
     $('nNombre').value = 'Admin'; $('nOk').click(); await esperar(50);
     $('bAdmin').click(); await esperar(20);
     ok($('hoja').textContent.includes('Crear la contraseña'), 'primera vez pide crear contraseña');
@@ -48,7 +48,7 @@ const marcarTodo = async (n) => { for (const cb of [...tarjeta(n).querySelectorA
     $('vNom').value = 'Año Nuevo Familia Norambuena'; $('vDesde').value = '2026-12-31'; $('vHasta').value = '2027-01-05'; $('vHora').value = '20:00'; $('vOk').click(); await esperar(100);
     ok($('toast').textContent.includes('1 a 5 días'), 'no deja más de 5 días');
     $('vHasta').value = '2027-01-01'; $('vEj').checked = true; $('vOk').click(); await esperar(700);
-    ok($('hoja').textContent.includes('Invitación a Año Nuevo Familia Norambuena') && d.querySelector('.inv').textContent === 'https://script.google.com/macros/s/X/exec', 'muestra la invitación con el enlace');
+    ok($('hoja').textContent.includes('Invitación a Año Nuevo Familia Norambuena') && /^https:\/\/script.google.com\/macros\/s\/X\/exec\?e=e[a-z0-9]+$/.test(d.querySelector('.inv').textContent), 'muestra la invitación con el enlace');
     ok(decodeURIComponent(d.querySelector('.enl .wa').href).includes('¡Te invito a Año Nuevo Familia Norambuena!'), 'invitación por WhatsApp');
     $('iCopiar').click(); await esperar(20); $('mCerrar').click();
     btn('Salir', $('admbar')).click(); await esperar(20);
@@ -100,7 +100,7 @@ ok(mesa().querySelector('.cupo.falta').textContent === 'Faltan 1 para el mínimo
     ok($('hoja').textContent.includes('Crear la contraseña'), 'primera vez pide crear contraseña');
     $('cUsu').value = 'Norambuena'; $('cNue').value = 'secreto1'; $('cRep').value = 'secreto1'; $('cOk').click(); await esperar(700);
   }
-  ok(!$('bNueva').hidden && $('admbar').textContent.includes('Modo administrador'), 'modo administrador');
+  ok(!$('bNueva').hidden && $('admbar').textContent.includes('Administrador general'), 'modo administrador general');
   ok(!Object.keys(w.localStorage).some(k => k.includes('admin')), 'sesión admin fuera de localStorage');
   const per = [...d.querySelectorAll('#wsp .per')].find(x => x.textContent.includes('Ana'));
   ok(per && per.textContent.includes('+56 9 8765 4321'), 'admin ve el WhatsApp de Ana');
@@ -150,9 +150,20 @@ ok(mesa().querySelector('.cupo.falta').textContent === 'Faltan 1 para el mínimo
     ok($('avisos').textContent.includes('Avisos activos para Ana') && w.__reg.url.startsWith('sw.js?api=https%3A%2F%2Fscript.google.com'), 'avisos activos y SW con api');
     ok(S.ctx.leerAvisos_(S.libro()).some(a => a.nombre === 'Ana' && a.endpoint.endsWith('tel1')), 'suscripción guardada en la planilla');
     S.enviados.length = 0; btn('Probar el sonido').click(); await esperar(300);
-    ok(S.enviados.length === 1 && $('toast').textContent.includes('debería sonar'), 'probar sonido envía un aviso');
+    ok(S.enviados.length === 1 && $('toast').textContent.includes('debería llegar'), 'probar sonido envía un aviso: ' + S.enviados.length + ' ' + $('toast').textContent);
     btn('Desactivar avisos').click(); await esperar(300);
     ok(!S.ctx.leerAvisos_(S.libro()).length && btn('Activar avisos con sonido'), 'desactivar');
+    // otro evento, con su propia administradora
+    $('bAdmin').click(); await esperar(20); $('aUsu').value = 'Norambuena'; $('aPass').value = 'secreto1'; $('aOk').click(); await esperar(700);
+    btn('Eventos', $('admbar')).click(); await esperar(20); $('evNuevo').click(); await esperar(20);
+    ok($('vAdm').value === 'Norambuena', 'quien crea el evento queda de administrador por defecto');
+    $('vNom').value = 'Cumple Carla'; $('vDesde').value = '2027-03-10'; $('vHasta').value = '2027-03-10'; $('vAdm').value = 'Carla'; $('vPass').value = 'carla123'; $('vRep').value = 'carla123'; $('vOk').click(); await esperar(800);
+    ok($('tEvento').textContent === 'Cumple Carla' && d.querySelectorAll('article.com').length === 0 && d.querySelector('.inv').textContent.includes('?e='), 'segundo evento creado, con su propio enlace');
+    $('mCerrar').click(); btn('Salir', $('admbar')).click(); await esperar(20);
+    $('bAdmin').click(); await esperar(20); $('aUsu').value = 'Carla'; $('aPass').value = 'carla123'; $('aOk').click(); await esperar(700);
+    ok($('admbar').textContent.includes('Administras «Cumple Carla»') && !btn('Eventos', $('admbar')) && !$('bNueva').hidden, 'Carla administra solo su evento');
+    $('bOtroEv').click(); await esperar(20); [...$('hoja').querySelectorAll('[data-ev]')].find(b => b.textContent === 'Abrir').click(); await esperar(800);
+    ok($('tEvento').textContent === 'Año Nuevo Familia Norambuena' && $('bNueva').hidden && !$('admbar').textContent, 'al cambiar de evento Carla deja de ser administradora');
   } else {
     ok($('avisos').textContent.includes('Instala la app en tu teléfono'), 'modo prueba explica la app instalable');
   }

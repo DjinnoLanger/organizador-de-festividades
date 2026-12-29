@@ -71,7 +71,12 @@ var P256 = (function () {
     }
     throw new Error('No se pudo firmar');
   }
-  return { crearClave: crearClave, firmar: firmar };
+  // Clave pública (65 bytes) que corresponde a una clave privada guardada.
+  function publica(dHex) {
+    var Q = afin(mul(BigInt('0x' + dHex), [Gx, Gy, ONE]));
+    return [4].concat(bigABytes(Q[0], 32), bigABytes(Q[1], 32));
+  }
+  return { crearClave: crearClave, firmar: firmar, publica: publica };
 })();
 
 if (typeof module !== 'undefined') module.exports = P256;

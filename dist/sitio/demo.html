@@ -217,8 +217,110 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 <div class="velo" id="velo" role="dialog" aria-modal="true"><div class="hoja" id="hoja"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>window.EVENTO_INICIAL = "__EVENTO_INICIAL__";</script>
 <div style="background:#5a4a8a;color:#fff;font-weight:700;text-align:center;padding:8px 14px;font-size:15px">Modo prueba: los cambios quedan solo en este navegador. La versión real se comparte entre todos. <a href="index.html" style="color:#fff">Volver a los pasos</a></div>
 <script>
+// ============================================================
+//  MODO PRUEBA: imita lo justo de Google Apps Script en el navegador,
+//  para correr el mismo código del servidor sin internet.
+//  Los datos quedan solo en este navegador (localStorage).
+// ============================================================
+var GAS_SIMULADO = (function () {
+  var CLAVE = 'demo-festividades-v2';
+  var estado = { hojas: {}, orden: [], props: {}, cache: {} };
+  try { var g = JSON.parse(localStorage.getItem(CLAVE) || 'null'); if (g) estado = g; } catch (e) {}
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(estado)); } catch (e) {} }
+
+  // SHA-256 síncrono (para contraseñas y avisos del modo prueba)
+  function sha256(bytes) {
+    var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var m = bytes.map(function (b) { return b & 255; }), l = m.length * 8;
+    m.push(0x80); while (m.length % 64 !== 56) m.push(0);
+    for (var i = 7; i >= 0; i--) m.push(i > 3 ? 0 : (l >>> (i * 8)) & 255);
+    var w = new Array(64);
+    for (var o = 0; o < m.length; o += 64) {
+      for (i = 0; i < 16; i++) w[i] = (m[o + i * 4] << 24) | (m[o + i * 4 + 1] << 16) | (m[o + i * 4 + 2] << 8) | m[o + i * 4 + 3];
+      for (i = 16; i < 64; i++) {
+        var s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);
+        var s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g2 = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var t1 = (h + S1 + ((e & f) ^ (~e & g2)) + K[i] + w[i]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var t2 = (S0 + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h = g2; g2 = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      H = [H[0] + a, H[1] + b, H[2] + c, H[3] + d, H[4] + e, H[5] + f, H[6] + g2, H[7] + h].map(function (x) { return x | 0; });
+    }
+    var out = [];
+    H.forEach(function (x) { for (var j = 3; j >= 0; j--) { var v = (x >>> (j * 8)) & 255; out.push(v > 127 ? v - 256 : v); } });
+    return out;
+  }
+  function utf8(t) { return Array.prototype.map.call(unescape(encodeURIComponent(String(t))), function (c) { var v = c.charCodeAt(0); return v > 127 ? v - 256 : v; }); }
+
+  function hoja(nombre) {
+    var datosH = estado.hojas[nombre];
+    var h = {
+      setName: function (n) { estado.hojas[n] = estado.hojas[nombre]; delete estado.hojas[nombre]; estado.orden[estado.orden.indexOf(nombre)] = n; nombre = n; datosH = estado.hojas[n]; },
+      getName: function () { return nombre; },
+      setFrozenRows: function () {},
+      getLastRow: function () { var n = datosH.length; while (n && datosH[n - 1].every(function (v) { return v === '' || v == null; })) n--; return n; },
+      deleteRows: function (i, n) { datosH.splice(i - 1, n); },
+      getRange: function (r, c, nr, nc) {
+        return {
+          setValues: function (v) { for (var i = 0; i < nr; i++) { datosH[r - 1 + i] = datosH[r - 1 + i] || []; for (var j = 0; j < nc; j++) datosH[r - 1 + i][c - 1 + j] = String(v[i][j]); } return this; },
+          getDisplayValues: function () { var o = []; for (var i = 0; i < nr; i++) { var f = []; for (var j = 0; j < nc; j++) { var x = (datosH[r - 1 + i] || [])[c - 1 + j]; f.push(x == null ? '' : x); } o.push(f); } return o; },
+          clearContent: function () { for (var i = 0; i < nr; i++) for (var j = 0; j < nc; j++) if (datosH[r - 1 + i]) datosH[r - 1 + i][c - 1 + j] = ''; return this; },
+          setFontWeight: function () { return this; }, setNumberFormat: function () { return this; }
+        };
+      }
+    };
+    return h;
+  }
+  var libro = {
+    getId: function () { return 'demo'; }, getUrl: function () { return ''; },
+    getSheets: function () { return estado.orden.map(hoja); },
+    getSheetByName: function (n) { return estado.hojas[n] ? hoja(n) : null; },
+    insertSheet: function (n) { estado.hojas[n] = []; estado.orden.push(n); return hoja(n); }
+  };
+  var g = {
+    SpreadsheetApp: {
+      create: function () { if (!estado.orden.length) { estado.hojas['Hoja 1'] = []; estado.orden.push('Hoja 1'); } return libro; },
+      openById: function () { if (!estado.orden.length) throw new Error('no'); return libro; },
+      flush: function () {}
+    },
+    PropertiesService: { getScriptProperties: function () { return {
+      getProperty: function (k) { return k in estado.props ? estado.props[k] : null; },
+      setProperty: function (k, v) { estado.props[k] = String(v); },
+      deleteProperty: function (k) { delete estado.props[k]; } }; } },
+    CacheService: { getScriptCache: function () { return {
+      get: function (k) { return k in estado.cache ? estado.cache[k] : null; },
+      put: function (k, v) { estado.cache[k] = String(v); },
+      remove: function (k) { delete estado.cache[k]; } }; } },
+    LockService: { getScriptLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } },
+    Utilities: {
+      DigestAlgorithm: { SHA_256: 1 }, Charset: { UTF_8: 1 },
+      getUuid: function () { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function () { return (Math.random() * 16 | 0).toString(16); }); },
+      computeDigest: function (a, t) { return sha256(typeof t === 'string' ? utf8(t) : t); },
+      base64Encode: function (b) { return btoa(String.fromCharCode.apply(null, b.map(function (x) { return x & 255; }))); },
+      newBlob: function (t) { return { getBytes: function () { return utf8(t); } }; },
+      formatDate: function (d, zona) { var p = {}; new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; }
+    },
+    ScriptApp: { getService: function () { return { getUrl: function () { return ''; } }; },
+      getProjectTriggers: function () { return []; },
+      newTrigger: function () { return { timeBased: function () { return { everyMinutes: function () { return { create: function () {} }; } }; } }; },
+      deleteTrigger: function () {} },
+    UrlFetchApp: { fetch: function () { return { getResponseCode: function () { return 201; }, getContentText: function () { return ''; } }; } },
+    Logger: { log: function () {} }
+  };
+  return { globales: g, guardar: guardar };
+})();
+for (var k in GAS_SIMULADO.globales) window[k] = GAS_SIMULADO.globales[k];
+
 // ============================================================
 //  REGLAS DE LAS COMISIONES (las usa el servidor y el modo prueba)
 // ============================================================
@@ -552,71 +654,772 @@ function comisionesIniciales(desde, hasta) {
 }
 
 
-window.MODO_APP = 'demo';
-window.API_COMISIONES = (function () {
-  var K = 'demo-festividades-v1', mem = null;
-  function cargar() {
-    if (mem) return mem;
-    try { mem = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
-    if (!mem) mem = { comisiones: ordenarComisiones(comisionesIniciales('2026-12-31', '2027-01-01')), historial: [], clave: '',
-      evento: { nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00', descripcion: '' } };
-    if (!mem.participantes) mem.participantes = [];
-    return mem;
+// ============================================================
+//  FIRMA ES256 (curva P-256) en JavaScript puro, para los avisos
+//  push (VAPID). No usa servicios pagados ni claves escritas aquí:
+//  el servidor crea su propia clave y la guarda en sus propiedades.
+// ============================================================
+
+var P256 = (function () {
+  var p = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff');
+  var n = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+  var a = p - BigInt(3);
+  var Gx = BigInt('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296');
+  var Gy = BigInt('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5');
+  var ZERO = BigInt(0), ONE = BigInt(1), TWO = BigInt(2), THREE = BigInt(3), FOUR = BigInt(4), EIGHT = BigInt(8);
+
+  function mod(x, m) { var r = x % m; return r < ZERO ? r + m : r; }
+  function inv(x, m) {
+    var a0 = mod(x, m), b0 = m, x0 = ONE, x1 = ZERO;
+    while (b0 !== ZERO) { var q = a0 / b0, t = a0 - q * b0; a0 = b0; b0 = t; t = x0 - q * x1; x0 = x1; x1 = t; }
+    return mod(x0, m);
   }
-  function guardar() { try { localStorage.setItem(K, JSON.stringify(mem)); } catch (e) {} }
-  function pub() { var m = cargar(); return JSON.parse(JSON.stringify({ comisiones: m.comisiones, historial: m.historial.slice(0, 25), url: '', ahora: new Date().toISOString(), hayClave: !!m.clave, evento: m.evento })); }
-  function demora(f) { return new Promise(function (ok, mal) { setTimeout(function () { try { ok(f()); } catch (e) { mal(e); } }, 250); }); }
-  function revisar(u, c) { var m = cargar(); if (!m.clave) throw new Error('Primero hay que crear la contraseña del administrador.'); if (String(u).trim().toLowerCase() !== 'norambuena' || c !== m.clave) throw new Error('Usuario o contraseña incorrectos.'); }
+  // Coordenadas jacobianas [X, Y, Z]
+  function dbl(P) {
+    var X = P[0], Y = P[1], Z = P[2];
+    if (Y === ZERO || Z === ZERO) return [ZERO, ONE, ZERO];
+    var YY = mod(Y * Y, p), S = mod(FOUR * X * YY, p), ZZ = mod(Z * Z, p);
+    var M = mod(THREE * (X - ZZ) * (X + ZZ), p);
+    var X3 = mod(M * M - TWO * S, p);
+    var Y3 = mod(M * (S - X3) - EIGHT * YY * YY, p);
+    var Z3 = mod(TWO * Y * Z, p);
+    return [X3, Y3, Z3];
+  }
+  function add(P, Q) {
+    if (P[2] === ZERO) return Q; if (Q[2] === ZERO) return P;
+    var Z1Z1 = mod(P[2] * P[2], p), Z2Z2 = mod(Q[2] * Q[2], p);
+    var U1 = mod(P[0] * Z2Z2, p), U2 = mod(Q[0] * Z1Z1, p);
+    var S1 = mod(P[1] * Q[2] * Z2Z2, p), S2 = mod(Q[1] * P[2] * Z1Z1, p);
+    if (U1 === U2) return S1 === S2 ? dbl(P) : [ZERO, ONE, ZERO];
+    var H = mod(U2 - U1, p), R = mod(S2 - S1, p), HH = mod(H * H, p), HHH = mod(H * HH, p), V = mod(U1 * HH, p);
+    var X3 = mod(R * R - HHH - TWO * V, p);
+    var Y3 = mod(R * (V - X3) - S1 * HHH, p);
+    var Z3 = mod(H * P[2] * Q[2], p);
+    return [X3, Y3, Z3];
+  }
+  function mul(k, P) {
+    var R = [ZERO, ONE, ZERO], Q = P;
+    while (k > ZERO) { if (k & ONE) R = add(R, Q); Q = dbl(Q); k >>= ONE; }
+    return R;
+  }
+  function afin(P) {
+    var zi = inv(P[2], p), zi2 = mod(zi * zi, p);
+    return [mod(P[0] * zi2, p), mod(P[1] * zi2 * zi, p)];
+  }
+  function bytesABig(b) { var h = ''; for (var i = 0; i < b.length; i++) h += ('0' + (b[i] & 255).toString(16)).slice(-2); return BigInt('0x' + (h || '0')); }
+  function bigABytes(x, len) { var h = x.toString(16); while (h.length < len * 2) h = '0' + h; var o = []; for (var i = 0; i < len; i++) o.push(parseInt(h.substr(i * 2, 2), 16)); return o; }
+
+  // semilla: arreglo de bytes al azar (32 o más). Devuelve {d: hex, pub: bytes (65)}
+  function crearClave(semilla) {
+    var d = mod(bytesABig(semilla), n - ONE) + ONE;
+    var Q = afin(mul(d, [Gx, Gy, ONE]));
+    return { d: d.toString(16), pub: [4].concat(bigABytes(Q[0], 32), bigABytes(Q[1], 32)) };
+  }
+  // hash: 32 bytes (SHA-256 del mensaje); azar: bytes para k. Devuelve r||s (64 bytes)
+  function firmar(dHex, hash, azar) {
+    var d = BigInt('0x' + dHex), e = bytesABig(hash);
+    for (var intento = 0; intento < 10; intento++) {
+      var k = mod(bytesABig(azar.concat([intento])), n - ONE) + ONE;
+      var R = afin(mul(k, [Gx, Gy, ONE]));
+      var r = mod(R[0], n); if (r === ZERO) continue;
+      var s = mod(inv(k, n) * (e + r * d), n); if (s === ZERO) continue;
+      return bigABytes(r, 32).concat(bigABytes(s, 32));
+    }
+    throw new Error('No se pudo firmar');
+  }
+  // Clave pública (65 bytes) que corresponde a una clave privada guardada.
+  function publica(dHex) {
+    var Q = afin(mul(BigInt('0x' + dHex), [Gx, Gy, ONE]));
+    return [4].concat(bigABytes(Q[0], 32), bigABytes(Q[1], 32));
+  }
+  return { crearClave: crearClave, firmar: firmar, publica: publica };
+})();
+
+
+// ============================================================
+//  ORGANIZADOR DE FESTIVIDADES · SERVIDOR (Google Apps Script)
+//  Guarda todo en una planilla de Google que este mismo código
+//  crea en tu Drive la primera vez que se abre.
+//  Puede haber varios eventos; cada uno tiene su administrador.
+// ============================================================
+
+var TITULO_APP = 'Organizador de festividades';
+var USUARIO_MASTER = 'Norambuena';   // administrador general: crea eventos y entra a todos
+var HOJA = 'Comisiones';
+var HOJA_HISTORIAL = 'Historial';
+var HOJA_PARTICIPANTES = 'Participantes';   // nombres y WhatsApp: solo los ven los administradores
+var HOJA_AVISOS = 'Avisos';                 // teléfonos con la app instalada y avisos activados
+var HOJA_EVENTOS = 'Eventos';
+// Dirección donde queda la app instalable (GitHub Pages). Cámbiala si usas otra.
+var URL_APP_INSTALABLE = 'https://djinnolanger.github.io/organizador-de-festividades/';
+var COLUMNAS = ['id', 'orden', 'nombre', 'descripcion', 'fecha', 'hora', 'cupos', 'personas', 'hechoPor', 'hechoEn', 'calificaciones', 'pasos', 'creadaPor', 'grupo', 'momento', 'minimo', 'evento', 'estado'];
+var COL_EVENTOS = ['id', 'nombre', 'desde', 'hasta', 'hora', 'descripcion', 'admin', 'claveAdmin', 'creado'];
+var COL_HISTORIAL = ['fecha', 'qué pasó', 'evento'];
+var COL_PARTICIPANTES = ['nombre', 'whatsapp', 'actualizado', 'evento'];
+var COL_AVISOS = ['nombre', 'suscripcion', 'creado', 'evento'];
+
+function doGet(e) {
+  var ss = libro_();
+  activarRevisionAvisos_();
+  var pedido = String((e && e.parameter && e.parameter.e) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  var ev = buscarEvento_(ss, resolverEvento_(ss, pedido));
+  return HtmlService.createHtmlOutput(HTML_APP.replace('"__EVENTO_INICIAL__"', JSON.stringify(pedido)))
+    .setTitle(ev ? ev.nombre : TITULO_APP)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// ---------- Planilla ----------
+function libro_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('PLANILLA_ID'), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    var lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      id = props.getProperty('PLANILLA_ID');
+      if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+      if (!ss) {
+        ss = SpreadsheetApp.create(TITULO_APP + ' · datos');
+        ss.getSheets()[0].setName(HOJA);
+        props.setProperty('PLANILLA_ID', ss.getId());
+        props.setProperty('MIGRADO_EVENTOS', '1');
+      }
+    } finally { lock.releaseLock(); }
+  }
+  if (!props.getProperty('MIGRADO_EVENTOS')) migrar_(ss);
+  return ss;
+}
+
+// Abre una hoja; si falta la crea, y deja sus encabezados al día.
+function hoja_(ss, nombre, columnas) {
+  var h = ss.getSheetByName(nombre);
+  if (!h) { h = ss.insertSheet(nombre); h.setFrozenRows(1); }
+  h.getRange(1, 1, 1, columnas.length).setValues([columnas]).setFontWeight('bold');
+  return h;
+}
+function filas_(h, n) {
+  var total = h.getLastRow() - 1;
+  if (total < 1) return [];
+  return h.getRange(2, 1, total, n).getDisplayValues();
+}
+function reescribir_(h, n, filas) {
+  var viejas = Math.max(0, h.getLastRow() - 1);
+  if (viejas) h.getRange(2, 1, viejas, n).clearContent();
+  if (filas.length) h.getRange(2, 1, filas.length, n).setNumberFormat('@').setValues(filas);   // todo como texto: "21:00" no se vuelve hora
+}
+
+// Una sola vez: lo que se cargó cuando había un solo evento pasa a ser el primer evento.
+function migrar_(ss) {
+  var props = PropertiesService.getScriptProperties();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    if (props.getProperty('MIGRADO_EVENTOS')) return;
+    var viejo = null;
+    try { viejo = JSON.parse(props.getProperty('EVENTO') || 'null'); } catch (e) { viejo = null; }
+    var hc = ss.getSheetByName(HOJA);
+    var hayTareas = hc && hc.getLastRow() > 1;
+    if (viejo || hayTareas) {
+      var hoy = Utilities.formatDate(new Date(), ZONA_HORARIA, 'yyyy-MM-dd');
+      var id = 'e1';
+      escribirEventos_(ss, [{ id: id, nombre: (viejo && viejo.nombre) || 'Mi evento', desde: (viejo && viejo.desde) || hoy, hasta: (viejo && viejo.hasta) || hoy,
+        hora: (viejo && viejo.hora) || '', descripcion: (viejo && viejo.descripcion) || '', admin: USUARIO_MASTER, claveAdmin: '', creado: new Date().toISOString() }]);
+      [[HOJA, COLUMNAS, COLUMNAS.indexOf('evento')], [HOJA_HISTORIAL, COL_HISTORIAL, 2], [HOJA_PARTICIPANTES, COL_PARTICIPANTES, 3], [HOJA_AVISOS, COL_AVISOS, 3]].forEach(function (x) {
+        var h = ss.getSheetByName(x[0]);
+        if (!h || h.getLastRow() < 2) return;
+        if (x[0] === HOJA) {   // en la hoja vieja la columna "estado" estaba donde ahora va "evento"
+          var filas = filas_(h, x[1].length).map(function (f) { if (f[0]) { f[x[2]] = id; } return f; });
+          hoja_(ss, x[0], x[1]); reescribir_(h, x[1].length, filas);
+        } else {
+          var fs = filas_(h, x[1].length).map(function (f) { if (f[0] && !f[x[2]]) f[x[2]] = id; return f; });
+          hoja_(ss, x[0], x[1]); reescribir_(h, x[1].length, fs);
+        }
+      });
+    }
+    props.deleteProperty('EVENTO');
+    props.setProperty('MIGRADO_EVENTOS', '1');
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- Eventos ----------
+function leerEventos_(ss) {
+  return filas_(hoja_(ss, HOJA_EVENTOS, COL_EVENTOS), COL_EVENTOS.length).filter(function (f) { return f[0]; }).map(function (f) {
+    return { id: f[0], nombre: f[1], desde: f[2], hasta: f[3], hora: f[4], descripcion: f[5], admin: f[6], claveAdmin: f[7], creado: f[8] };
+  });
+}
+function escribirEventos_(ss, lista) {
+  reescribir_(hoja_(ss, HOJA_EVENTOS, COL_EVENTOS), COL_EVENTOS.length, lista.map(function (v) {
+    return [v.id, v.nombre, v.desde, v.hasta, v.hora || '', v.descripcion || '', v.admin || '', v.claveAdmin || '', v.creado || ''];
+  }));
+}
+function buscarEvento_(ss, id) {
+  if (!id) return null;
+  var ev = null;
+  leerEventos_(ss).forEach(function (v) { if (v.id === id) ev = v; });
+  return ev;
+}
+// El evento pedido; si no se pidió ninguno y hay uno solo, ese.
+function resolverEvento_(ss, pedido) {
+  var evs = leerEventos_(ss);
+  for (var i = 0; i < evs.length; i++) if (evs[i].id === pedido) return pedido;
+  return evs.length === 1 ? evs[0].id : '';
+}
+function eventoPublico_(v) {
+  return v ? { id: v.id, nombre: v.nombre, desde: v.desde, hasta: v.hasta, hora: v.hora, descripcion: v.descripcion, admin: v.admin } : null;
+}
+
+function revisarHorarios_(ev, d) {
+  if (!ev || !d || !Array.isArray(d.horarios)) return;
+  d.horarios.forEach(function (h) {
+    if (h && h.fecha && (h.fecha < ev.desde || h.fecha > ev.hasta)) throw new Error('Cada horario debe caer entre los días del evento.');
+  });
+}
+
+// Crea un evento (solo el administrador general) o cambia sus datos (también su propio administrador).
+// datos.admin y datos.claveAdmin: usuario y contraseña del administrador de ese evento (los pone el administrador general).
+function guardarEvento(usuario, clave, datos, ejemplos) {
+  datos = datos || {};
+  var ss = libro_();
+  var rol = datos.id ? revisarAdmin_(ss, String(datos.id), usuario, clave) : (revisarMaster_(usuario, clave), 'master');
+  var nombre = limpiarTexto(datos.nombre, 80);
+  if (!nombre) throw new Error('Escribe el nombre del evento.');
+  var desde = limpiarTexto(datos.desde, 10), hasta = limpiarTexto(datos.hasta, 10) || desde;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(desde) || !/^\d{4}-\d{2}-\d{2}$/.test(hasta)) throw new Error('Elige el primer y el último día del evento.');
+  var dias = Math.round((Date.UTC(+hasta.slice(0, 4), +hasta.slice(5, 7) - 1, +hasta.slice(8)) - Date.UTC(+desde.slice(0, 4), +desde.slice(5, 7) - 1, +desde.slice(8))) / 864e5) + 1;
+  if (dias < 1) throw new Error('El último día no puede ser antes del primero.');
+  if (dias > 5) throw new Error('El evento puede durar de 1 a 5 días.');
+  var hora = limpiarTexto(datos.hora, 5);
+  if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw new Error('La hora de inicio no es válida.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var evs = leerEventos_(ss), ev = null;
+    evs.forEach(function (v) { if (v.id === String(datos.id || '')) ev = v; });
+    var nuevo = !ev;
+    if (nuevo) { ev = { id: 'e' + nuevaId().slice(1, 9), creado: new Date().toISOString(), admin: '', claveAdmin: '' }; evs.push(ev); }
+    ev.nombre = nombre; ev.desde = desde; ev.hasta = hasta; ev.hora = hora; ev.descripcion = limpiarTexto(datos.descripcion, 200);
+    if (rol === 'master') {
+      var admin = limpiarNombre(datos.admin) || ev.admin || USUARIO_MASTER;
+      var cambiaAdmin = !mismoNombre(admin, ev.admin || '');
+      var esMaster = mismoNombre(admin, USUARIO_MASTER);
+      var nueva = String(datos.claveAdmin || '');
+      if (nueva) {
+        if (esMaster) throw new Error('El usuario ' + USUARIO_MASTER + ' ya usa su propia contraseña. Deja la contraseña vacía o elige otro usuario.');
+        if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña del administrador debe tener entre 6 y 60 caracteres.');
+        ev.claveAdmin = resumenClave_(nueva);
+      } else if (cambiaAdmin || nuevo) {
+        if (!esMaster) throw new Error('Ponle una contraseña al administrador del evento.');
+        ev.claveAdmin = '';
+      }
+      ev.admin = admin;
+    }
+    escribirEventos_(ss, evs);
+    if (ejemplos && nuevo) escribirEvento_(ss, ev.id, ordenarComisiones(comisionesIniciales(desde, hasta)));
+    anotar_(ss, ev.id, (nuevo ? 'Se creó el evento «' : 'Se cambiaron los datos del evento «') + nombre + '»');
+  } finally { lock.releaseLock(); }
+  activarRevisionAvisos_();
+  return estadoPublico_(ss, ev.id);
+}
+
+// ---------- Tareas ----------
+function leer_(ss, eventoId) {
+  var lista = [];
+  filas_(hoja_(ss, HOJA, COLUMNAS), COLUMNAS.length).forEach(function (f) {
+    if (!f[0]) return;
+    if (eventoId && f[16] !== eventoId) return;
+    var votos = [], pasos = [];
+    try { votos = JSON.parse(f[10] || '[]'); } catch (e) { votos = []; }
+    try { pasos = JSON.parse(f[11] || '[]'); } catch (e) { pasos = []; }
+    lista.push({
+      id: f[0], orden: Number(f[1]) || 0, nombre: f[2], descripcion: f[3], fecha: f[4], hora: f[5],
+      cupos: Number(f[6]) || 0,
+      personas: f[7] ? f[7].split(',').map(function (p) { return p.trim(); }).filter(String) : [],
+      hechoPor: f[8], hechoEn: f[9], votos: Array.isArray(votos) ? votos : [], pasos: Array.isArray(pasos) ? pasos : [],
+      creadaPor: f[12], grupo: f[13] || f[0], momento: momentoDe(f[14], f[5]), minimo: Number(f[15]) || 0, evento: f[16]
+    });
+  });
+  return ordenarComisiones(lista);
+}
+
+// Reemplaza las tareas de un evento sin tocar las de los demás.
+function escribirEvento_(ss, eventoId, listaEvento) {
+  var otras = leer_(ss, '').filter(function (c) { return c.evento !== eventoId; });
+  listaEvento.forEach(function (c) { c.evento = eventoId; });
+  var todas = otras.concat(listaEvento);
+  reescribir_(hoja_(ss, HOJA, COLUMNAS), COLUMNAS.length, todas.map(function (c) {
+    return [c.id, String(c.orden), c.nombre, c.descripcion, c.fecha, c.hora, String(c.cupos), c.personas.join(', '),
+            c.hechoPor, c.hechoEn, JSON.stringify(c.votos), JSON.stringify(c.pasos || []), c.creadaPor, c.grupo || c.id,
+            momentoDe(c.momento, c.hora), String(c.minimo || 0), c.evento, NOMBRE_ESTADO[estadoDe(c)]];
+  }));
+}
+
+function anotar_(ss, eventoId, texto) {
+  var h = hoja_(ss, HOJA_HISTORIAL, COL_HISTORIAL);
+  h.getRange(h.getLastRow() + 1, 1, 1, 3).setNumberFormat('@').setValues([[new Date().toISOString(), texto, eventoId]]);
+  if (h.getLastRow() > 800) h.deleteRows(2, h.getLastRow() - 600);
+}
+function historial_(ss, eventoId, max) {
+  return filas_(hoja_(ss, HOJA_HISTORIAL, COL_HISTORIAL), 3).filter(function (f) { return f[2] === eventoId; })
+    .slice(-max).reverse().map(function (f) { return { en: f[0], texto: f[1] }; });
+}
+
+function estadoPublico_(ss, eventoId) {
+  var ev = buscarEvento_(ss, eventoId);
   return {
-    estado: function () { return demora(pub); },
-    accion: function (a) { return demora(function () {
-      var m = cargar(), admin = ['guardar', 'borrar', 'asignar', 'quitarPersona'].indexOf(a.tipo) >= 0;
-      if (admin) { revisar(a.usuario, a.clave); a.nombre = a.nombre || 'Norambuena'; }
-      if (a.tipo === 'guardar' && m.evento && a.datos && Array.isArray(a.datos.horarios)) a.datos.horarios.forEach(function (h) { if (h.fecha < m.evento.desde || h.fecha > m.evento.hasta) throw new Error('Cada horario debe caer entre los días del evento.'); });
-      var t = aplicarAccion(m.comisiones, a, new Date().toISOString(), admin);
-      m.historial.unshift({ en: new Date().toISOString(), texto: t }); guardar(); return pub();
-    }); },
-    entrarAdmin: function (u, c) { return demora(function () { revisar(u, c); return true; }); },
-    guardarClave: function (u, a, n) { return demora(function () {
-      var m = cargar();
-      if (String(u).trim().toLowerCase() !== 'norambuena') throw new Error('Solo el usuario Norambuena puede ser administrador.');
-      if (n.length < 6) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
-      if (m.clave) revisar(u, a);
-      m.clave = n; guardar(); return true;
-    }); },
-    guardarEvento: function (u, c, d, ej) { return demora(function () {
-      revisar(u, c); var m = cargar();
-      m.evento = { nombre: limpiarTexto(d.nombre, 80), desde: d.desde, hasta: d.hasta || d.desde, hora: d.hora || '', descripcion: limpiarTexto(d.descripcion, 200) };
-      if (ej && !m.comisiones.length) m.comisiones = ordenarComisiones(comisionesIniciales(m.evento.desde, m.evento.hasta));
-      guardar(); return pub();
-    }); },
-    registrar: function (n, t) { return demora(function () {
-      var m = cargar(), tel = normalizarTelefono(t); n = limpiarNombre(n);
-      if (!tel) return true;
-      m.participantes = m.participantes.filter(function (p) { return !mismoNombre(p.nombre, n); });
-      m.participantes.push({ nombre: n, whatsapp: tel }); guardar(); return true;
-    }); },
-    obtenerParticipantes: function (u, c) { return demora(function () { revisar(u, c); return JSON.parse(JSON.stringify(cargar().participantes)); }); },
-    borrarParticipante: function (u, c, n) { return demora(function () {
-      revisar(u, c); var m = cargar();
-      m.participantes = m.participantes.filter(function (p) { return !mismoNombre(p.nombre, n); }); guardar();
-      return JSON.parse(JSON.stringify(m.participantes));
-    }); }
+    evento: eventoPublico_(ev),
+    eventos: leerEventos_(ss).map(function (v) { return { id: v.id, nombre: v.nombre, desde: v.desde, hasta: v.hasta }; }),
+    comisiones: ev ? leer_(ss, ev.id) : [], historial: ev ? historial_(ss, ev.id, 25) : [],
+    url: ScriptApp.getService().getUrl(), ahora: new Date().toISOString(), appInstalable: URL_APP_INSTALABLE,
+    hayClave: !!PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN')
+  };
+}
+
+// Lo llama la página para leer todo de un evento.
+function obtenerEstado(eventoId) {
+  var ss = libro_();
+  return estadoPublico_(ss, resolverEvento_(ss, String(eventoId || '')));
+}
+
+// Lo llama la página para hacer un cambio. Uno a la vez, para que nadie pise a otro.
+function ejecutar(accion) {
+  accion = accion || {};
+  var ss = libro_();
+  var eid = resolverEvento_(ss, String(accion.evento || ''));
+  var ev = buscarEvento_(ss, eid);
+  if (!ev) throw new Error('Elige primero un evento.');
+  var tipo = accion.tipo;
+  var esAdmin = false;
+  if (tipo === 'guardar' || tipo === 'borrar' || tipo === 'asignar' || tipo === 'quitarPersona') {
+    revisarAdmin_(ss, eid, accion.usuario, accion.clave);
+    esAdmin = true;
+    accion.nombre = accion.nombre || limpiarNombre(accion.usuario) || USUARIO_MASTER;
+  }
+  delete accion.clave;
+  if (tipo === 'guardar') revisarHorarios_(ev, accion.datos);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  var lista;
+  try {
+    lista = leer_(ss, eid);
+    var texto = aplicarAccion(lista, accion, new Date().toISOString(), esAdmin);
+    escribirEvento_(ss, eid, lista);
+    anotar_(ss, eid, texto);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  if (tipo === 'calificar' && Number(accion.estrellas) > 0) {
+    var cm = null;
+    lista.forEach(function (x) { if (x.id === accion.id) cm = x; });
+    var n = parseInt(accion.estrellas, 10), com = limpiarTexto(accion.comentario, 100);
+    if (cm) try { avisarA_(ss, eid, cm.personas, { titulo: cm.nombre + ': ' + n + (n === 1 ? ' estrella' : ' estrellas'), texto: limpiarNombre(accion.nombre) + (com ? ' dice: ' + com : ' calificó tu tarea.'), id: cm.id }); } catch (e) {}
+  }
+  return estadoPublico_(ss, eid);
+}
+
+// ---------- Participantes y WhatsApp ----------
+function leerParticipantes_(ss) {
+  return filas_(hoja_(ss, HOJA_PARTICIPANTES, COL_PARTICIPANTES), 4).filter(function (f) { return f[0]; })
+    .map(function (f) { return { nombre: f[0], whatsapp: f[1], actualizado: f[2], evento: f[3] }; });
+}
+function escribirParticipantes_(ss, lista) {
+  reescribir_(hoja_(ss, HOJA_PARTICIPANTES, COL_PARTICIPANTES), 4, lista.map(function (p) { return [p.nombre, p.whatsapp, p.actualizado, p.evento]; }));
+}
+
+// Lo llama la página cuando alguien escribe su nombre y, si quiere, su WhatsApp.
+function registrar(eventoId, nombre, telefono) {
+  nombre = limpiarNombre(nombre);
+  if (!nombre) throw new Error('Escribe tu nombre.');
+  var tel = normalizarTelefono(telefono);
+  if (!tel) return true;   // sin número no se guarda nada
+  var ss = libro_();
+  var eid = resolverEvento_(ss, String(eventoId || ''));
+  if (!eid) throw new Error('Elige primero un evento.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var lista = leerParticipantes_(ss), ahora = new Date().toISOString(), hallado = false;
+    lista.forEach(function (p) { if (p.evento === eid && mismoNombre(p.nombre, nombre)) { p.whatsapp = tel; p.actualizado = ahora; hallado = true; } });
+    if (!hallado) lista.push({ nombre: nombre, whatsapp: tel, actualizado: ahora, evento: eid });
+    escribirParticipantes_(ss, lista);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+// Solo los administradores ven los números.
+function obtenerParticipantes(eventoId, usuario, clave) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  return leerParticipantes_(ss).filter(function (p) { return p.evento === eventoId; });
+}
+
+function borrarParticipante(eventoId, usuario, clave, nombre) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    escribirParticipantes_(ss, leerParticipantes_(ss).filter(function (p) { return !(p.evento === eventoId && mismoNombre(p.nombre, nombre)); }));
+    return leerParticipantes_(ss).filter(function (p) { return p.evento === eventoId; });
+  } finally { lock.releaseLock(); }
+}
+
+// ---------- Contraseñas ----------
+// Se guardan solo como resumen (hash), nunca tal cual.
+function resumenClave_(clave) {
+  var props = PropertiesService.getScriptProperties();
+  var sal = props.getProperty('SAL');
+  if (!sal) { sal = Utilities.getUuid(); props.setProperty('SAL', sal); }
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sal + '|' + String(clave), Utilities.Charset.UTF_8);
+  return Utilities.base64Encode(b);
+}
+
+function contarFallo_(llave) {
+  var cache = CacheService.getScriptCache();
+  cache.put(llave, String(Number(cache.get(llave) || 0) + 1), 600);
+}
+function bloqueado_(llave) {
+  if (Number(CacheService.getScriptCache().get(llave) || 0) >= 5) throw new Error('Demasiados intentos equivocados. Espera 10 minutos.');
+}
+
+function esMaster_(usuario, clave) {
+  var guardada = PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN');
+  return !!guardada && mismoNombre(usuario || '', USUARIO_MASTER) && resumenClave_(clave) === guardada;
+}
+
+function revisarMaster_(usuario, clave) {
+  if (!PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN')) throw new Error('Primero hay que crear la contraseña del administrador general.');
+  bloqueado_('fallos');
+  if (!esMaster_(usuario, clave)) { contarFallo_('fallos'); throw new Error('Usuario o contraseña incorrectos.'); }
+  CacheService.getScriptCache().remove('fallos');
+  return 'master';
+}
+
+// Devuelve 'master' (administrador general) o 'evento' (administrador de ese evento).
+function revisarAdmin_(ss, eventoId, usuario, clave) {
+  var llave = 'fallos:' + String(eventoId || '');
+  bloqueado_(llave);
+  var rol = '';
+  if (esMaster_(usuario, clave)) rol = 'master';
+  else {
+    var ev = buscarEvento_(ss, String(eventoId || ''));
+    if (ev && ev.claveAdmin && mismoNombre(usuario || '', ev.admin) && resumenClave_(clave) === ev.claveAdmin) rol = 'evento';
+  }
+  if (rol) { CacheService.getScriptCache().remove(llave); return rol; }
+  contarFallo_(llave);
+  throw new Error('Usuario o contraseña incorrectos.');
+}
+
+// Contraseña del administrador general: se crea la primera vez, o se cambia con la actual.
+function guardarClave(usuario, actual, nueva) {
+  nueva = String(nueva || '');
+  if (!mismoNombre(usuario || '', USUARIO_MASTER)) throw new Error('El administrador general es el usuario ' + USUARIO_MASTER + '.');
+  if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty('CLAVE_ADMIN')) revisarMaster_(usuario, actual);
+    props.setProperty('CLAVE_ADMIN', resumenClave_(nueva));
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+// El administrador de un evento cambia su propia contraseña.
+function cambiarClaveEvento(eventoId, usuario, actual, nueva) {
+  var ss = libro_();
+  nueva = String(nueva || '');
+  if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
+  if (revisarAdmin_(ss, eventoId, usuario, actual) === 'master') return guardarClave(usuario, actual, nueva);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var evs = leerEventos_(ss);
+    evs.forEach(function (v) { if (v.id === eventoId) v.claveAdmin = resumenClave_(nueva); });
+    escribirEventos_(ss, evs);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+function entrarAdmin(eventoId, usuario, clave) {
+  var ss = libro_();
+  if (!eventoId) return { rol: revisarMaster_(usuario, clave) };
+  return { rol: revisarAdmin_(ss, String(eventoId), usuario, clave) };
+}
+
+// ---------- API para la app instalable (GitHub Pages) ----------
+function funcionesApi_() {
+  return { obtenerEstado: obtenerEstado, ejecutar: ejecutar, entrarAdmin: entrarAdmin, guardarClave: guardarClave,
+    cambiarClaveEvento: cambiarClaveEvento, guardarEvento: guardarEvento, registrar: registrar,
+    obtenerParticipantes: obtenerParticipantes, borrarParticipante: borrarParticipante,
+    clavePublicaAvisos: clavePublicaAvisos, suscribir: suscribir, desuscribir: desuscribir,
+    avisosPendientes: avisosPendientes, probarAviso: probarAviso };
+}
+
+function doPost(e) {
+  var salida;
+  try {
+    var pedido = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    var api = funcionesApi_();
+    if (!Object.prototype.hasOwnProperty.call(api, pedido.fn)) throw new Error('Función desconocida.');
+    var args = Array.isArray(pedido.args) ? pedido.args : [];
+    salida = { ok: true, r: api[pedido.fn].apply(null, args) };
+  } catch (err) {
+    salida = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(salida)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- Avisos con sonido (Web Push, gratis) ----------
+// Base64 para URL hecho a mano: acepta bytes de 0 a 255 y también los de -128 a 127 que entrega Google.
+function b64url_(bytes) {
+  var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', out = '';
+  for (var i = 0; i < bytes.length; i += 3) {
+    var a = bytes[i] & 255, b = i + 1 < bytes.length ? bytes[i + 1] & 255 : 0, c = i + 2 < bytes.length ? bytes[i + 2] & 255 : 0;
+    var n = (a << 16) | (b << 8) | c;
+    out += A.charAt((n >> 18) & 63) + A.charAt((n >> 12) & 63);
+    if (i + 1 < bytes.length) out += A.charAt((n >> 6) & 63);
+    if (i + 2 < bytes.length) out += A.charAt(n & 63);
+  }
+  return out;
+}
+function textoABytes_(t) { return Utilities.newBlob(t).getBytes(); }
+
+function clavesVapid_() {
+  var props = PropertiesService.getScriptProperties();
+  var d = props.getProperty('VAPID_D'), pub = props.getProperty('VAPID_PUB');
+  if (d && pub) {
+    var correcta = b64url_(P256.publica(d));
+    if (correcta === pub) return { d: d, pub: pub };
+    // La clave pública guardada no calzaba: se corrige y los teléfonos vuelven a activar los avisos solos.
+    props.setProperty('VAPID_PUB', correcta);
+    try { escribirAvisos_(libro_(), []); } catch (e) {}
+    return { d: d, pub: correcta };
+  }
+  var semilla = [];
+  for (var i = 0; i < 4; i++) semilla = semilla.concat(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Date.now() + Math.random()));
+  var k = P256.crearClave(semilla);
+  props.setProperty('VAPID_D', k.d);
+  props.setProperty('VAPID_PUB', b64url_(k.pub));
+  return { d: k.d, pub: b64url_(k.pub) };
+}
+
+function clavePublicaAvisos() { return clavesVapid_().pub; }
+
+var SERVICIOS_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+
+function leerAvisos_(ss) {
+  return filas_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), 4).filter(function (f) { return f[0] && f[1]; })
+    .map(function (f) { return { nombre: f[0], endpoint: f[1], creado: f[2], evento: f[3] }; });
+}
+function escribirAvisos_(ss, lista) {
+  reescribir_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), 4, lista.map(function (a) { return [a.nombre, a.endpoint, a.creado, a.evento]; }));
+}
+
+// La app instalable avisa: "este teléfono es de Ana, en este evento, y quiere avisos".
+function suscribir(eventoId, nombre, endpoint) {
+  nombre = limpiarNombre(nombre);
+  endpoint = String(endpoint || '');
+  if (!nombre) throw new Error('Escribe tu nombre antes de activar los avisos.');
+  if (!SERVICIOS_PUSH.test(endpoint) || endpoint.length > 1000) throw new Error('Este navegador no entregó una suscripción válida.');
+  var ss = libro_();
+  var eid = resolverEvento_(ss, String(eventoId || ''));
+  if (!eid) throw new Error('Elige primero un evento.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var lista = leerAvisos_(ss).filter(function (a) { return !(a.endpoint === endpoint && a.evento === eid); });
+    lista.push({ nombre: nombre, endpoint: endpoint, creado: new Date().toISOString(), evento: eid });
+    escribirAvisos_(ss, lista);
+  } finally { lock.releaseLock(); }
+  activarRevisionAvisos_();
+  return true;
+}
+
+function desuscribir(endpoint) {
+  var ss = libro_(), lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { escribirAvisos_(ss, leerAvisos_(ss).filter(function (a) { return a.endpoint !== String(endpoint); })); }
+  finally { lock.releaseLock(); }
+  return true;
+}
+
+function claveCola_(endpoint) {
+  return 'cola:' + b64url_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(endpoint))).slice(0, 40);
+}
+
+// El teléfono pregunta qué decir cuando le llega un aviso.
+function avisosPendientes(endpoint) {
+  var cache = CacheService.getScriptCache(), k = claveCola_(endpoint);
+  var cola = JSON.parse(cache.get(k) || '[]');
+  cache.remove(k);
+  return cola;
+}
+
+function jwtVapid_(aud) {
+  var cache = CacheService.getScriptCache(), ck = 'jwt:' + aud;
+  var guardado = cache.get(ck);
+  if (guardado) return guardado;
+  var claves = clavesVapid_();
+  var cab = b64url_(textoABytes_(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  var cuerpo = b64url_(textoABytes_(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: URL_APP_INSTALABLE })));
+  var datos = cab + '.' + cuerpo;
+  var hash = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, datos, Utilities.Charset.UTF_8);
+  var azar = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Math.random());
+  var jwt = datos + '.' + b64url_(P256.firmar(claves.d, hash, azar));
+  cache.put(ck, jwt, 6 * 3600);
+  return jwt;
+}
+
+// Guarda el mensaje para ese teléfono y le manda un "toque" para que lo muestre con sonido.
+function enviarAviso_(endpoint, mensaje) {
+  var cache = CacheService.getScriptCache(), k = claveCola_(endpoint);
+  var cola = JSON.parse(cache.get(k) || '[]');
+  cola.push(mensaje);
+  cache.put(k, JSON.stringify(cola.slice(-10)), 6 * 3600);
+  var aud = endpoint.match(/^https:\/\/[^\/]+/)[0];
+  var r = UrlFetchApp.fetch(endpoint, {
+    method: 'post', muteHttpExceptions: true,
+    headers: { TTL: '3600', Urgency: 'high', Authorization: 'vapid t=' + jwtVapid_(aud) + ', k=' + clavesVapid_().pub }
+  });
+  var cod = r.getResponseCode();
+  if (cod >= 300) CacheService.getScriptCache().put('ultimoErrorPush', cod + ' ' + String(r.getContentText()).slice(0, 200), 3600);
+  return cod;
+}
+
+function avisarA_(ss, eventoId, nombres, mensaje) {
+  var subs = leerAvisos_(ss), muertas = [];
+  subs.forEach(function (s) {
+    if (s.evento !== eventoId || !estaEn(nombres, s.nombre)) return;
+    try {
+      var cod = enviarAviso_(s.endpoint, mensaje);
+      if (cod === 404 || cod === 410) muertas.push(s.endpoint);
+    } catch (e) { /* se intenta en la próxima */ }
+  });
+  if (muertas.length) escribirAvisos_(ss, subs.filter(function (s) { return muertas.indexOf(s.endpoint) < 0; }));
+}
+
+function probarAviso(endpoint) {
+  endpoint = String(endpoint || '');
+  var ss = libro_();
+  var esta = leerAvisos_(ss).some(function (a) { return a.endpoint === endpoint; });
+  if (!esta) throw new Error('Primero activa los avisos en este teléfono.');
+  var cache = CacheService.getScriptCache(), k = 'prueba:' + claveCola_(endpoint);
+  if (cache.get(k)) throw new Error('Espera un minuto antes de probar otra vez.');
+  cache.put(k, '1', 60);
+  var cod = enviarAviso_(endpoint, { titulo: 'Así suenan los avisos', texto: 'Te avisaré 30 minutos antes de la hora de cada tarea tuya.' });
+  if (cod === 404 || cod === 410) { desuscribir(endpoint); throw new Error('Este teléfono tenía una suscripción vencida. Toca otra vez «Activar avisos con sonido».'); }
+  if (cod >= 300) throw new Error('El servicio de avisos no aceptó el aviso (código ' + cod + '). Desactiva y vuelve a activar los avisos.');
+  return true;
+}
+
+// Se ejecuta sola cada 5 minutos: avisa 30 minutos antes y a la hora límite de cada tarea pendiente.
+function revisarAvisos() {
+  var ahora = Date.now(), ss = libro_(), props = PropertiesService.getScriptProperties();
+  var vigentes = leerEventos_(ss).filter(function (v) { return fechaHoraAMs(v.hasta, '23:59') + 864e5 > ahora; });
+  if (!vigentes.length) { borrarRevisionAvisos_(); return; }
+  var ids = vigentes.map(function (v) { return v.id; });
+  leer_(ss, '').forEach(function (c) {
+    var L = limiteMs(c);
+    if (!L || !c.personas.length || c.hechoPor || ids.indexOf(c.evento) < 0) return;
+    var etapas = [
+      { t: L - 30 * 60000, tipo: 'antes', titulo: 'En 30 minutos: ' + c.nombre, texto: 'Hasta las ' + c.hora + '. ' + (c.pasos.length ? 'Checks listos: ' + pasosListos(c) + ' de ' + c.pasos.length + '.' : (c.descripcion || '')) },
+      { t: L, tipo: 'hora', titulo: 'Es la hora: ' + c.nombre, texto: 'Si ya está lista, marca sus checks en la app.' }
+    ];
+    etapas.forEach(function (et) {
+      var marca = 'av:' + c.id + ':' + c.fecha + ' ' + c.hora + ':' + et.tipo;
+      if (ahora < et.t || ahora > et.t + 20 * 60000 || props.getProperty(marca)) return;
+      props.setProperty(marca, '1');
+      avisarA_(ss, c.evento, c.personas, { titulo: et.titulo, texto: et.texto, id: c.id });
+    });
+  });
+}
+
+function activarRevisionAvisos_() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('REVISION_ACTIVA')) return;
+  try {
+    var ya = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'revisarAvisos'; });
+    if (!ya) ScriptApp.newTrigger('revisarAvisos').timeBased().everyMinutes(5).create();
+    props.setProperty('REVISION_ACTIVA', '1');
+  } catch (e) { /* si falla, ejecuta instalarAvisos desde el editor */ }
+}
+function borrarRevisionAvisos_() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'revisarAvisos') ScriptApp.deleteTrigger(t); });
+  PropertiesService.getScriptProperties().deleteProperty('REVISION_ACTIVA');
+}
+
+// Si los avisos no llegan a la hora, elige esta función en el editor y toca Ejecutar.
+function instalarAvisos() {
+  PropertiesService.getScriptProperties().deleteProperty('REVISION_ACTIVA');
+  activarRevisionAvisos_();
+  Logger.log('Revisión de avisos activa: ' + ScriptApp.getProjectTriggers().length + ' activador(es).');
+}
+
+// Opcional: ejecútala desde el editor para ver el enlace de la planilla.
+function verPlanilla() {
+  Logger.log(libro_().getUrl());
+}
+
+(function () {
+  window.MODO_APP = 'demo';
+  // Primera vez: un evento de ejemplo, administrado por Norambuena (la contraseña se crea en la prueba).
+  var ss = libro_();
+  if (!leerEventos_(ss).length) {
+    escribirEventos_(ss, [{ id: 'e1', nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00', descripcion: '', admin: USUARIO_MASTER, claveAdmin: '', creado: new Date().toISOString() }]);
+    escribirEvento_(ss, 'e1', ordenarComisiones(comisionesIniciales('2026-12-31', '2027-01-01')));
+    GAS_SIMULADO.guardar();
+  }
+  var permitidas = funcionesApi_();
+  window.API_COMISIONES = {
+    llamar: function (fn, args) {
+      return new Promise(function (ok, mal) {
+        setTimeout(function () {
+          try {
+            if (!Object.prototype.hasOwnProperty.call(permitidas, fn)) throw new Error('Función desconocida.');
+            var r = permitidas[fn].apply(null, args || []);
+            GAS_SIMULADO.guardar();
+            ok(r === undefined ? r : JSON.parse(JSON.stringify(r)));
+          } catch (e) { mal(e); }
+        }, 200);
+      });
+    }
   };
 })();
 </script>
 <script>
 {
-const API = window.API_COMISIONES;
 const ZONA = 'America/Santiago';
-const FIN = Date.UTC(2027, 0, 1, 3, 0, 0); // 1 de enero 2027, 00:00 en Chile
+// Evento elegido: viene en el enlace (?e=...), o es el último que se abrió en este teléfono.
+let eventoId = '';
+try {
+  const ini = window.EVENTO_INICIAL && window.EVENTO_INICIAL !== '__EVENTO_INICIAL__' ? window.EVENTO_INICIAL : '';
+  eventoId = ini || new URLSearchParams(location.search).get('e') || localStorage.getItem('comisiones.evento') || '';
+} catch (e) {}
+const LL = (fn, ...args) => window.API_COMISIONES.llamar(fn, args);
+const API = {
+  estado: () => LL('obtenerEstado', eventoId),
+  accion: a => LL('ejecutar', Object.assign({evento: eventoId}, a)),
+  entrarAdmin: (u, p) => LL('entrarAdmin', eventoId, u, p),
+  guardarClave: (u, a, n) => LL('guardarClave', u, a, n),
+  cambiarClaveEvento: (u, a, n) => LL('cambiarClaveEvento', eventoId, u, a, n),
+  guardarEvento: (u, c, d, ej) => LL('guardarEvento', u, c, d, ej),
+  registrar: (n, t) => LL('registrar', eventoId, n, t),
+  obtenerParticipantes: (u, c) => LL('obtenerParticipantes', eventoId, u, c),
+  borrarParticipante: (u, c, n) => LL('borrarParticipante', eventoId, u, c, n),
+  clavePublicaAvisos: () => LL('clavePublicaAvisos'),
+  suscribir: (n, ep) => LL('suscribir', eventoId, n, ep),
+  desuscribir: ep => LL('desuscribir', ep),
+  probarAviso: ep => LL('probarAviso', ep)
+};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clave = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const igual = (a, b) => clave(a) === clave(b);
 const NOM = {sin_gente:'Sin gente', pendiente:'Pendiente', hecha:'Lista, por calificar', calificada:'Calificada'};
 
-let datos = {comisiones: [], historial: [], url: ''};
+let datos = {comisiones: [], historial: [], eventos: [], url: ''};
 let filtro = 'todas', ocupado = false, ultimaLectura = 0;
 let yo = '';
 try { yo = localStorage.getItem('comisiones.nombre') || ''; } catch (e) {}
@@ -701,7 +1504,7 @@ const promedio = c => c.votos.length ? Math.round(c.votos.reduce((t, v) => t + (
 const estrellasTxt = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
 const coma = n => String(n).replace('.', ',');
 const soyDe = c => yo && c.personas.some(p => igual(p, yo));
-const urlApp = () => datos.url || location.href.split('#')[0];
+const urlApp = () => { const b = datos.url || location.href.split(/[?#]/)[0]; return eventoId ? b + '?e=' + encodeURIComponent(eventoId) : b; };
 
 function toast(t) {
   const el = $('toast'); el.textContent = t; el.classList.add('ver');
@@ -744,10 +1547,12 @@ function pintarEvento() {
 }
 
 function pintarHola() {
-  $('hola').innerHTML = yo
+  const otros = ev() && (datos.eventos || []).length > 1 ? '<button id="bOtroEv">Otro evento</button>' : '';
+  $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bCambiar">No soy yo</button>`
-    : `<button id="bCambiar">Escribir mi nombre</button>`;
+    : `<button id="bCambiar">Escribir mi nombre</button>`) + otros;
   $('bCambiar').onclick = pedirNombre;
+  if ($('bOtroEv')) $('bOtroEv').onclick = elegirEvento;
 }
 
 // ---------- Avance ----------
@@ -834,7 +1639,14 @@ function tabla(cs) {
 function pintarLista() {
   const cs = visibles();
   const vacios = {mias: 'No estás en ninguna comisión todavía. Elige una con «Me anoto».', verificar: 'No hay tareas listas esperando tu calificación.', libres: 'Todas las comisiones están completas.'};
-  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay un evento. El administrador lo crea en «Administrador», abajo.')}</p>`; return; }
+  if (!ev() && (datos.eventos || []).length) {
+    $('lista').innerHTML = `<h2 class="dia">Elige tu evento</h2>` + datos.eventos.map(v => `<article class="com"><div class="cab"><h3>${esc(v.nombre)}</h3></div>
+      <p class="desc">${esc(v.desde === v.hasta ? nombreDia(v.desde) : 'Del ' + nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</p>
+      <div class="acc"><button class="pri" data-ev="${esc(v.id)}">Entrar</button></div></article>`).join('');
+    $('lista').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
+    return;
+  }
+  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay eventos. El administrador general los crea en «Administrador», abajo.')}</p>`; return; }
   if (filtro === 'tabla') { $('lista').innerHTML = tabla(cs); return; }
   let dia = null, mom = null, html = '';
   const varios = new Set(cs.map(diaDeGrupo)).size > 1 || diasEvento().length > 1;
@@ -852,14 +1664,30 @@ function pintarNovedades() {
   $('nov').innerHTML = h.length ? h.slice(0, 15).map(x => `<li>${esc(x.texto)}<time>${esc(hora(x.en))}</time></li>`).join('') : '<li class="mini">Todavía no hay cambios.</li>';
 }
 
+function elegirEvento() {
+  const evs = datos.eventos || [];
+  abrir(`<h2>Eventos</h2>
+    ${evs.length ? evs.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
+      <div class="bot"><button class="${v.id === eventoId ? 'sut' : 'pri'}" data-ev="${esc(v.id)}">${v.id === eventoId ? 'Estás aquí' : 'Abrir'}</button></div></div>`).join('') : '<p class="mini">Todavía no hay eventos.</p>'}
+    ${admin && admin.rol === 'master' ? '<div class="fila"><button class="pri" id="evNuevo">Crear un evento nuevo</button></div>' : ''}
+    <div class="fila"><button class="sut" id="evCerrar">Cerrar</button></div>`);
+  $('hoja').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
+  if ($('evNuevo')) $('evNuevo').onclick = () => datosEvento(true);
+  $('evCerrar').onclick = cerrar;
+}
+
 function pintarAdmin() {
-  $('bNueva').hidden = !admin;
+  const master = admin && admin.rol === 'master';
+  $('bNueva').hidden = !admin || !ev();
   $('bAdmin').textContent = admin ? 'Salir del modo administrador' : 'Administrador';
-  $('admbar').innerHTML = admin ? `<div class="admbar"><b>Modo administrador: puedes crear el evento, agregar, cambiar y borrar tareas.</b>
-    <button id="aEvento">${ev() ? 'Datos del evento' : 'Crear el evento'}</button>${ev() ? '<button id="aInvitar">Invitar</button>' : ''}
-    <button id="aClave">Cambiar contraseña</button><button id="aSalir">Salir</button></div>` : '';
+  $('admbar').innerHTML = admin ? `<div class="admbar"><b>${master ? 'Administrador general: creas eventos y entras a todos.' : 'Administras «' + esc(nombreEvento()) + '»: tareas, horarios y personas.'}</b>
+    ${master ? '<button id="aEventos">Eventos</button>' : ''}${ev() ? '<button id="aEvento">Datos del evento</button><button id="aInvitar">Invitar</button>' : (master ? '<button id="aCrear">Crear un evento</button>' : '')}
+    <button id="aClave">Cambiar mi contraseña</button><button id="aSalir">Salir</button></div>` : '';
   if (admin) {
-    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => crearClave(true); $('aEvento').onclick = datosEvento;
+    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => master ? crearClave(true) : cambiarClaveEvento();
+    if ($('aEventos')) $('aEventos').onclick = elegirEvento;
+    if ($('aEvento')) $('aEvento').onclick = () => datosEvento(false);
+    if ($('aCrear')) $('aCrear').onclick = () => datosEvento(true);
     if ($('aInvitar')) $('aInvitar').onclick = invitar;
   }
 }
@@ -881,7 +1709,7 @@ function mensajePara(nombre) {
   return `Hola ${nom}, te recuerdo ${faltan.length === 1 ? 'tu tarea' : 'tus tareas'} para ${nombreEvento()}:\n${lineas.join('\n')}\n\nVe marcando los checks en la app: ${urlApp()}`;
 }
 function pintarWhatsApp() {
-  if (!admin) { $('wsp').innerHTML = ''; return; }
+  if (!admin || !ev()) { $('wsp').innerHTML = ''; return; }
   const m = new Map();
   participantes.forEach(p => m.set(clave(p.nombre), {nombre: p.nombre, whatsapp: p.whatsapp}));
   datos.comisiones.forEach(c => c.personas.forEach(p => { if (!m.has(clave(p))) m.set(clave(p), {nombre: p, whatsapp: ''}); }));
@@ -909,17 +1737,30 @@ function pintarWhatsApp() {
   });
 }
 async function cargarParticipantes() {
-  if (!admin) return;
+  if (!admin || !ev()) return;
   try { participantes = await API.obtenerParticipantes(admin.usuario, admin.clave) || []; pintarWhatsApp(); }
   catch (e) { const msg = (e && e.message) || ''; if (/contraseña|intentos/.test(msg)) salirAdmin(); toast(msg || 'No pude cargar los números.'); }
 }
 function pintar() { pintarEvento(); pintarHola(); pintarAdmin(); pintarWhatsApp(); pintarAvisos(); pintarAvance(); pintarLista(); pintarNovedades(); }
 
 // ---------- Datos ----------
+function recibir(d) {
+  datos = d;
+  eventoId = d.evento ? d.evento.id : '';
+  try { eventoId ? localStorage.setItem('comisiones.evento', eventoId) : localStorage.removeItem('comisiones.evento'); } catch (e) {}
+  if (admin && admin.rol !== 'master' && admin.evento !== eventoId) guardarSesion(null);
+}
+async function irAEvento(id) {
+  eventoId = id; diaFiltro = ''; participantes = [];
+  try { localStorage.setItem('comisiones.evento', id); } catch (e) {}
+  cerrar(); await leer(false);
+  if (admin) cargarParticipantes();
+  revisarSuscripcion();
+}
 async function leer(silencioso) {
   try {
     const d = await API.estado();
-    if (!ocupado) { datos = d; ultimaLectura = Date.now(); pintar(); }
+    if (!ocupado) { recibir(d); ultimaLectura = Date.now(); pintar(); }
     aviso('');
   } catch (e) {
     if (!silencioso) aviso('No pude cargar las comisiones. Revisa tu conexión; vuelvo a intentar solo.');
@@ -935,7 +1776,7 @@ async function hacer(accion, exito) {
   try {
     accion.nombre = yo;
     if (deAdmin) { if (!admin) throw new Error('Entra como administrador primero.'); accion.usuario = admin.usuario; accion.clave = admin.clave; }
-    datos = await API.accion(accion);
+    recibir(await API.accion(accion));
     ultimaLectura = Date.now();
     if (exito) toast(exito);
   } catch (e) {
@@ -993,7 +1834,7 @@ function pedirNombre(despues) {
 
 function editar(c) {
   if (!admin) { entrarAdmin(); return; }
-  if (!ev()) { datosEvento(); return; }
+  if (!ev()) { datosEvento(true); return; }
   const nueva = !c;
   const grupo = c ? hermanos(c) : [];
   c = c || {id: '', nombre: '', descripcion: '', cupos: 1, minimo: 1, pasos: []};
@@ -1066,11 +1907,14 @@ function asignarPersona(c) {
 }
 
 // ---------- Evento e invitación ----------
-function datosEvento() {
+function datosEvento(crear) {
   if (!admin) { entrarAdmin(); return; }
-  const e = ev() || {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: ''};
-  const sinTareas = !datos.comisiones.length;
-  abrir(`<h2>${ev() ? 'Datos del evento' : 'Crear el evento'}</h2>
+  const master = admin.rol === 'master';
+  if (crear && !master) { toast('Solo el administrador general crea eventos.'); return; }
+  const nuevo = crear || !ev();
+  if (nuevo && !master) return;
+  const e = nuevo ? {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: '', admin: admin.usuario} : ev();
+  abrir(`<h2>${nuevo ? 'Crear un evento' : 'Datos del evento'}</h2>
     <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" value="${esc(e.nombre)}" placeholder="Por ejemplo: Año Nuevo Familia Norambuena">
     <div class="dos">
       <div><label for="vDesde">Primer día</label><input id="vDesde" type="date" value="${esc(e.desde)}"></div>
@@ -1079,24 +1923,51 @@ function datosEvento() {
     <p class="mini">El evento puede durar de 1 a 5 días.</p>
     <label for="vHora">Hora de inicio (opcional)</label><input id="vHora" type="time" value="${esc(e.hora)}">
     <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" value="${esc(e.descripcion)}" placeholder="Por ejemplo: en la casa de la abuela">
-    ${sinTareas ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
-    <div class="fila"><button class="pri" id="vOk">${ev() ? 'Guardar' : 'Crear el evento'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
+    ${master ? `<h2 style="font-size:19px;margin-top:18px">Administrador de este evento</h2>
+      <p class="mini">Esa persona entra con este usuario y contraseña, y solo puede manejar este evento. Dale la contraseña en persona, no por chat. Para administrarlo tú mismo, escribe ${esc('Norambuena')} y deja la contraseña vacía.</p>
+      <label for="vAdm">Usuario</label><input id="vAdm" maxlength="40" autocomplete="off" value="${esc(e.admin || '')}" placeholder="Por ejemplo: Tía Carmen">
+      <label for="vPass">${nuevo ? 'Contraseña' : 'Contraseña nueva (déjala vacía para no cambiarla)'}</label><input id="vPass" type="password" autocomplete="new-password" maxlength="60">
+      <label for="vRep">Repite la contraseña</label><input id="vRep" type="password" autocomplete="new-password" maxlength="60">` : ''}
+    ${nuevo ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
+    <div class="fila"><button class="pri" id="vOk">${nuevo ? 'Crear el evento' : 'Guardar'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
   $('vNo').onclick = cerrar;
   $('vDesde').onchange = () => { if ($('vHasta').value < $('vDesde').value) $('vHasta').value = $('vDesde').value; };
   $('vOk').onclick = async () => {
-    const d = {nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
+    const d = {id: nuevo ? '' : e.id, nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
     if (!d.nombre) { toast('Escribe el nombre del evento.'); $('vNom').focus(); return; }
     if (!d.desde) { toast('Elige el primer día.'); return; }
     const n = Math.round((msDe(d.hasta, '12:00') - msDe(d.desde, '12:00')) / 864e5) + 1;
     if (n < 1) { toast('El último día no puede ser antes del primero.'); return; }
     if (n > 5) { toast('El evento puede durar de 1 a 5 días.'); return; }
-    const era = !!ev();
+    if (master) {
+      d.admin = $('vAdm').value.trim(); d.claveAdmin = $('vPass').value;
+      if (!d.admin) { toast('Escribe el usuario del administrador del evento.'); $('vAdm').focus(); return; }
+      if (d.claveAdmin !== $('vRep').value) { toast('Las dos contraseñas no son iguales.'); return; }
+      if (d.claveAdmin && d.claveAdmin.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+      if (nuevo && !d.claveAdmin && !igual(d.admin, 'Norambuena')) { toast('Ponle una contraseña al administrador del evento.'); return; }
+    }
     $('vOk').disabled = true;
     try {
-      datos = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
-      cerrar(); pintar();
-      if (!era) invitar(); else toast('Evento guardado');
+      const r = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
+      recibir(r); cerrar(); pintar(); cargarParticipantes();
+      if (nuevo) invitar(); else toast('Evento guardado');
     } catch (x) { toast((x && x.message) || 'No pude guardar el evento.'); $('vOk').disabled = false; }
+  };
+}
+
+function cambiarClaveEvento() {
+  abrir(`<h2>Cambiar mi contraseña</h2>
+    <label for="kAct">Contraseña actual</label><input id="kAct" type="password" autocomplete="current-password" maxlength="60">
+    <label for="kNue">Contraseña nueva (6 caracteres o más)</label><input id="kNue" type="password" autocomplete="new-password" maxlength="60">
+    <label for="kRep">Repite la contraseña nueva</label><input id="kRep" type="password" autocomplete="new-password" maxlength="60">
+    <div class="fila"><button class="pri" id="kGuardar">Guardar contraseña</button><button class="sut" id="kCancelar">Cancelar</button></div>`);
+  $('kCancelar').onclick = cerrar;
+  $('kGuardar').onclick = async () => {
+    const a = $('kAct').value, n = $('kNue').value;
+    if (n.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+    if (n !== $('kRep').value) { toast('Las dos contraseñas nuevas no son iguales.'); return; }
+    try { await API.cambiarClaveEvento(admin.usuario, a, n); guardarSesion(Object.assign({}, admin, {clave: n})); cerrar(); toast('Contraseña cambiada'); }
+    catch (x) { toast((x && x.message) || 'No pude cambiar la contraseña.'); }
   };
 }
 
@@ -1123,7 +1994,7 @@ function salirAdmin() { guardarSesion(null); participantes = []; cerrar(); pinta
 function entrarAdmin() {
   if (!datos.hayClave) { crearClave(false); return; }
   abrir(`<h2>Administrador</h2>
-    <p class="mini">Solo para el usuario administrador de la familia.</p>
+    <p class="mini">${ev() ? 'Para el administrador de «' + esc(nombreEvento()) + '» o el administrador general.' : 'Para el administrador general.'}</p>
     <label for="aUsu">Usuario</label><input id="aUsu" autocomplete="username" autocapitalize="words" maxlength="40">
     <label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password" maxlength="60">
     <div class="fila"><button class="pri" id="aOk">Entrar</button><button class="sut" id="aNo">Cancelar</button></div>`);
@@ -1132,15 +2003,19 @@ function entrarAdmin() {
     const u = $('aUsu').value.trim(), p = $('aPass').value;
     if (!u || !p) { toast('Escribe usuario y contraseña.'); return; }
     $('aOk').disabled = true;
-    try { await API.entrarAdmin(u, p); guardarSesion({usuario: u, clave: p}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes(); if (!ev()) datosEvento(); }
+    try {
+      const r = await API.entrarAdmin(u, p);
+      guardarSesion({usuario: u, clave: p, rol: r.rol, evento: eventoId}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes();
+      if (!ev() && r.rol === 'master' && !(datos.eventos || []).length) datosEvento(true);
+    }
     catch (e) { toast((e && e.message) || 'No pude entrar.'); $('aOk').disabled = false; }
   };
   $('aOk').onclick = ir; $('aPass').onkeydown = e => { if (e.key === 'Enter') ir(); };
 }
 
 function crearClave(cambio) {
-  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador'}</h2>
-    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez. Quien la cree será el único que podrá agregar y cambiar tareas, así que hazlo tú antes de compartir el enlace.'}</p>
+  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador general'}</h2>
+    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez, con el usuario Norambuena. Quien la cree podrá crear eventos y entrar a todos, así que hazlo tú antes de compartir el enlace.'}</p>
     <label for="cUsu">Usuario</label><input id="cUsu" autocomplete="username" maxlength="40" value="${cambio && admin ? esc(admin.usuario) : ''}">
     ${cambio ? `<label for="cAct">Contraseña actual</label><input id="cAct" type="password" autocomplete="current-password" maxlength="60">` : ''}
     <label for="cNue">Contraseña nueva (6 caracteres o más)</label><input id="cNue" type="password" autocomplete="new-password" maxlength="60">
@@ -1155,9 +2030,9 @@ function crearClave(cambio) {
     $('cOk').disabled = true;
     try {
       await API.guardarClave(u, act, n);
-      datos.hayClave = true; guardarSesion({usuario: u, clave: n}); cerrar(); pintar(); cargarParticipantes();
-      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador.');
-      if (!cambio && !ev()) datosEvento();
+      datos.hayClave = true; guardarSesion({usuario: u, clave: n, rol: 'master', evento: eventoId}); cerrar(); pintar(); cargarParticipantes();
+      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador general.');
+      if (!cambio && !ev() && !(datos.eventos || []).length) datosEvento(true);
     } catch (e) { toast((e && e.message) || 'No pude guardar la contraseña.'); $('cOk').disabled = false; }
   };
 }
@@ -1272,7 +2147,7 @@ const ICONO_MAS = '<svg class="ico" width="22" height="22" viewBox="0 0 22 22" a
 
 function urlInstalable() {
   const base = datos.appInstalable || '';
-  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) : base;
+  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) + (eventoId ? '&e=' + encodeURIComponent(eventoId) : '') : base;
 }
 
 function pintarAvisos() {
@@ -1302,13 +2177,14 @@ function pintarAvisos() {
     : '<p class="mini">Este navegador no permite avisos. En Android usa Chrome; en iPhone, instálala desde Safari.</p>';
   else if (Notification.permission === 'denied') paso2 = '<p>Los avisos están bloqueados para esta app. Actívalos en los ajustes de notificaciones del teléfono y vuelve a intentar.</p>';
   else if (suscripcion) paso2 = `<p class="listo-ok">Avisos activos para ${esc(yo || 'este teléfono')}.</p>
-      <div class="fila"><button class="sut" id="bProbar">Probar el sonido</button><button class="sut" id="bApagar">Desactivar avisos</button></div>`;
+      <div class="fila"><button class="sut" id="bProbar">Probar el sonido</button><button class="sut" id="bApagar">Desactivar avisos</button></div>
+      <p class="mini">Si el aviso llega pero sin sonido: en Android, mantén apretado el aviso, toca el engranaje y elige que suene (alerta o prioridad alta). Revisa también que el teléfono no esté en silencio o en No molestar.</p>`;
   else paso2 = `<p>Después, activa los avisos para que te suene 30 minutos antes de tus tareas:</p><div class="fila"><button class="ok" id="bActivar">Activar avisos con sonido</button></div>`;
   el.innerHTML = `<h2 id="tAvi">Avisos con sonido</h2>${paso1}${paso2}
     <p class="mini">El sonido depende del volumen y del modo silencio de tu teléfono.</p>`;
   if ($('bInstalar')) $('bInstalar').onclick = async () => { const e = pedirInstalar; pedirInstalar = null; e.prompt(); try { await e.userChoice; } catch (x) {} pintarAvisos(); };
   if ($('bActivar')) $('bActivar').onclick = () => yo ? activarAvisos() : pedirNombre(activarAvisos);
-  if ($('bProbar')) $('bProbar').onclick = async () => { try { await API.probarAviso(suscripcion.endpoint); toast('Listo: debería sonar en unos segundos.'); } catch (e) { toast(e.message); } };
+  if ($('bProbar')) $('bProbar').onclick = async () => { try { await API.probarAviso(suscripcion.endpoint); toast('Aviso enviado: debería llegar en unos segundos.'); } catch (e) { toast(e.message); pintarAvisos(); } };
   if ($('bApagar')) $('bApagar').onclick = apagarAvisos;
 }
 
@@ -1319,17 +2195,21 @@ function b64aBytes(b) {
 async function registroSW() {
   return navigator.serviceWorker.register('sw.js?api=' + encodeURIComponent(window.API_URL || ''));
 }
+async function suscribirCon(clave) {
+  const reg = await registroSW(); await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+  sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
+  await API.suscribir(yo, sub.endpoint);
+  try { localStorage.setItem('comisiones.clavePush', clave); } catch (e) {}
+  return sub;
+}
 async function activarAvisos() {
   try {
     const permiso = await Notification.requestPermission();
     if (permiso !== 'granted') { toast('Sin permiso no puedo avisarte. Puedes darlo en los ajustes del teléfono.'); pintarAvisos(); return; }
-    const reg = await registroSW(); await navigator.serviceWorker.ready;
-    const clave = await API.clavePublicaAvisos();
-    let sub = await reg.pushManager.getSubscription();
-    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
-    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
-    await API.suscribir(yo, sub.endpoint);
-    suscripcion = sub; pintarAvisos(); toast('Avisos activos. Prueba el sonido.');
+    suscripcion = await suscribirCon(await API.clavePublicaAvisos());
+    pintarAvisos(); toast('Avisos activos. Prueba el sonido.');
   } catch (e) { toast((e && e.message) || 'No pude activar los avisos.'); }
 }
 async function apagarAvisos() {
@@ -1341,7 +2221,13 @@ async function revisarSuscripcion() {
   try {
     const reg = await registroSW();
     suscripcion = await reg.pushManager.getSubscription();
-    if (suscripcion && yo) API.suscribir(yo, suscripcion.endpoint).catch(() => {});
+    if (suscripcion && yo) {
+      // Si la clave de avisos del servidor cambió, se vuelve a suscribir solo (el permiso ya está dado).
+      let guardada = ''; try { guardada = localStorage.getItem('comisiones.clavePush') || ''; } catch (e) {}
+      const clave = await API.clavePublicaAvisos();
+      if (clave !== guardada && Notification.permission === 'granted') suscripcion = await suscribirCon(clave);
+      else await API.suscribir(yo, suscripcion.endpoint);
+    }
   } catch (e) {}
   pintarAvisos();
 }

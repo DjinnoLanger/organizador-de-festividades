@@ -217,19 +217,40 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 <div class="velo" id="velo" role="dialog" aria-modal="true"><div class="hoja" id="hoja"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
+<script>window.EVENTO_INICIAL = "__EVENTO_INICIAL__";</script>
 <!--BACKEND-->
 <script>
 {
-const API = window.API_COMISIONES;
 const ZONA = 'America/Santiago';
-const FIN = Date.UTC(2027, 0, 1, 3, 0, 0); // 1 de enero 2027, 00:00 en Chile
+// Evento elegido: viene en el enlace (?e=...), o es el último que se abrió en este teléfono.
+let eventoId = '';
+try {
+  const ini = window.EVENTO_INICIAL && window.EVENTO_INICIAL !== '__EVENTO_INICIAL__' ? window.EVENTO_INICIAL : '';
+  eventoId = ini || new URLSearchParams(location.search).get('e') || localStorage.getItem('comisiones.evento') || '';
+} catch (e) {}
+const LL = (fn, ...args) => window.API_COMISIONES.llamar(fn, args);
+const API = {
+  estado: () => LL('obtenerEstado', eventoId),
+  accion: a => LL('ejecutar', Object.assign({evento: eventoId}, a)),
+  entrarAdmin: (u, p) => LL('entrarAdmin', eventoId, u, p),
+  guardarClave: (u, a, n) => LL('guardarClave', u, a, n),
+  cambiarClaveEvento: (u, a, n) => LL('cambiarClaveEvento', eventoId, u, a, n),
+  guardarEvento: (u, c, d, ej) => LL('guardarEvento', u, c, d, ej),
+  registrar: (n, t) => LL('registrar', eventoId, n, t),
+  obtenerParticipantes: (u, c) => LL('obtenerParticipantes', eventoId, u, c),
+  borrarParticipante: (u, c, n) => LL('borrarParticipante', eventoId, u, c, n),
+  clavePublicaAvisos: () => LL('clavePublicaAvisos'),
+  suscribir: (n, ep) => LL('suscribir', eventoId, n, ep),
+  desuscribir: ep => LL('desuscribir', ep),
+  probarAviso: ep => LL('probarAviso', ep)
+};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clave = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const igual = (a, b) => clave(a) === clave(b);
 const NOM = {sin_gente:'Sin gente', pendiente:'Pendiente', hecha:'Lista, por calificar', calificada:'Calificada'};
 
-let datos = {comisiones: [], historial: [], url: ''};
+let datos = {comisiones: [], historial: [], eventos: [], url: ''};
 let filtro = 'todas', ocupado = false, ultimaLectura = 0;
 let yo = '';
 try { yo = localStorage.getItem('comisiones.nombre') || ''; } catch (e) {}
@@ -314,7 +335,7 @@ const promedio = c => c.votos.length ? Math.round(c.votos.reduce((t, v) => t + (
 const estrellasTxt = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
 const coma = n => String(n).replace('.', ',');
 const soyDe = c => yo && c.personas.some(p => igual(p, yo));
-const urlApp = () => datos.url || location.href.split('#')[0];
+const urlApp = () => { const b = datos.url || location.href.split(/[?#]/)[0]; return eventoId ? b + '?e=' + encodeURIComponent(eventoId) : b; };
 
 function toast(t) {
   const el = $('toast'); el.textContent = t; el.classList.add('ver');
@@ -357,10 +378,12 @@ function pintarEvento() {
 }
 
 function pintarHola() {
-  $('hola').innerHTML = yo
+  const otros = ev() && (datos.eventos || []).length > 1 ? '<button id="bOtroEv">Otro evento</button>' : '';
+  $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bCambiar">No soy yo</button>`
-    : `<button id="bCambiar">Escribir mi nombre</button>`;
+    : `<button id="bCambiar">Escribir mi nombre</button>`) + otros;
   $('bCambiar').onclick = pedirNombre;
+  if ($('bOtroEv')) $('bOtroEv').onclick = elegirEvento;
 }
 
 // ---------- Avance ----------
@@ -447,7 +470,14 @@ function tabla(cs) {
 function pintarLista() {
   const cs = visibles();
   const vacios = {mias: 'No estás en ninguna comisión todavía. Elige una con «Me anoto».', verificar: 'No hay tareas listas esperando tu calificación.', libres: 'Todas las comisiones están completas.'};
-  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay un evento. El administrador lo crea en «Administrador», abajo.')}</p>`; return; }
+  if (!ev() && (datos.eventos || []).length) {
+    $('lista').innerHTML = `<h2 class="dia">Elige tu evento</h2>` + datos.eventos.map(v => `<article class="com"><div class="cab"><h3>${esc(v.nombre)}</h3></div>
+      <p class="desc">${esc(v.desde === v.hasta ? nombreDia(v.desde) : 'Del ' + nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</p>
+      <div class="acc"><button class="pri" data-ev="${esc(v.id)}">Entrar</button></div></article>`).join('');
+    $('lista').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
+    return;
+  }
+  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay eventos. El administrador general los crea en «Administrador», abajo.')}</p>`; return; }
   if (filtro === 'tabla') { $('lista').innerHTML = tabla(cs); return; }
   let dia = null, mom = null, html = '';
   const varios = new Set(cs.map(diaDeGrupo)).size > 1 || diasEvento().length > 1;
@@ -465,14 +495,30 @@ function pintarNovedades() {
   $('nov').innerHTML = h.length ? h.slice(0, 15).map(x => `<li>${esc(x.texto)}<time>${esc(hora(x.en))}</time></li>`).join('') : '<li class="mini">Todavía no hay cambios.</li>';
 }
 
+function elegirEvento() {
+  const evs = datos.eventos || [];
+  abrir(`<h2>Eventos</h2>
+    ${evs.length ? evs.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
+      <div class="bot"><button class="${v.id === eventoId ? 'sut' : 'pri'}" data-ev="${esc(v.id)}">${v.id === eventoId ? 'Estás aquí' : 'Abrir'}</button></div></div>`).join('') : '<p class="mini">Todavía no hay eventos.</p>'}
+    ${admin && admin.rol === 'master' ? '<div class="fila"><button class="pri" id="evNuevo">Crear un evento nuevo</button></div>' : ''}
+    <div class="fila"><button class="sut" id="evCerrar">Cerrar</button></div>`);
+  $('hoja').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
+  if ($('evNuevo')) $('evNuevo').onclick = () => datosEvento(true);
+  $('evCerrar').onclick = cerrar;
+}
+
 function pintarAdmin() {
-  $('bNueva').hidden = !admin;
+  const master = admin && admin.rol === 'master';
+  $('bNueva').hidden = !admin || !ev();
   $('bAdmin').textContent = admin ? 'Salir del modo administrador' : 'Administrador';
-  $('admbar').innerHTML = admin ? `<div class="admbar"><b>Modo administrador: puedes crear el evento, agregar, cambiar y borrar tareas.</b>
-    <button id="aEvento">${ev() ? 'Datos del evento' : 'Crear el evento'}</button>${ev() ? '<button id="aInvitar">Invitar</button>' : ''}
-    <button id="aClave">Cambiar contraseña</button><button id="aSalir">Salir</button></div>` : '';
+  $('admbar').innerHTML = admin ? `<div class="admbar"><b>${master ? 'Administrador general: creas eventos y entras a todos.' : 'Administras «' + esc(nombreEvento()) + '»: tareas, horarios y personas.'}</b>
+    ${master ? '<button id="aEventos">Eventos</button>' : ''}${ev() ? '<button id="aEvento">Datos del evento</button><button id="aInvitar">Invitar</button>' : (master ? '<button id="aCrear">Crear un evento</button>' : '')}
+    <button id="aClave">Cambiar mi contraseña</button><button id="aSalir">Salir</button></div>` : '';
   if (admin) {
-    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => crearClave(true); $('aEvento').onclick = datosEvento;
+    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => master ? crearClave(true) : cambiarClaveEvento();
+    if ($('aEventos')) $('aEventos').onclick = elegirEvento;
+    if ($('aEvento')) $('aEvento').onclick = () => datosEvento(false);
+    if ($('aCrear')) $('aCrear').onclick = () => datosEvento(true);
     if ($('aInvitar')) $('aInvitar').onclick = invitar;
   }
 }
@@ -494,7 +540,7 @@ function mensajePara(nombre) {
   return `Hola ${nom}, te recuerdo ${faltan.length === 1 ? 'tu tarea' : 'tus tareas'} para ${nombreEvento()}:\n${lineas.join('\n')}\n\nVe marcando los checks en la app: ${urlApp()}`;
 }
 function pintarWhatsApp() {
-  if (!admin) { $('wsp').innerHTML = ''; return; }
+  if (!admin || !ev()) { $('wsp').innerHTML = ''; return; }
   const m = new Map();
   participantes.forEach(p => m.set(clave(p.nombre), {nombre: p.nombre, whatsapp: p.whatsapp}));
   datos.comisiones.forEach(c => c.personas.forEach(p => { if (!m.has(clave(p))) m.set(clave(p), {nombre: p, whatsapp: ''}); }));
@@ -522,17 +568,30 @@ function pintarWhatsApp() {
   });
 }
 async function cargarParticipantes() {
-  if (!admin) return;
+  if (!admin || !ev()) return;
   try { participantes = await API.obtenerParticipantes(admin.usuario, admin.clave) || []; pintarWhatsApp(); }
   catch (e) { const msg = (e && e.message) || ''; if (/contraseña|intentos/.test(msg)) salirAdmin(); toast(msg || 'No pude cargar los números.'); }
 }
 function pintar() { pintarEvento(); pintarHola(); pintarAdmin(); pintarWhatsApp(); pintarAvisos(); pintarAvance(); pintarLista(); pintarNovedades(); }
 
 // ---------- Datos ----------
+function recibir(d) {
+  datos = d;
+  eventoId = d.evento ? d.evento.id : '';
+  try { eventoId ? localStorage.setItem('comisiones.evento', eventoId) : localStorage.removeItem('comisiones.evento'); } catch (e) {}
+  if (admin && admin.rol !== 'master' && admin.evento !== eventoId) guardarSesion(null);
+}
+async function irAEvento(id) {
+  eventoId = id; diaFiltro = ''; participantes = [];
+  try { localStorage.setItem('comisiones.evento', id); } catch (e) {}
+  cerrar(); await leer(false);
+  if (admin) cargarParticipantes();
+  revisarSuscripcion();
+}
 async function leer(silencioso) {
   try {
     const d = await API.estado();
-    if (!ocupado) { datos = d; ultimaLectura = Date.now(); pintar(); }
+    if (!ocupado) { recibir(d); ultimaLectura = Date.now(); pintar(); }
     aviso('');
   } catch (e) {
     if (!silencioso) aviso('No pude cargar las comisiones. Revisa tu conexión; vuelvo a intentar solo.');
@@ -548,7 +607,7 @@ async function hacer(accion, exito) {
   try {
     accion.nombre = yo;
     if (deAdmin) { if (!admin) throw new Error('Entra como administrador primero.'); accion.usuario = admin.usuario; accion.clave = admin.clave; }
-    datos = await API.accion(accion);
+    recibir(await API.accion(accion));
     ultimaLectura = Date.now();
     if (exito) toast(exito);
   } catch (e) {
@@ -606,7 +665,7 @@ function pedirNombre(despues) {
 
 function editar(c) {
   if (!admin) { entrarAdmin(); return; }
-  if (!ev()) { datosEvento(); return; }
+  if (!ev()) { datosEvento(true); return; }
   const nueva = !c;
   const grupo = c ? hermanos(c) : [];
   c = c || {id: '', nombre: '', descripcion: '', cupos: 1, minimo: 1, pasos: []};
@@ -679,11 +738,14 @@ function asignarPersona(c) {
 }
 
 // ---------- Evento e invitación ----------
-function datosEvento() {
+function datosEvento(crear) {
   if (!admin) { entrarAdmin(); return; }
-  const e = ev() || {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: ''};
-  const sinTareas = !datos.comisiones.length;
-  abrir(`<h2>${ev() ? 'Datos del evento' : 'Crear el evento'}</h2>
+  const master = admin.rol === 'master';
+  if (crear && !master) { toast('Solo el administrador general crea eventos.'); return; }
+  const nuevo = crear || !ev();
+  if (nuevo && !master) return;
+  const e = nuevo ? {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: '', admin: admin.usuario} : ev();
+  abrir(`<h2>${nuevo ? 'Crear un evento' : 'Datos del evento'}</h2>
     <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" value="${esc(e.nombre)}" placeholder="Por ejemplo: Año Nuevo Familia Norambuena">
     <div class="dos">
       <div><label for="vDesde">Primer día</label><input id="vDesde" type="date" value="${esc(e.desde)}"></div>
@@ -692,24 +754,51 @@ function datosEvento() {
     <p class="mini">El evento puede durar de 1 a 5 días.</p>
     <label for="vHora">Hora de inicio (opcional)</label><input id="vHora" type="time" value="${esc(e.hora)}">
     <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" value="${esc(e.descripcion)}" placeholder="Por ejemplo: en la casa de la abuela">
-    ${sinTareas ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
-    <div class="fila"><button class="pri" id="vOk">${ev() ? 'Guardar' : 'Crear el evento'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
+    ${master ? `<h2 style="font-size:19px;margin-top:18px">Administrador de este evento</h2>
+      <p class="mini">Esa persona entra con este usuario y contraseña, y solo puede manejar este evento. Dale la contraseña en persona, no por chat. Para administrarlo tú mismo, escribe ${esc('Norambuena')} y deja la contraseña vacía.</p>
+      <label for="vAdm">Usuario</label><input id="vAdm" maxlength="40" autocomplete="off" value="${esc(e.admin || '')}" placeholder="Por ejemplo: Tía Carmen">
+      <label for="vPass">${nuevo ? 'Contraseña' : 'Contraseña nueva (déjala vacía para no cambiarla)'}</label><input id="vPass" type="password" autocomplete="new-password" maxlength="60">
+      <label for="vRep">Repite la contraseña</label><input id="vRep" type="password" autocomplete="new-password" maxlength="60">` : ''}
+    ${nuevo ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
+    <div class="fila"><button class="pri" id="vOk">${nuevo ? 'Crear el evento' : 'Guardar'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
   $('vNo').onclick = cerrar;
   $('vDesde').onchange = () => { if ($('vHasta').value < $('vDesde').value) $('vHasta').value = $('vDesde').value; };
   $('vOk').onclick = async () => {
-    const d = {nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
+    const d = {id: nuevo ? '' : e.id, nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
     if (!d.nombre) { toast('Escribe el nombre del evento.'); $('vNom').focus(); return; }
     if (!d.desde) { toast('Elige el primer día.'); return; }
     const n = Math.round((msDe(d.hasta, '12:00') - msDe(d.desde, '12:00')) / 864e5) + 1;
     if (n < 1) { toast('El último día no puede ser antes del primero.'); return; }
     if (n > 5) { toast('El evento puede durar de 1 a 5 días.'); return; }
-    const era = !!ev();
+    if (master) {
+      d.admin = $('vAdm').value.trim(); d.claveAdmin = $('vPass').value;
+      if (!d.admin) { toast('Escribe el usuario del administrador del evento.'); $('vAdm').focus(); return; }
+      if (d.claveAdmin !== $('vRep').value) { toast('Las dos contraseñas no son iguales.'); return; }
+      if (d.claveAdmin && d.claveAdmin.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+      if (nuevo && !d.claveAdmin && !igual(d.admin, 'Norambuena')) { toast('Ponle una contraseña al administrador del evento.'); return; }
+    }
     $('vOk').disabled = true;
     try {
-      datos = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
-      cerrar(); pintar();
-      if (!era) invitar(); else toast('Evento guardado');
+      const r = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
+      recibir(r); cerrar(); pintar(); cargarParticipantes();
+      if (nuevo) invitar(); else toast('Evento guardado');
     } catch (x) { toast((x && x.message) || 'No pude guardar el evento.'); $('vOk').disabled = false; }
+  };
+}
+
+function cambiarClaveEvento() {
+  abrir(`<h2>Cambiar mi contraseña</h2>
+    <label for="kAct">Contraseña actual</label><input id="kAct" type="password" autocomplete="current-password" maxlength="60">
+    <label for="kNue">Contraseña nueva (6 caracteres o más)</label><input id="kNue" type="password" autocomplete="new-password" maxlength="60">
+    <label for="kRep">Repite la contraseña nueva</label><input id="kRep" type="password" autocomplete="new-password" maxlength="60">
+    <div class="fila"><button class="pri" id="kGuardar">Guardar contraseña</button><button class="sut" id="kCancelar">Cancelar</button></div>`);
+  $('kCancelar').onclick = cerrar;
+  $('kGuardar').onclick = async () => {
+    const a = $('kAct').value, n = $('kNue').value;
+    if (n.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+    if (n !== $('kRep').value) { toast('Las dos contraseñas nuevas no son iguales.'); return; }
+    try { await API.cambiarClaveEvento(admin.usuario, a, n); guardarSesion(Object.assign({}, admin, {clave: n})); cerrar(); toast('Contraseña cambiada'); }
+    catch (x) { toast((x && x.message) || 'No pude cambiar la contraseña.'); }
   };
 }
 
@@ -736,7 +825,7 @@ function salirAdmin() { guardarSesion(null); participantes = []; cerrar(); pinta
 function entrarAdmin() {
   if (!datos.hayClave) { crearClave(false); return; }
   abrir(`<h2>Administrador</h2>
-    <p class="mini">Solo para el usuario administrador de la familia.</p>
+    <p class="mini">${ev() ? 'Para el administrador de «' + esc(nombreEvento()) + '» o el administrador general.' : 'Para el administrador general.'}</p>
     <label for="aUsu">Usuario</label><input id="aUsu" autocomplete="username" autocapitalize="words" maxlength="40">
     <label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password" maxlength="60">
     <div class="fila"><button class="pri" id="aOk">Entrar</button><button class="sut" id="aNo">Cancelar</button></div>`);
@@ -745,15 +834,19 @@ function entrarAdmin() {
     const u = $('aUsu').value.trim(), p = $('aPass').value;
     if (!u || !p) { toast('Escribe usuario y contraseña.'); return; }
     $('aOk').disabled = true;
-    try { await API.entrarAdmin(u, p); guardarSesion({usuario: u, clave: p}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes(); if (!ev()) datosEvento(); }
+    try {
+      const r = await API.entrarAdmin(u, p);
+      guardarSesion({usuario: u, clave: p, rol: r.rol, evento: eventoId}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes();
+      if (!ev() && r.rol === 'master' && !(datos.eventos || []).length) datosEvento(true);
+    }
     catch (e) { toast((e && e.message) || 'No pude entrar.'); $('aOk').disabled = false; }
   };
   $('aOk').onclick = ir; $('aPass').onkeydown = e => { if (e.key === 'Enter') ir(); };
 }
 
 function crearClave(cambio) {
-  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador'}</h2>
-    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez. Quien la cree será el único que podrá agregar y cambiar tareas, así que hazlo tú antes de compartir el enlace.'}</p>
+  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador general'}</h2>
+    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez, con el usuario Norambuena. Quien la cree podrá crear eventos y entrar a todos, así que hazlo tú antes de compartir el enlace.'}</p>
     <label for="cUsu">Usuario</label><input id="cUsu" autocomplete="username" maxlength="40" value="${cambio && admin ? esc(admin.usuario) : ''}">
     ${cambio ? `<label for="cAct">Contraseña actual</label><input id="cAct" type="password" autocomplete="current-password" maxlength="60">` : ''}
     <label for="cNue">Contraseña nueva (6 caracteres o más)</label><input id="cNue" type="password" autocomplete="new-password" maxlength="60">
@@ -768,9 +861,9 @@ function crearClave(cambio) {
     $('cOk').disabled = true;
     try {
       await API.guardarClave(u, act, n);
-      datos.hayClave = true; guardarSesion({usuario: u, clave: n}); cerrar(); pintar(); cargarParticipantes();
-      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador.');
-      if (!cambio && !ev()) datosEvento();
+      datos.hayClave = true; guardarSesion({usuario: u, clave: n, rol: 'master', evento: eventoId}); cerrar(); pintar(); cargarParticipantes();
+      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador general.');
+      if (!cambio && !ev() && !(datos.eventos || []).length) datosEvento(true);
     } catch (e) { toast((e && e.message) || 'No pude guardar la contraseña.'); $('cOk').disabled = false; }
   };
 }
@@ -885,7 +978,7 @@ const ICONO_MAS = '<svg class="ico" width="22" height="22" viewBox="0 0 22 22" a
 
 function urlInstalable() {
   const base = datos.appInstalable || '';
-  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) : base;
+  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) + (eventoId ? '&e=' + encodeURIComponent(eventoId) : '') : base;
 }
 
 function pintarAvisos() {
@@ -915,13 +1008,14 @@ function pintarAvisos() {
     : '<p class="mini">Este navegador no permite avisos. En Android usa Chrome; en iPhone, instálala desde Safari.</p>';
   else if (Notification.permission === 'denied') paso2 = '<p>Los avisos están bloqueados para esta app. Actívalos en los ajustes de notificaciones del teléfono y vuelve a intentar.</p>';
   else if (suscripcion) paso2 = `<p class="listo-ok">Avisos activos para ${esc(yo || 'este teléfono')}.</p>
-      <div class="fila"><button class="sut" id="bProbar">Probar el sonido</button><button class="sut" id="bApagar">Desactivar avisos</button></div>`;
+      <div class="fila"><button class="sut" id="bProbar">Probar el sonido</button><button class="sut" id="bApagar">Desactivar avisos</button></div>
+      <p class="mini">Si el aviso llega pero sin sonido: en Android, mantén apretado el aviso, toca el engranaje y elige que suene (alerta o prioridad alta). Revisa también que el teléfono no esté en silencio o en No molestar.</p>`;
   else paso2 = `<p>Después, activa los avisos para que te suene 30 minutos antes de tus tareas:</p><div class="fila"><button class="ok" id="bActivar">Activar avisos con sonido</button></div>`;
   el.innerHTML = `<h2 id="tAvi">Avisos con sonido</h2>${paso1}${paso2}
     <p class="mini">El sonido depende del volumen y del modo silencio de tu teléfono.</p>`;
   if ($('bInstalar')) $('bInstalar').onclick = async () => { const e = pedirInstalar; pedirInstalar = null; e.prompt(); try { await e.userChoice; } catch (x) {} pintarAvisos(); };
   if ($('bActivar')) $('bActivar').onclick = () => yo ? activarAvisos() : pedirNombre(activarAvisos);
-  if ($('bProbar')) $('bProbar').onclick = async () => { try { await API.probarAviso(suscripcion.endpoint); toast('Listo: debería sonar en unos segundos.'); } catch (e) { toast(e.message); } };
+  if ($('bProbar')) $('bProbar').onclick = async () => { try { await API.probarAviso(suscripcion.endpoint); toast('Aviso enviado: debería llegar en unos segundos.'); } catch (e) { toast(e.message); pintarAvisos(); } };
   if ($('bApagar')) $('bApagar').onclick = apagarAvisos;
 }
 
@@ -932,17 +1026,21 @@ function b64aBytes(b) {
 async function registroSW() {
   return navigator.serviceWorker.register('sw.js?api=' + encodeURIComponent(window.API_URL || ''));
 }
+async function suscribirCon(clave) {
+  const reg = await registroSW(); await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
+  sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
+  await API.suscribir(yo, sub.endpoint);
+  try { localStorage.setItem('comisiones.clavePush', clave); } catch (e) {}
+  return sub;
+}
 async function activarAvisos() {
   try {
     const permiso = await Notification.requestPermission();
     if (permiso !== 'granted') { toast('Sin permiso no puedo avisarte. Puedes darlo en los ajustes del teléfono.'); pintarAvisos(); return; }
-    const reg = await registroSW(); await navigator.serviceWorker.ready;
-    const clave = await API.clavePublicaAvisos();
-    let sub = await reg.pushManager.getSubscription();
-    if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
-    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
-    await API.suscribir(yo, sub.endpoint);
-    suscripcion = sub; pintarAvisos(); toast('Avisos activos. Prueba el sonido.');
+    suscripcion = await suscribirCon(await API.clavePublicaAvisos());
+    pintarAvisos(); toast('Avisos activos. Prueba el sonido.');
   } catch (e) { toast((e && e.message) || 'No pude activar los avisos.'); }
 }
 async function apagarAvisos() {
@@ -954,7 +1052,13 @@ async function revisarSuscripcion() {
   try {
     const reg = await registroSW();
     suscripcion = await reg.pushManager.getSubscription();
-    if (suscripcion && yo) API.suscribir(yo, suscripcion.endpoint).catch(() => {});
+    if (suscripcion && yo) {
+      // Si la clave de avisos del servidor cambió, se vuelve a suscribir solo (el permiso ya está dado).
+      let guardada = ''; try { guardada = localStorage.getItem('comisiones.clavePush') || ''; } catch (e) {}
+      const clave = await API.clavePublicaAvisos();
+      if (clave !== guardada && Notification.permission === 'granted') suscripcion = await suscribirCon(clave);
+      else await API.suscribir(yo, suscripcion.endpoint);
+    }
   } catch (e) {}
   pintarAvisos();
 }
