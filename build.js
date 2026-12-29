@@ -48,15 +48,16 @@ const adaptadorPWA = `<script src="config.js"></script>
 <script>
 (function () {
   var valida = function (u) { return /^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/[A-Za-z0-9_-]+\\/exec$/.test(u || ''); };
-  var p = new URLSearchParams(location.search), q = p.get('api'), e = p.get('e');
+  var p = new URLSearchParams(location.search), q = p.get('api'), e = p.get('e'), u = p.get('u');
+  var id = function (s) { return /^[A-Za-z0-9_-]{1,40}$/.test(s || '') ? s : ''; };
+  window.INICIAL = { e: id(e), u: id(e) ? id(u) : '' };
   var api = (window.CONFIG_APP && CONFIG_APP.api) || '';
   try {
     if (valida(q)) localStorage.setItem('comisiones.api', q);
-    if (e && /^[A-Za-z0-9_-]{1,40}$/.test(e)) localStorage.setItem('comisiones.evento', e);
     if (!valida(api)) api = valida(q) ? q : (localStorage.getItem('comisiones.api') || '');
   } catch (x) { if (!valida(api)) api = valida(q) ? q : ''; }
   if (!valida(api)) api = '';
-  if ((q || e) && history.replaceState) history.replaceState(null, '', location.pathname);
+  if ((q || e || u) && history.replaceState) history.replaceState(null, '', location.pathname);
   window.API_URL = api;
   window.MODO_APP = 'pwa';
   window.API_COMISIONES = {
@@ -70,7 +71,7 @@ const adaptadorPWA = `<script src="config.js"></script>
 })();
 </script>`;
 const cabezaPWA = `<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b1830">
+<meta name="theme-color" content="#cfe9f8">
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -88,13 +89,7 @@ ${escScript(firma)}
 ${escScript(servidor)}
 (function () {
   window.MODO_APP = 'demo';
-  // Primera vez: un evento de ejemplo, administrado por Norambuena (la contraseña se crea en la prueba).
-  var ss = libro_();
-  if (!leerEventos_(ss).length) {
-    escribirEventos_(ss, [{ id: 'e1', nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00', descripcion: '', admin: USUARIO_MASTER, claveAdmin: '', creado: new Date().toISOString() }]);
-    escribirEvento_(ss, 'e1', ordenarComisiones(comisionesIniciales('2026-12-31', '2027-01-01')));
-    GAS_SIMULADO.guardar();
-  }
+  libro_();
   var permitidas = funcionesApi_();
   window.API_COMISIONES = {
     llamar: function (fn, args) {

@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Organizador de festividades: cómo activarlo</title>
-<meta name="claude:search" content="Guía para activar gratis el Organizador de festividades, una app familiar de tareas para eventos de uno a cinco días, con Google Apps Script y una planilla de Google. Tiene un botón para copiar el código, los pasos para publicarla, cómo crear el evento e invitar, cómo instalarla en Android y iPhone para recibir avisos con sonido, y una versión de prueba.">
+<meta name="claude:search" content="Guía para activar gratis el Organizador de festividades, una app genérica de tareas para eventos de uno a cinco días, donde quien crea el evento lo administra y maneja a sus usuarios, con Google Apps Script y una planilla de Google. Tiene un botón para copiar el código, los pasos para publicarla, cómo crear el evento e invitar, cómo instalarla en Android y iPhone para recibir avisos con sonido, y una versión de prueba.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf2e2,#231429);--ink:light-dark(#2b1830,#f7ead6);--soft:light-dark(#6d5560,#c9b2bd);--card:light-dark(#fff,#311d38);--line:light-dark(#ecdcc6,#4a3150);--coral:light-dark(#d9383f,#ff7a73);--gold:#f2c36b}
+:root{color-scheme:light dark;--bg:light-dark(#f4f9fd,#17222e);--ink:light-dark(#22384d,#e8f1f8);--soft:light-dark(#5b6f82,#a9bccc);--card:light-dark(#fff,#1f2d3b);--line:light-dark(#dbe8f3,#34485b);--coral:light-dark(#9fd4f2,#5e9cc4);--gold:light-dark(#2f6f9a,#9ed2f2);--pink:light-dark(#f7d6e2,#5a3446);--lav:light-dark(#e6e0fa,#3a3360)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-header{background:#2b1830;color:#f7ead6;padding:26px 0 30px}
+header{background:linear-gradient(135deg,light-dark(#cfe9f8,#24394d),var(--lav) 60%,var(--pink));color:var(--ink);padding:26px 0 30px}
 header h1{font-size:clamp(30px,7.5vw,44px)}
 header p{margin:10px 0 0;max-width:60ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 a.btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 18px;border-radius:14px;font:800 16px Nunito,sans-serif;border:0;cursor:pointer;text-decoration:none}
-.pri{background:var(--coral);color:#fff}.sec{background:var(--gold);color:#2b1830}
+.pri{background:var(--coral);color:light-dark(#12344d,#0d2233)}.sec{background:var(--card);color:var(--ink)}
 section{background:var(--card);border-radius:18px;padding:18px;margin:16px 0}
 section h2{font-size:24px;margin-bottom:8px}
 ol{padding-left:22px;margin:0}ol li{margin:10px 0}
 b.ui{background:var(--line);border-radius:6px;padding:0 6px}
-.ok{border-left:6px solid #1f7a4d;padding-left:12px}.no{border-left:6px solid var(--coral);padding-left:12px}
+.ok{border-left:6px solid light-dark(#bfe9d2,#2e7a55);padding-left:12px}.no{border-left:6px solid light-dark(#f7c5cf,#8f4757);padding-left:12px}
 textarea{width:100%;height:160px;font:13px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px}
 .mini{font-size:15px;color:var(--soft)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -32,61 +32,86 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <body>
 <header><div class="wrap">
  <h1>Organizador de festividades</h1>
- <p>La app está lista. Para que toda la familia vea y guarde lo mismo desde su teléfono, falta activarla una vez en tu cuenta de Google. Es gratis y toma unos 10 minutos.</p>
+ <p>Una app gratis para repartir las tareas de cualquier evento: quien lo crea queda como administrador, carga las tareas y comparte un enlace. Para que todos vean y guarden lo mismo, se activa una vez en tu cuenta de Google.</p>
  <div class="cta"><button class="pri" id="copiar">Copiar el código</button><a class="btn sec" href="demo.html">Probar la app</a></div>
- <p class="mini" style="color:#c9b2bd" id="estado">La prueba trae de ejemplo «Año Nuevo Familia Norambuena» y guarda los cambios solo en tu teléfono.</p>
+ <p class="mini" id="estado">En la prueba creas un evento de mentira; los cambios quedan solo en tu teléfono.</p>
 </div></header>
 
 <main class="wrap">
 <section>
- <h2>1. Activarla en Google (una sola vez)</h2>
- <p class="mini">Es más cómodo desde un computador. Si lo haces en el teléfono, abre Chrome y marca <b class="ui">Sitio de escritorio</b> en el menú de los tres puntos.</p>
+ <h2>1. Ponerla en Google</h2>
+ <p class="mini">Es más cómodo desde un computador. En el teléfono, abre Chrome y marca <b class="ui">Sitio de escritorio</b> en el menú de los tres puntos.</p>
+ <p><b>Si ya tenías la app activada</b> (la de Año Nuevo): abre ese mismo proyecto en <a href="https://script.google.com">script.google.com</a>, borra todo Código.gs, pega el código nuevo y guarda. Luego <b class="ui">Implementar</b> &gt; <b class="ui">Administrar implementaciones</b> &gt; lápiz &gt; <b class="ui">Versión: Nueva versión</b> &gt; <b class="ui">Implementar</b>. El enlace /exec sigue igual y la app parte vacía, con una planilla nueva. Lo que cargaste antes no aparece en la app nueva; su planilla queda guardada en tu Drive. Si Google pide autorizar otra vez, acepta igual que la primera vez.</p>
+ <p><b>Si es la primera vez:</b></p>
  <ol>
   <li>Entra a <a href="https://script.google.com">script.google.com</a> con tu cuenta de Google y toca <b class="ui">Nuevo proyecto</b>.</li>
   <li>Arriba, cambia «Proyecto sin título» por <b>Organizador de festividades</b>.</li>
-  <li>En el archivo <b class="ui">Código.gs</b>, borra todo lo que trae, pega el código (botón <b>Copiar el código</b>) y guarda con el ícono del disquete.</li>
-  <li>Toca <b class="ui">Implementar</b> y luego <b class="ui">Nueva implementación</b>. En el engranaje elige <b class="ui">Aplicación web</b>.</li>
-  <li>Deja <b class="ui">Ejecutar como: Yo</b> y en <b class="ui">Quién tiene acceso</b> elige <b class="ui">Cualquier usuario</b>, para que la familia entre sin cuenta de Google. Toca <b class="ui">Implementar</b>.</li>
-  <li>Google pide autorizar. Elige tu cuenta. Como el código es tuyo y no de una empresa, aparece «Google no verificó esta app»: toca <b class="ui">Configuración avanzada</b>, luego <b class="ui">Ir a Organizador de festividades</b>, y acepta. Los permisos son para crear y editar su propia planilla en tu Drive, mandar los avisos y revisar la hora de las tareas cada 5 minutos.</li>
-  <li>Copia la <b>URL de la aplicación web</b> (termina en <b>/exec</b>) y ábrela. La primera vez crea sola la planilla «Organizador de festividades · datos» en tu Drive.</li>
- </ol>
- <p class="mini">Para cambiar a una versión nueva del código sin perder nada: pega el código nuevo en Código.gs, guarda y usa <b class="ui">Implementar</b> &gt; <b class="ui">Administrar implementaciones</b> &gt; lápiz &gt; <b class="ui">Versión: Nueva versión</b> &gt; <b class="ui">Implementar</b>. El enlace sigue siendo el mismo, y el evento, las tareas, la gente y tu contraseña se conservan. Si ya tenías un evento de la versión anterior, pasa a ser el primer evento, administrado por Norambuena.</p>
-</section>
-
-<section>
- <h2>2. Crear eventos, sus administradores e invitar</h2>
- <ol>
-  <li>Abajo en la app toca <b class="ui">Administrador</b>, escribe el usuario <b>Norambuena</b> y crea tu contraseña. Norambuena es el administrador general: crea eventos y entra a todos. Hazlo antes de compartir el enlace, porque quien la cree primero queda como administrador general. No la escribas en ningún chat.</li>
-  <li>Toca <b class="ui">Eventos</b> &gt; <b class="ui">Crear un evento nuevo</b>: su nombre (por ejemplo «Año Nuevo Familia Norambuena»), el primer y el último día (de 1 a 5 días) y la hora de inicio. Si quieres, marca <b>Partir con tareas de ejemplo de Año Nuevo</b>.</li>
-  <li>En el mismo formulario eliges quién administra ese evento. Por defecto quedas tú (Norambuena, sin contraseña aparte). Si lo va a manejar otra persona, escribe su usuario y una contraseña para ella, y dásela en persona, no por chat. Esa persona entra con <b class="ui">Administrador</b> estando en su evento, puede cambiar su contraseña y solo maneja ese evento. Si la olvida, tú le pones otra en <b class="ui">Datos del evento</b>.</li>
-  <li>Agrega o cambia las tareas: nombre general, descripción, micro tareas (una por línea) y, en cada fila, el día, si es del <b>desayuno, almuerzo o cena</b>, la hora límite y el mínimo y máximo de personas. Cuando se llena el máximo, nadie más puede anotarse en ese horario. Si una tarea se repite, como lavar la loza cada noche, agrégale un horario por vez, cada uno con su número de personas.</li>
-  <li>En cada horario puedes agregar personas con <b>+ Agregar persona</b> o sacarlas con la ×, así cada día puede tener gente distinta. Cada uno también puede anotarse o salirse solo.</li>
-  <li>Toca <b class="ui">Invitar</b>: cada evento tiene su propio enlace, que abre directo ese evento. Puedes copiarlo o mandarlo por WhatsApp o mensaje de texto con la invitación ya escrita. Enviarlo es decisión tuya.</li>
+  <li>En <b class="ui">Código.gs</b>, borra lo que trae, pega el código (botón <b>Copiar el código</b>) y guarda con el ícono del disquete.</li>
+  <li>Toca <b class="ui">Implementar</b> &gt; <b class="ui">Nueva implementación</b>. En el engranaje elige <b class="ui">Aplicación web</b>.</li>
+  <li>Deja <b class="ui">Ejecutar como: Yo</b> y en <b class="ui">Quién tiene acceso</b> elige <b class="ui">Cualquier usuario</b>, para que los invitados entren sin cuenta de Google. Toca <b class="ui">Implementar</b>.</li>
+  <li>Google pide autorizar. Elige tu cuenta. Como el código es tuyo y no de una empresa, aparece «Google no verificó esta app»: toca <b class="ui">Configuración avanzada</b> y <b class="ui">Ir a Organizador de festividades</b>, y acepta. Los permisos son para crear su propia planilla en tu Drive, mandar los avisos y revisar la hora de las tareas cada 5 minutos.</li>
+  <li>Copia la <b>URL de la aplicación web</b> (termina en <b>/exec</b>) y ábrela. La primera vez crea sola la planilla en tu Drive.</li>
  </ol>
 </section>
 
 <section>
- <h2>Cómo funciona para la familia</h2>
+ <h2>2. Crear un evento e invitar</h2>
  <ol>
-  <li>Cada persona escribe su nombre y, si quiere, su WhatsApp (solo lo ven los administradores de ese evento). Queda guardado en su teléfono.</li>
-  <li>Elige sus tareas con <b>Me anoto</b>. Si una tarea ya tiene su cupo completo, el botón se cierra; si le falta gente para el mínimo, la tarea lo muestra. La app las ordena por día, luego por desayuno, almuerzo y cena, y muestra la hora límite; se marcan «atrasada» si se pasa la hora.</li>
-  <li>Al hacer cada micro tarea, marca su check. Cuando están todas, la tarea queda lista.</li>
-  <li>Cualquier otra persona registrada puede calificarla de 1 a 5 estrellas y dejar un comentario. La app muestra el promedio y la nota de la familia.</li>
+  <li>Abre el enlace /exec y toca <b class="ui">Crear un evento</b>.</li>
+  <li>Escribe el nombre (por ejemplo «Año Nuevo Familia Norambuena»), el primer y el último día (de 1 a 5 días), la hora de inicio, <b>tu nombre</b> y una <b>contraseña</b>. Quien crea el evento queda como su administrador. Guarda bien la contraseña: no se puede recuperar. No la escribas en ningún chat.</li>
+  <li>Al crearlo aparece el <b>enlace de invitación</b>. Puedes copiarlo o mandarlo por WhatsApp o mensaje de texto con la invitación escrita. Enviarlo es decisión tuya.</li>
+  <li>Toca <b class="ui">Agregar una tarea</b>: nombre general, descripción, micro tareas (una por línea) y, en cada fila, el día, si es del desayuno, almuerzo o cena, la hora límite y el mínimo y máximo de personas. Cuando se llena el máximo, nadie más puede anotarse. Si se repite, agrega una fila por vez.</li>
+  <li>Para volver a entrar como administrador, abre el evento y toca <b class="ui">Administrador</b> abajo, con tu nombre y tu contraseña.</li>
  </ol>
+</section>
+
+<section>
+ <h2>3. Usuarios</h2>
+ <ol>
+  <li>Cada invitado abre el enlace, escribe su nombre y, si quiere, su WhatsApp. Queda registrado en su teléfono.</li>
+  <li>En <b class="ui">Usuarios</b> ves a cada persona con las tareas que eligió, su WhatsApp (solo lo ves tú) y un botón con su recordatorio ya escrito.</li>
+  <li><b class="ui">Agregar un usuario</b> da de alta a alguien. Le mandas su <b>enlace personal</b> y entra directo, sin registrarse.</li>
+  <li><b class="ui">Dar de baja</b> saca a una persona: ya no puede anotarse, marcar checks ni calificar, y sale de las tareas que no están listas. Puedes darla de alta otra vez.</li>
+  <li>En <b class="ui">Datos del evento</b> puedes cerrar la inscripción con el enlace; así solo entran las personas que tú agregues.</li>
+ </ol>
+</section>
+
+<section>
+ <h2>Cómo funciona para los invitados</h2>
+ <ol>
+  <li>Eligen sus tareas con <b>Me anoto</b>. Si una tarea ya tiene su cupo completo, el botón se cierra; si le falta gente para el mínimo, la tarea lo muestra.</li>
+  <li>Al hacer cada micro tarea, marcan su check. Cuando están todas, la tarea queda lista.</li>
+  <li>Los demás la califican de 1 a 5 estrellas y pueden dejar un comentario.</li>
+ </ol>
+</section>
+
+<section>
+ <h2>4. Instalarla en el teléfono, con avisos que suenan</h2>
+ <p>La app instalable está en <b>djinnolanger.github.io/organizador-de-festividades</b> y ya tiene puesto tu enlace /exec. Cada persona la instala desde el botón <b>Instalar la app en mi teléfono</b> que aparece dentro del evento, así se abre directo en ese evento.</p>
+ <p><b>Android (Chrome):</b></p>
+ <ol>
+  <li>Abre el evento en Chrome y toca <b>Instalar la app en mi teléfono</b>.</li>
+  <li>Toca <b class="ui">Instalar app</b>. Si no aparece, usa el menú <b>⋮</b> de Chrome &gt; <b class="ui">Instalar app</b> o <b class="ui">Agregar a la pantalla principal</b>.</li>
+  <li>Abre la app desde el ícono nuevo, toca <b class="ui">Activar avisos con sonido</b> y acepta el permiso.</li>
+  <li>Toca <b class="ui">Probar el sonido</b>. Si llega sin sonido: mantén apretado el aviso &gt; <b>Configuración</b> y elige <b>Con sonido</b> o <b>Predeterminado</b>.</li>
+ </ol>
+ <p><b>iPhone (iOS 16.4 o más nuevo):</b></p>
+ <ol>
+  <li>Abre el evento en <b>Safari</b> (no en otro navegador) y toca <b>Instalar la app en mi teléfono</b>.</li>
+  <li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li>
+  <li>Elige <b class="ui">Agregar a inicio</b> y luego <b class="ui">Agregar</b>.</li>
+  <li>Abre la app desde el ícono nuevo en la pantalla de inicio (los avisos solo funcionan abierta desde ahí), toca <b class="ui">Activar avisos con sonido</b> y toca <b class="ui">Permitir</b>.</li>
+  <li>Toca <b class="ui">Probar el sonido</b>. Si no suena, revisa que el iPhone no esté en silencio ni en Concentración, y en <b>Ajustes &gt; Notificaciones &gt; Festividades</b> que <b>Sonidos</b> esté activado.</li>
+ </ol>
+ <p class="mini">El teléfono avisa 30 minutos antes y a la hora límite de cada tarea tuya, y cuando califican la tuya.</p>
 </section>
 
 <section>
  <h2>Avisos gratis</h2>
- <p class="ok"><b>Tus recordatorios por WhatsApp:</b> en el modo administrador hay una lista con cada persona, su número y un botón que abre tu WhatsApp con su recordatorio ya escrito. Tú solo tocas Enviar.</p>
- <p class="ok"><b>Alarma en el calendario:</b> en su tarea, cada persona toca <b>Recordatorio</b> y la agrega a Google Calendar 30 minutos antes de la hora límite.</p>
- <p class="ok"><b>Notificación con sonido:</b> quien instala la app en su teléfono recibe un aviso 30 minutos antes y a la hora límite de sus tareas, y otro cuando califican su tarea. Funciona en Android con Chrome y en iPhone con iOS 16.4 o más nuevo, después de agregarla a la pantalla de inicio. El sonido depende del volumen y del modo silencio. En Android, si llega sin sonido: mantén apretado el aviso &gt; <b>Configuración</b> y elige <b>Con sonido</b> o <b>Predeterminado</b>.</p>
+ <p class="ok"><b>Recordatorios por WhatsApp:</b> en Usuarios, cada persona tiene un botón que abre tu WhatsApp con su recordatorio ya escrito. Tú solo tocas Enviar.</p>
+ <p class="ok"><b>Alarma en el calendario:</b> en su tarea, cada persona toca <b>Recordatorio</b> y la agrega a Google Calendar 30 minutos antes.</p>
+ <p class="ok"><b>Notificación con sonido:</b> con la app instalada, como se explica arriba.</p>
  <p class="no"><b>Lo que no se puede gratis:</b> que la app mande WhatsApp o SMS sola, sin que nadie toque Enviar. Eso exige servicios pagados, así que no los usé.</p>
-</section>
-
-<section>
- <h2>3. Para que se pueda instalar en el teléfono (opcional)</h2>
- <p>La app instalable está en tu GitHub, en el repositorio público <b>organizador-de-festividades</b>, publicada gratis con GitHub Pages en <b>djinnolanger.github.io/organizador-de-festividades</b>, y ya tiene puesto tu enlace /exec para que funcione también en iPhone. El código no tiene contraseñas ni datos de la familia; esos quedan en tu cuenta de Google.</p>
- <p>Después, en la app aparece <b>Instalar la app en mi teléfono</b>. En Android instala con un toque; en iPhone muestra los pasos con Safari (Compartir &gt; Agregar a inicio). Luego cada persona toca <b>Activar avisos con sonido</b>.</p>
 </section>
 
 <section>

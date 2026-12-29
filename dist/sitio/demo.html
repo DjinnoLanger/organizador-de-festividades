@@ -9,13 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
- --bg:light-dark(#fbf2e2,#231429);--ink:light-dark(#2b1830,#f7ead6);--soft:light-dark(#6d5560,#c9b2bd);
- --card:light-dark(#ffffff,#311d38);--line:light-dark(#ecdcc6,#4a3150);
- --hero:#2b1830;--heroInk:#f7ead6;--gold:#f2c36b;--coral:light-dark(#d9383f,#ff7a73);
- --ok:light-dark(#1f7a4d,#6fd39d);--okbg:light-dark(#dff3e7,#1f3d2c);
- --wait:light-dark(#a05a00,#ffc46b);--waitbg:light-dark(#fff0d6,#46341a);
- --no:light-dark(#b3261e,#ff8f86);--nobg:light-dark(#fde3e0,#4b2226);
- --free:light-dark(#5a4a8a,#b9a8ff);--freebg:light-dark(#ece7ff,#2f2a4e)}
+ --bg:light-dark(#f4f9fd,#17222e);--ink:light-dark(#22384d,#e8f1f8);--soft:light-dark(#5b6f82,#a9bccc);
+ --card:light-dark(#ffffff,#1f2d3b);--line:light-dark(#dbe8f3,#34485b);
+ --hero:light-dark(#cfe9f8,#24394d);--heroInk:light-dark(#1f3a52,#e8f1f8);--gold:light-dark(#2f6f9a,#9ed2f2);--coral:light-dark(#9fd4f2,#5e9cc4);--coralInk:light-dark(#12344d,#0d2233);
+ --ok:light-dark(#2e7a55,#8fdcb2);--okbg:light-dark(#dcf3e6,#21402f);--okbtn:light-dark(#bfe9d2,#3f8a63);
+ --wait:light-dark(#8a5a12,#f6cf8c);--waitbg:light-dark(#fdeed6,#46381f);
+ --no:light-dark(#9c3346,#f4a3b2);--nobg:light-dark(#fbe1e6,#4a2630);--nobtn:light-dark(#f7c5cf,#8f4757);
+ --free:light-dark(#5d50a0,#c4b8f5);--freebg:light-dark(#ece8fb,#302b4f);
+ --pink:light-dark(#f7d6e2,#5a3446);--lav:light-dark(#e6e0fa,#3a3360)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -23,15 +24,15 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 14px;font-weight:800;background:var(--line);color:var(--ink)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.pri{background:var(--coral);color:#fff}
-button.ok{background:var(--ok);color:#fff}
-button.no{background:var(--no);color:#fff}
+button.pri{background:var(--coral);color:var(--coralInk)}
+button.ok{background:var(--okbtn);color:light-dark(#134d2c,#0b2416)}
+button.no{background:var(--nobtn);color:light-dark(#6e1d2c,#2a0c13)}
 button.sut{background:transparent;border:2px solid var(--line)}
 button:disabled{opacity:.55;cursor:wait}
 input,textarea{width:100%;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
 label{font-weight:700;display:block;margin:12px 0 4px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-header{background:var(--hero);color:var(--heroInk);padding:22px 0 26px;position:relative;overflow:hidden}
+header{background:linear-gradient(135deg,var(--hero),var(--lav) 60%,var(--pink));color:var(--heroInk);padding:22px 0 26px;position:relative;overflow:hidden}
 header svg.fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
 header .wrap{position:relative}
 header h1{font-size:clamp(30px,8vw,46px);max-width:16ch}
@@ -44,7 +45,7 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .hor input,.hor select{padding:10px 4px;border:2px solid var(--line);background:var(--card);border-radius:12px;width:100%}
 .horcab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.55fr) minmax(0,.55fr) auto;gap:6px;font-size:13px;color:var(--soft);font-weight:700}
 .horcab span:last-child{width:62px}
-.momento{font:600 18px/1.1 Fredoka,sans-serif;margin:10px 0 -2px;color:var(--coral)}
+.momento{font:600 18px/1.1 Fredoka,sans-serif;margin:10px 0 -2px;color:var(--gold)}
 @media(max-width:480px){.hor,.horcab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.horcab{display:none}.hor{border-top:1px solid var(--line);padding-top:8px}}
 .gente .p button{min-height:28px;min-width:28px;padding:0 6px;margin-left:4px;background:transparent;color:inherit;font-size:15px}
 .cupo{font-size:13px;font-weight:800;border-radius:20px;padding:2px 9px}
@@ -54,12 +55,12 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .inv{word-break:break-all;background:var(--bg);border-radius:10px;padding:10px;font-weight:700;font-size:15px}
 .ck{display:flex;gap:10px;align-items:center;font-weight:600}.ck input{width:24px;height:24px}
 .cuenta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
-.cuenta div{background:rgba(255,255,255,.09);border-radius:14px;padding:8px 12px;text-align:center;min-width:64px}
+.cuenta div{background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08));border-radius:14px;padding:8px 12px;text-align:center;min-width:64px}
 .cuenta b{display:block;font:700 26px/1 Fredoka,sans-serif;color:var(--gold)}
 .cuenta span{font-size:13px}
 .hola{margin-top:14px;font-size:15px}
-.hola button{min-height:36px;padding:4px 10px;background:rgba(255,255,255,.14);color:var(--heroInk);font-size:14px;margin-left:6px}
-.avance{background:var(--card);border-radius:18px;padding:16px;margin:-14px 0 14px;position:relative;box-shadow:0 6px 20px rgba(43,24,48,.12)}
+.hola button{min-height:36px;padding:4px 10px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12));color:var(--heroInk);font-size:14px;margin:4px 6px 0 0}
+.avance{background:var(--card);border-radius:18px;padding:16px;margin:-14px 0 14px;position:relative;box-shadow:0 6px 20px rgba(47,111,154,.12)}
 .avance h2{font-size:20px}
 .barra{display:flex;height:16px;border-radius:9px;overflow:hidden;background:var(--line);margin:10px 0 8px}
 .barra i{display:block;height:100%}
@@ -70,7 +71,7 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lista{display:grid;gap:12px}
 .com{background:var(--card);border-radius:18px;padding:14px 16px;border-left:8px solid var(--free)}
-.com.pendiente{border-color:var(--wait)}.com.hecha{border-color:var(--gold)}.com.calificada{border-color:var(--ok)}
+.com{border-left-color:light-dark(#d6ccf7,#5d50a0)}.com.pendiente{border-color:light-dark(#f8d9a8,#8a5a12)}.com.hecha{border-color:light-dark(#a9dbf5,#2f6f9a)}.com.calificada{border-color:light-dark(#bfe9d2,#2e7a55)}
 .com.mia{box-shadow:0 0 0 2px var(--coral) inset}
 .cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .com h3{font-size:21px}
@@ -82,14 +83,14 @@ header .cuando{margin:8px 0 0;font-weight:700}
 .hora{font-size:14px;font-weight:700;margin-top:4px}
 .gente{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .gente .p{background:var(--bg);border-radius:20px;padding:3px 10px;font-weight:700;font-size:15px}
-.gente .p.yo{background:var(--coral);color:#fff}
+.gente .p.yo{background:var(--coral);color:var(--coralInk)}
 .gente small{color:var(--soft)}
 .votos{margin:10px 0 0;padding:0;list-style:none;font-size:15px}
 .votos li{padding:3px 0}
 .votos .e,.prom .e{color:#d99a1e;letter-spacing:1px;font-weight:800}
 .prom{margin-top:10px;font-weight:800}
 .estrellas{display:flex;gap:6px;margin:10px 0}
-.estrellas button{font-size:30px;line-height:1;min-width:48px;min-height:48px;padding:0;background:var(--bg);color:#c9b2bd}
+.estrellas button{font-size:30px;line-height:1;min-width:48px;min-height:48px;padding:0;background:var(--bg);color:#c3d3e0}
 .estrellas button.on{color:#d99a1e}
 .acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .acc button{flex:1 1 auto}
@@ -106,10 +107,10 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 .nov li{padding:5px 0;border-bottom:1px solid var(--line)}
 .nov li:last-child{border:0}
 .nov time{color:var(--soft);font-size:13px;display:block}
-.aviso{position:sticky;top:0;z-index:5;background:var(--gold);color:#2b1830;font-weight:700;padding:8px 16px;text-align:center;font-size:15px}
+.aviso{position:sticky;top:0;z-index:5;background:var(--pink);color:var(--ink);font-weight:700;padding:8px 16px;text-align:center;font-size:15px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-weight:700;max-width:92vw;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.ver{opacity:1}
-.velo{position:fixed;inset:0;background:rgba(20,10,24,.6);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.velo{position:fixed;inset:0;background:rgba(20,40,60,.45);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
 .velo.ver{display:flex}
 .hoja{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
 .hoja h2{font-size:23px;margin-bottom:6px}
@@ -119,14 +120,14 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 .chips button{background:var(--bg);min-height:40px}
 .enl{display:grid;gap:8px;margin-top:12px}
 .enl a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;font-weight:800;text-decoration:none;color:#fff}
-.enl .cal{background:#2f6fde}.enl .wa{background:#1f8f4e}.enl .sms{background:#5a4a8a}
+.enl .cal{background:#3d7cc9}.enl .wa{background:#1f8f4e}.enl .sms{background:#6a5bb0}
 .mini{font-size:14px;color:var(--soft)}
 .vacio{text-align:center;color:var(--soft);padding:24px 0}
 .plazo{display:inline-block;font-size:14px;font-weight:800;margin-top:6px;background:var(--bg);border-radius:8px;padding:2px 8px}
 .plazo.tarde{background:var(--nobg);color:var(--no)}
-.admbar{background:var(--gold);color:#2b1830;border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admbar{background:var(--lav);color:var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .admbar b{flex:1 1 180px}
-.admbar button{min-height:40px;background:#2b1830;color:#f7ead6;font-size:15px}
+.admbar button{min-height:40px;background:var(--card);color:var(--ink);font-size:15px}
 .pie{text-align:center;margin:0 0 28px}
 .pie button{background:transparent;color:var(--soft);font-weight:700;text-decoration:underline;min-height:44px}
 .pasos{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
@@ -141,7 +142,7 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 .avi h2{font-size:21px;margin-bottom:6px}
 .avi ol{margin:8px 0;padding-left:22px}.avi li{margin:6px 0}
 .avi .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.avi a.inst{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:12px;background:var(--coral);color:#fff;font-weight:800;text-decoration:none}
+.avi a.inst{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border-radius:12px;background:var(--coral);color:var(--coralInk);font-weight:800;text-decoration:none}
 .listo-ok{color:var(--ok);font-weight:800}
 .ico{display:inline-block;vertical-align:-4px}
 .wsp{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:14px}
@@ -153,6 +154,13 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 .per .bot{display:flex;flex-wrap:wrap;gap:8px}
 .per a.wa{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#1f8f4e;color:#fff;font-weight:800;text-decoration:none}
 .per button{min-height:44px;background:transparent;border:2px solid var(--line);font-size:14px}
+.per.baja{opacity:.7}
+.inicio{display:grid;gap:14px;margin:18px 0 30px}
+.tarjeta-ini{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(47,111,154,.10)}
+.tarjeta-ini h2{font-size:22px;margin-bottom:6px}
+.tarjeta-ini .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tarjeta-ini .fila button{flex:1 1 auto}
+.aviso-suave{background:var(--pink);border-radius:14px;padding:10px 14px;font-weight:700;margin:0}
+.wsp .fila{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.wsp .fila button{flex:1 1 auto}
 .dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media(min-width:700px){.velo{align-items:center}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -162,13 +170,13 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 <div class="aviso" id="aviso" hidden></div>
 <header>
  <svg class="fw" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-  <g stroke="#f2c36b" stroke-width="3" stroke-linecap="round">
+  <g stroke="#f2a7c3" stroke-width="3" stroke-linecap="round">
    <path d="M330 60l0-26M330 60l18-18M330 60l26 0M330 60l18 18M330 60l0 26M330 60l-18 18M330 60l-26 0M330 60l-18-18"/>
   </g>
-  <g stroke="#ff7a73" stroke-width="2.5" stroke-linecap="round">
+  <g stroke="#7fc1ea" stroke-width="2.5" stroke-linecap="round">
    <path d="M372 132l0-18M372 132l13-13M372 132l18 0M372 132l13 13M372 132l0 18M372 132l-13 13M372 132l-18 0M372 132l-13-13"/>
   </g>
-  <g fill="#f7ead6"><circle cx="280" cy="30" r="2"/><circle cx="300" cy="120" r="2.5"/><circle cx="390" cy="40" r="2"/><circle cx="250" cy="90" r="1.5"/><circle cx="350" cy="175" r="2"/></g>
+  <g fill="#ffffff"><circle cx="280" cy="30" r="2"/><circle cx="300" cy="120" r="2.5"/><circle cx="390" cy="40" r="2"/><circle cx="250" cy="90" r="1.5"/><circle cx="350" cy="175" r="2"/></g>
  </svg>
  <div class="wrap">
   <p class="app">Organizador de festividades</p>
@@ -180,6 +188,8 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
 </header>
 
 <main class="wrap">
+ <div id="inicio" class="inicio" hidden></div>
+ <div id="vistaEvento">
  <section class="avance" aria-labelledby="tAv">
   <h2 id="tAv">Cargando las tareas…</h2>
   <div class="barra" id="barra"></div>
@@ -212,12 +222,13 @@ td button{min-height:36px;padding:4px 10px;font-size:14px}
   <p class="mini" id="actualizado"></p>
  </section>
  <div class="pie"><button id="bAdmin">Administrador</button></div>
+ </div>
 </main>
 
 <div class="velo" id="velo" role="dialog" aria-modal="true"><div class="hoja" id="hoja"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script>window.EVENTO_INICIAL = "__EVENTO_INICIAL__";</script>
+<script>window.INICIAL = "__INICIAL__";</script>
 <div style="background:#5a4a8a;color:#fff;font-weight:700;text-align:center;padding:8px 14px;font-size:15px">Modo prueba: los cambios quedan solo en este navegador. La versión real se comparte entre todos. <a href="index.html" style="color:#fff">Volver a los pasos</a></div>
 <script>
 // ============================================================
@@ -736,62 +747,67 @@ var P256 = (function () {
 })();
 
 
-// ============================================================
-//  ORGANIZADOR DE FESTIVIDADES · SERVIDOR (Google Apps Script)
-//  Guarda todo en una planilla de Google que este mismo código
-//  crea en tu Drive la primera vez que se abre.
-//  Puede haber varios eventos; cada uno tiene su administrador.
-// ============================================================
+// =====================================================================
+//  Servidor (Google Apps Script)
+//  Cualquiera que tenga el enlace de la app puede crear un evento y queda como su administrador.
+//  Cada evento tiene su enlace de invitación, sus usuarios, sus tareas y sus avisos.
+//  Las contraseñas se crean en la app y se guardan solo como resumen (hash).
+// =====================================================================
 
 var TITULO_APP = 'Organizador de festividades';
-var USUARIO_MASTER = 'Norambuena';   // administrador general: crea eventos y entra a todos
-var HOJA = 'Comisiones';
-var HOJA_HISTORIAL = 'Historial';
-var HOJA_PARTICIPANTES = 'Participantes';   // nombres y WhatsApp: solo los ven los administradores
-var HOJA_AVISOS = 'Avisos';                 // teléfonos con la app instalada y avisos activados
+var NOMBRE_PLANILLA = 'Organizador de festividades · datos (nueva)';
+var PROP_PLANILLA = 'PLANILLA_V3';   // planilla nueva: la app parte de cero (la anterior queda en tu Drive)
+var HOJA = 'Tareas';
 var HOJA_EVENTOS = 'Eventos';
-// Dirección donde queda la app instalable (GitHub Pages). Cámbiala si usas otra.
+var HOJA_USUARIOS = 'Usuarios';      // nombres y WhatsApp: los números solo los ve el administrador del evento
+var HOJA_HISTORIAL = 'Historial';
+var HOJA_AVISOS = 'Avisos';          // teléfonos con la app instalada y avisos activados
 var URL_APP_INSTALABLE = 'https://djinnolanger.github.io/organizador-de-festividades/';
 var COLUMNAS = ['id', 'orden', 'nombre', 'descripcion', 'fecha', 'hora', 'cupos', 'personas', 'hechoPor', 'hechoEn', 'calificaciones', 'pasos', 'creadaPor', 'grupo', 'momento', 'minimo', 'evento', 'estado'];
-var COL_EVENTOS = ['id', 'nombre', 'desde', 'hasta', 'hora', 'descripcion', 'admin', 'claveAdmin', 'creado'];
+var COL_EVENTOS = ['id', 'nombre', 'desde', 'hasta', 'hora', 'descripcion', 'admin', 'claveAdmin', 'creado', 'inscripcion'];
+var COL_USUARIOS = ['evento', 'id', 'nombre', 'whatsapp', 'token', 'estado', 'creado', 'origen'];
 var COL_HISTORIAL = ['fecha', 'qué pasó', 'evento'];
-var COL_PARTICIPANTES = ['nombre', 'whatsapp', 'actualizado', 'evento'];
-var COL_AVISOS = ['nombre', 'suscripcion', 'creado', 'evento'];
+var COL_AVISOS = ['evento', 'usuario', 'nombre', 'suscripcion', 'creado'];
+var MAX_EVENTOS_HORA = 20;   // freno para que nadie llene la planilla creando eventos
 
 function doGet(e) {
   var ss = libro_();
   activarRevisionAvisos_();
-  var pedido = String((e && e.parameter && e.parameter.e) || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
-  var ev = buscarEvento_(ss, resolverEvento_(ss, pedido));
-  return HtmlService.createHtmlOutput(HTML_APP.replace('"__EVENTO_INICIAL__"', JSON.stringify(pedido)))
+  var p = (e && e.parameter) || {};
+  var ini = { e: limpiarId_(p.e), u: limpiarId_(p.u) };
+  var ev = ini.e ? buscarEvento_(ss, ini.e) : null;
+  return HtmlService.createHtmlOutput(HTML_APP.replace('"__INICIAL__"', JSON.stringify(ini)))
     .setTitle(ev ? ev.nombre : TITULO_APP)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function limpiarId_(s) { return String(s || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); }
+function azar_(n) {
+  var A = 'abcdefghijkmnpqrstuvwxyz23456789', s = '';
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Math.random() + Date.now());
+  for (var i = 0; i < n; i++) s += A.charAt((b[i % b.length] & 255) % A.length);
+  return s;
 }
 
 // ---------- Planilla ----------
 function libro_() {
   var props = PropertiesService.getScriptProperties();
-  var id = props.getProperty('PLANILLA_ID'), ss = null;
+  var id = props.getProperty(PROP_PLANILLA), ss = null;
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
-  if (!ss) {
-    var lock = LockService.getScriptLock();
-    lock.waitLock(30000);
-    try {
-      id = props.getProperty('PLANILLA_ID');
-      if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
-      if (!ss) {
-        ss = SpreadsheetApp.create(TITULO_APP + ' · datos');
-        ss.getSheets()[0].setName(HOJA);
-        props.setProperty('PLANILLA_ID', ss.getId());
-        props.setProperty('MIGRADO_EVENTOS', '1');
-      }
-    } finally { lock.releaseLock(); }
-  }
-  if (!props.getProperty('MIGRADO_EVENTOS')) migrar_(ss);
+  if (ss) return ss;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    id = props.getProperty(PROP_PLANILLA);
+    if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+    if (!ss) {
+      ss = SpreadsheetApp.create(NOMBRE_PLANILLA);
+      ss.getSheets()[0].setName(HOJA);
+      props.setProperty(PROP_PLANILLA, ss.getId());
+    }
+  } finally { lock.releaseLock(); }
   return ss;
 }
-
-// Abre una hoja; si falta la crea, y deja sus encabezados al día.
 function hoja_(ss, nombre, columnas) {
   var h = ss.getSheetByName(nombre);
   if (!h) { h = ss.insertSheet(nombre); h.setFrozenRows(1); }
@@ -808,80 +824,39 @@ function reescribir_(h, n, filas) {
   if (viejas) h.getRange(2, 1, viejas, n).clearContent();
   if (filas.length) h.getRange(2, 1, filas.length, n).setNumberFormat('@').setValues(filas);   // todo como texto: "21:00" no se vuelve hora
 }
-
-// Una sola vez: lo que se cargó cuando había un solo evento pasa a ser el primer evento.
-function migrar_(ss) {
-  var props = PropertiesService.getScriptProperties();
+function conLlave_(fn) {
   var lock = LockService.getScriptLock();
-  lock.waitLock(30000);
-  try {
-    if (props.getProperty('MIGRADO_EVENTOS')) return;
-    var viejo = null;
-    try { viejo = JSON.parse(props.getProperty('EVENTO') || 'null'); } catch (e) { viejo = null; }
-    var hc = ss.getSheetByName(HOJA);
-    var hayTareas = hc && hc.getLastRow() > 1;
-    if (viejo || hayTareas) {
-      var hoy = Utilities.formatDate(new Date(), ZONA_HORARIA, 'yyyy-MM-dd');
-      var id = 'e1';
-      escribirEventos_(ss, [{ id: id, nombre: (viejo && viejo.nombre) || 'Mi evento', desde: (viejo && viejo.desde) || hoy, hasta: (viejo && viejo.hasta) || hoy,
-        hora: (viejo && viejo.hora) || '', descripcion: (viejo && viejo.descripcion) || '', admin: USUARIO_MASTER, claveAdmin: '', creado: new Date().toISOString() }]);
-      [[HOJA, COLUMNAS, COLUMNAS.indexOf('evento')], [HOJA_HISTORIAL, COL_HISTORIAL, 2], [HOJA_PARTICIPANTES, COL_PARTICIPANTES, 3], [HOJA_AVISOS, COL_AVISOS, 3]].forEach(function (x) {
-        var h = ss.getSheetByName(x[0]);
-        if (!h || h.getLastRow() < 2) return;
-        if (x[0] === HOJA) {   // en la hoja vieja la columna "estado" estaba donde ahora va "evento"
-          var filas = filas_(h, x[1].length).map(function (f) { if (f[0]) { f[x[2]] = id; } return f; });
-          hoja_(ss, x[0], x[1]); reescribir_(h, x[1].length, filas);
-        } else {
-          var fs = filas_(h, x[1].length).map(function (f) { if (f[0] && !f[x[2]]) f[x[2]] = id; return f; });
-          hoja_(ss, x[0], x[1]); reescribir_(h, x[1].length, fs);
-        }
-      });
-    }
-    props.deleteProperty('EVENTO');
-    props.setProperty('MIGRADO_EVENTOS', '1');
-  } finally { lock.releaseLock(); }
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
 }
 
 // ---------- Eventos ----------
 function leerEventos_(ss) {
   return filas_(hoja_(ss, HOJA_EVENTOS, COL_EVENTOS), COL_EVENTOS.length).filter(function (f) { return f[0]; }).map(function (f) {
-    return { id: f[0], nombre: f[1], desde: f[2], hasta: f[3], hora: f[4], descripcion: f[5], admin: f[6], claveAdmin: f[7], creado: f[8] };
+    return { id: f[0], nombre: f[1], desde: f[2], hasta: f[3], hora: f[4], descripcion: f[5], admin: f[6], claveAdmin: f[7], creado: f[8], inscripcion: f[9] !== 'cerrada' };
   });
 }
 function escribirEventos_(ss, lista) {
   reescribir_(hoja_(ss, HOJA_EVENTOS, COL_EVENTOS), COL_EVENTOS.length, lista.map(function (v) {
-    return [v.id, v.nombre, v.desde, v.hasta, v.hora || '', v.descripcion || '', v.admin || '', v.claveAdmin || '', v.creado || ''];
+    return [v.id, v.nombre, v.desde, v.hasta, v.hora || '', v.descripcion || '', v.admin || '', v.claveAdmin || '', v.creado || '', v.inscripcion === false ? 'cerrada' : 'abierta'];
   }));
 }
 function buscarEvento_(ss, id) {
+  id = String(id || '');
   if (!id) return null;
   var ev = null;
   leerEventos_(ss).forEach(function (v) { if (v.id === id) ev = v; });
   return ev;
 }
-// El evento pedido; si no se pidió ninguno y hay uno solo, ese.
-function resolverEvento_(ss, pedido) {
-  var evs = leerEventos_(ss);
-  for (var i = 0; i < evs.length; i++) if (evs[i].id === pedido) return pedido;
-  return evs.length === 1 ? evs[0].id : '';
+function eventoDe_(ss, id) {
+  var ev = buscarEvento_(ss, id);
+  if (!ev) throw new Error('No encontré ese evento. Revisa el enlace.');
+  return ev;
 }
 function eventoPublico_(v) {
-  return v ? { id: v.id, nombre: v.nombre, desde: v.desde, hasta: v.hasta, hora: v.hora, descripcion: v.descripcion, admin: v.admin } : null;
+  return v ? { id: v.id, nombre: v.nombre, desde: v.desde, hasta: v.hasta, hora: v.hora, descripcion: v.descripcion, admin: v.admin, inscripcion: v.inscripcion } : null;
 }
-
-function revisarHorarios_(ev, d) {
-  if (!ev || !d || !Array.isArray(d.horarios)) return;
-  d.horarios.forEach(function (h) {
-    if (h && h.fecha && (h.fecha < ev.desde || h.fecha > ev.hasta)) throw new Error('Cada horario debe caer entre los días del evento.');
-  });
-}
-
-// Crea un evento (solo el administrador general) o cambia sus datos (también su propio administrador).
-// datos.admin y datos.claveAdmin: usuario y contraseña del administrador de ese evento (los pone el administrador general).
-function guardarEvento(usuario, clave, datos, ejemplos) {
-  datos = datos || {};
-  var ss = libro_();
-  var rol = datos.id ? revisarAdmin_(ss, String(datos.id), usuario, clave) : (revisarMaster_(usuario, clave), 'master');
+function revisarDatosEvento_(datos) {
   var nombre = limpiarTexto(datos.nombre, 80);
   if (!nombre) throw new Error('Escribe el nombre del evento.');
   var desde = limpiarTexto(datos.desde, 10), hasta = limpiarTexto(datos.hasta, 10) || desde;
@@ -891,35 +866,185 @@ function guardarEvento(usuario, clave, datos, ejemplos) {
   if (dias > 5) throw new Error('El evento puede durar de 1 a 5 días.');
   var hora = limpiarTexto(datos.hora, 5);
   if (hora && !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw new Error('La hora de inicio no es válida.');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var evs = leerEventos_(ss), ev = null;
-    evs.forEach(function (v) { if (v.id === String(datos.id || '')) ev = v; });
-    var nuevo = !ev;
-    if (nuevo) { ev = { id: 'e' + nuevaId().slice(1, 9), creado: new Date().toISOString(), admin: '', claveAdmin: '' }; evs.push(ev); }
-    ev.nombre = nombre; ev.desde = desde; ev.hasta = hasta; ev.hora = hora; ev.descripcion = limpiarTexto(datos.descripcion, 200);
-    if (rol === 'master') {
-      var admin = limpiarNombre(datos.admin) || ev.admin || USUARIO_MASTER;
-      var cambiaAdmin = !mismoNombre(admin, ev.admin || '');
-      var esMaster = mismoNombre(admin, USUARIO_MASTER);
-      var nueva = String(datos.claveAdmin || '');
-      if (nueva) {
-        if (esMaster) throw new Error('El usuario ' + USUARIO_MASTER + ' ya usa su propia contraseña. Deja la contraseña vacía o elige otro usuario.');
-        if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña del administrador debe tener entre 6 y 60 caracteres.');
-        ev.claveAdmin = resumenClave_(nueva);
-      } else if (cambiaAdmin || nuevo) {
-        if (!esMaster) throw new Error('Ponle una contraseña al administrador del evento.');
-        ev.claveAdmin = '';
-      }
-      ev.admin = admin;
-    }
-    escribirEventos_(ss, evs);
-    if (ejemplos && nuevo) escribirEvento_(ss, ev.id, ordenarComisiones(comisionesIniciales(desde, hasta)));
-    anotar_(ss, ev.id, (nuevo ? 'Se creó el evento «' : 'Se cambiaron los datos del evento «') + nombre + '»');
-  } finally { lock.releaseLock(); }
+  return { nombre: nombre, desde: desde, hasta: hasta, hora: hora, descripcion: limpiarTexto(datos.descripcion, 200) };
+}
+function revisarHorarios_(ev, d) {
+  if (!ev || !d || !Array.isArray(d.horarios)) return;
+  d.horarios.forEach(function (h) {
+    if (h && h.fecha && (h.fecha < ev.desde || h.fecha > ev.hasta)) throw new Error('Cada horario debe caer entre los días del evento.');
+  });
+}
+
+// Cualquiera con el enlace de la app crea un evento y queda como su administrador.
+// datos: {nombre, desde, hasta, hora, descripcion, admin, clave}
+function crearEvento(datos, ejemplos) {
+  datos = datos || {};
+  var d = revisarDatosEvento_(datos);
+  var admin = limpiarNombre(datos.admin);
+  if (!admin) throw new Error('Escribe tu nombre: quedarás como administrador del evento.');
+  var clave = String(datos.clave || '');
+  if (clave.length < 6 || clave.length > 60) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('creados') || 0);
+  if (n >= MAX_EVENTOS_HORA) throw new Error('Se crearon muchos eventos en poco rato. Intenta en una hora.');
+  cache.put('creados', String(n + 1), 3600);
+  var ss = libro_();
+  var ev = { id: 'e' + azar_(11), nombre: d.nombre, desde: d.desde, hasta: d.hasta, hora: d.hora, descripcion: d.descripcion,
+    admin: admin, claveAdmin: resumenClave_(clave), creado: new Date().toISOString(), inscripcion: true };
+  var token = conLlave_(function () {
+    var evs = leerEventos_(ss); evs.push(ev); escribirEventos_(ss, evs);
+    var u = nuevoUsuario_(ev.id, admin, '', 'admin');
+    var us = leerUsuarios_(ss); us.push(u); escribirUsuarios_(ss, us);
+    if (ejemplos) escribirEvento_(ss, ev.id, ordenarComisiones(comisionesIniciales(d.desde, d.hasta)));
+    anotar_(ss, ev.id, admin + ' creó el evento «' + d.nombre + '»');
+    return u.token;
+  });
   activarRevisionAvisos_();
-  return estadoPublico_(ss, ev.id);
+  var r = estadoPublico_(ss, ev.id, token);
+  r.token = token;
+  return r;
+}
+
+// El administrador cambia los datos del evento o cierra la inscripción con el enlace.
+function guardarEvento(eventoId, usuario, clave, datos) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  datos = datos || {};
+  var d = revisarDatosEvento_(datos);
+  conLlave_(function () {
+    var evs = leerEventos_(ss);
+    evs.forEach(function (v) {
+      if (v.id !== eventoId) return;
+      v.nombre = d.nombre; v.desde = d.desde; v.hasta = d.hasta; v.hora = d.hora; v.descripcion = d.descripcion;
+      if (datos.inscripcion === true || datos.inscripcion === false) v.inscripcion = datos.inscripcion;
+    });
+    escribirEventos_(ss, evs);
+    anotar_(ss, eventoId, 'Se cambiaron los datos del evento');
+  });
+  return estadoPublico_(ss, eventoId, '');
+}
+
+// ---------- Usuarios ----------
+function leerUsuarios_(ss) {
+  return filas_(hoja_(ss, HOJA_USUARIOS, COL_USUARIOS), COL_USUARIOS.length).filter(function (f) { return f[0] && f[1]; }).map(function (f) {
+    return { evento: f[0], id: f[1], nombre: f[2], whatsapp: f[3], token: f[4], estado: f[5] || 'activo', creado: f[6], origen: f[7] };
+  });
+}
+function escribirUsuarios_(ss, lista) {
+  reescribir_(hoja_(ss, HOJA_USUARIOS, COL_USUARIOS), COL_USUARIOS.length, lista.map(function (u) {
+    return [u.evento, u.id, u.nombre, u.whatsapp || '', u.token, u.estado || 'activo', u.creado || '', u.origen || ''];
+  }));
+}
+function nuevoUsuario_(eventoId, nombre, whatsapp, origen) {
+  return { evento: eventoId, id: 'u' + azar_(8), nombre: nombre, whatsapp: whatsapp || '', token: azar_(24), estado: 'activo', creado: new Date().toISOString(), origen: origen };
+}
+function usuariosDe_(ss, eventoId) { return leerUsuarios_(ss).filter(function (u) { return u.evento === eventoId; }); }
+function usuarioPorToken_(ss, eventoId, token) {
+  token = String(token || '');
+  if (!token) return null;
+  var r = null;
+  usuariosDe_(ss, eventoId).forEach(function (u) { if (u.token === token) r = u; });
+  return r;
+}
+function usuarioActivo_(ss, eventoId, token) {
+  var u = usuarioPorToken_(ss, eventoId, token);
+  if (!u) throw new Error('Primero regístrate con tu nombre en este evento.');
+  if (u.estado === 'baja') throw new Error('Quedaste fuera de este evento. Habla con quien lo organiza.');
+  return u;
+}
+function usuarioAdmin_(u) { return { id: u.id, nombre: u.nombre, whatsapp: u.whatsapp, estado: u.estado, creado: u.creado, origen: u.origen, token: u.token }; }
+
+// Alguien abre el enlace de invitación y escribe su nombre (y, si quiere, su WhatsApp).
+function registrar(eventoId, nombre, telefono) {
+  var ss = libro_(), ev = eventoDe_(ss, eventoId);
+  nombre = limpiarNombre(nombre);
+  if (!nombre) throw new Error('Escribe tu nombre.');
+  var tel = normalizarTelefono(telefono);
+  if (!ev.inscripcion) throw new Error('La inscripción con el enlace está cerrada. Pide tu enlace personal a quien organiza.');
+  var cache = CacheService.getScriptCache(), k = 'reg:' + ev.id, n = Number(cache.get(k) || 0);
+  if (n >= 60) throw new Error('Muchas inscripciones seguidas. Intenta en unos minutos.');
+  cache.put(k, String(n + 1), 600);
+  return conLlave_(function () {
+    var us = leerUsuarios_(ss), igual = null;
+    us.forEach(function (u) { if (u.evento === ev.id && mismoNombre(u.nombre, nombre)) igual = u; });
+    if (igual && igual.estado === 'baja') throw new Error('Ese nombre fue dado de baja en este evento. Habla con quien lo organiza.');
+    if (igual) throw new Error('Ya hay alguien registrado como ' + igual.nombre + '. Si eres tú en otro teléfono, pide tu enlace personal a quien organiza; si no, agrega tu apellido.');
+    var u = nuevoUsuario_(ev.id, nombre, tel, 'enlace');
+    us.push(u); escribirUsuarios_(ss, us);
+    anotar_(ss, ev.id, nombre + ' se registró');
+    return { token: u.token, nombre: u.nombre };
+  });
+}
+
+// Cada uno puede poner o cambiar su WhatsApp.
+function guardarMiWhatsApp(eventoId, token, telefono) {
+  var ss = libro_();
+  var yo = usuarioActivo_(ss, eventoId, token);
+  var tel = normalizarTelefono(telefono);
+  conLlave_(function () {
+    var us = leerUsuarios_(ss);
+    us.forEach(function (u) { if (u.evento === eventoId && u.id === yo.id) u.whatsapp = tel; });
+    escribirUsuarios_(ss, us);
+  });
+  return true;
+}
+
+// Solo el administrador del evento ve el listado completo, con los WhatsApp.
+function obtenerUsuarios(eventoId, usuario, clave) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  return usuariosDe_(ss, eventoId).map(usuarioAdmin_);
+}
+
+// El administrador da de alta a alguien; esa persona entra con su enlace personal.
+function altaUsuario(eventoId, usuario, clave, nombre, telefono) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  nombre = limpiarNombre(nombre);
+  if (!nombre) throw new Error('Escribe el nombre.');
+  var tel = normalizarTelefono(telefono);
+  conLlave_(function () {
+    var us = leerUsuarios_(ss), igual = null;
+    us.forEach(function (u) { if (u.evento === eventoId && mismoNombre(u.nombre, nombre)) igual = u; });
+    if (igual && igual.estado !== 'baja') throw new Error(igual.nombre + ' ya está en el evento.');
+    if (igual) { igual.estado = 'activo'; if (tel) igual.whatsapp = tel; }
+    else us.push(nuevoUsuario_(eventoId, nombre, tel, 'admin'));
+    escribirUsuarios_(ss, us);
+    anotar_(ss, eventoId, nombre + (igual ? ' volvió al evento' : ' fue agregado al evento'));
+  });
+  return usuariosDe_(ss, eventoId).map(usuarioAdmin_);
+}
+
+// Dar de baja: no puede anotarse ni marcar nada, y sale de las tareas que no están listas.
+function bajaUsuario(eventoId, usuario, clave, idUsuario) {
+  var ss = libro_();
+  var ev = revisarAdmin_(ss, eventoId, usuario, clave);
+  conLlave_(function () {
+    var us = leerUsuarios_(ss), quien = null;
+    us.forEach(function (u) { if (u.evento === eventoId && u.id === idUsuario) quien = u; });
+    if (!quien) throw new Error('No encontré a esa persona.');
+    if (mismoNombre(quien.nombre, ev.admin)) throw new Error('No puedes darte de baja a ti mismo, porque administras el evento.');
+    quien.estado = 'baja';
+    escribirUsuarios_(ss, us);
+    var lista = leer_(ss, eventoId);
+    lista.forEach(function (c) { if (!c.hechoPor) c.personas = c.personas.filter(function (p) { return !mismoNombre(p, quien.nombre); }); });
+    escribirEvento_(ss, eventoId, lista);
+    escribirAvisos_(ss, leerAvisos_(ss).filter(function (a) { return !(a.evento === eventoId && a.usuario === quien.id); }));
+    anotar_(ss, eventoId, quien.nombre + ' fue dado de baja');
+  });
+  return usuariosDe_(ss, eventoId).map(usuarioAdmin_);
+}
+
+// Enlace personal nuevo (por ejemplo, si alguien perdió el suyo o se lo pasó a otra persona).
+function nuevoEnlaceUsuario(eventoId, usuario, clave, idUsuario) {
+  var ss = libro_();
+  revisarAdmin_(ss, eventoId, usuario, clave);
+  conLlave_(function () {
+    var us = leerUsuarios_(ss), ok = false;
+    us.forEach(function (u) { if (u.evento === eventoId && u.id === idUsuario) { u.token = azar_(24); ok = true; } });
+    if (!ok) throw new Error('No encontré a esa persona.');
+    escribirUsuarios_(ss, us);
+  });
+  return usuariosDe_(ss, eventoId).map(usuarioAdmin_);
 }
 
 // ---------- Tareas ----------
@@ -941,128 +1066,80 @@ function leer_(ss, eventoId) {
   });
   return ordenarComisiones(lista);
 }
-
 // Reemplaza las tareas de un evento sin tocar las de los demás.
 function escribirEvento_(ss, eventoId, listaEvento) {
   var otras = leer_(ss, '').filter(function (c) { return c.evento !== eventoId; });
   listaEvento.forEach(function (c) { c.evento = eventoId; });
-  var todas = otras.concat(listaEvento);
-  reescribir_(hoja_(ss, HOJA, COLUMNAS), COLUMNAS.length, todas.map(function (c) {
+  reescribir_(hoja_(ss, HOJA, COLUMNAS), COLUMNAS.length, otras.concat(listaEvento).map(function (c) {
     return [c.id, String(c.orden), c.nombre, c.descripcion, c.fecha, c.hora, String(c.cupos), c.personas.join(', '),
             c.hechoPor, c.hechoEn, JSON.stringify(c.votos), JSON.stringify(c.pasos || []), c.creadaPor, c.grupo || c.id,
             momentoDe(c.momento, c.hora), String(c.minimo || 0), c.evento, NOMBRE_ESTADO[estadoDe(c)]];
   }));
 }
-
 function anotar_(ss, eventoId, texto) {
   var h = hoja_(ss, HOJA_HISTORIAL, COL_HISTORIAL);
   h.getRange(h.getLastRow() + 1, 1, 1, 3).setNumberFormat('@').setValues([[new Date().toISOString(), texto, eventoId]]);
-  if (h.getLastRow() > 800) h.deleteRows(2, h.getLastRow() - 600);
+  if (h.getLastRow() > 3000) h.deleteRows(2, h.getLastRow() - 2500);
 }
 function historial_(ss, eventoId, max) {
   return filas_(hoja_(ss, HOJA_HISTORIAL, COL_HISTORIAL), 3).filter(function (f) { return f[2] === eventoId; })
     .slice(-max).reverse().map(function (f) { return { en: f[0], texto: f[1] }; });
 }
 
-function estadoPublico_(ss, eventoId) {
+function estadoPublico_(ss, eventoId, token) {
   var ev = buscarEvento_(ss, eventoId);
+  var u = ev ? usuarioPorToken_(ss, ev.id, token) : null;
   return {
     evento: eventoPublico_(ev),
-    eventos: leerEventos_(ss).map(function (v) { return { id: v.id, nombre: v.nombre, desde: v.desde, hasta: v.hasta }; }),
     comisiones: ev ? leer_(ss, ev.id) : [], historial: ev ? historial_(ss, ev.id, 25) : [],
-    url: ScriptApp.getService().getUrl(), ahora: new Date().toISOString(), appInstalable: URL_APP_INSTALABLE,
-    hayClave: !!PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN')
+    yo: u && u.estado !== 'baja' ? { id: u.id, nombre: u.nombre, whatsapp: !!u.whatsapp } : null,
+    deBaja: !!(u && u.estado === 'baja'),
+    url: ScriptApp.getService().getUrl(), ahora: new Date().toISOString(), appInstalable: URL_APP_INSTALABLE
   };
 }
 
-// Lo llama la página para leer todo de un evento.
-function obtenerEstado(eventoId) {
-  var ss = libro_();
-  return estadoPublico_(ss, resolverEvento_(ss, String(eventoId || '')));
+// Lo llama la página para leer todo de un evento (token: quién es este teléfono).
+function obtenerEstado(eventoId, token) {
+  return estadoPublico_(libro_(), String(eventoId || ''), token);
 }
 
 // Lo llama la página para hacer un cambio. Uno a la vez, para que nadie pise a otro.
 function ejecutar(accion) {
   accion = accion || {};
   var ss = libro_();
-  var eid = resolverEvento_(ss, String(accion.evento || ''));
-  var ev = buscarEvento_(ss, eid);
-  if (!ev) throw new Error('Elige primero un evento.');
-  var tipo = accion.tipo;
-  var esAdmin = false;
+  var ev = eventoDe_(ss, accion.evento);
+  var tipo = accion.tipo, esAdmin = false, token = accion.token;
+  delete accion.token;
   if (tipo === 'guardar' || tipo === 'borrar' || tipo === 'asignar' || tipo === 'quitarPersona') {
-    revisarAdmin_(ss, eid, accion.usuario, accion.clave);
+    revisarAdmin_(ss, ev.id, accion.usuario, accion.clave);
     esAdmin = true;
-    accion.nombre = accion.nombre || limpiarNombre(accion.usuario) || USUARIO_MASTER;
+    accion.nombre = ev.admin;
+    if (tipo === 'asignar') {
+      var activo = null;
+      usuariosDe_(ss, ev.id).forEach(function (u) { if (u.estado !== 'baja' && mismoNombre(u.nombre, accion.persona)) activo = u; });
+      if (!activo) throw new Error('Esa persona no está en la lista de usuarios del evento. Agrégala primero en «Usuarios».');
+      accion.persona = activo.nombre;
+    }
+  } else {
+    accion.nombre = usuarioActivo_(ss, ev.id, token).nombre;
   }
   delete accion.clave;
   if (tipo === 'guardar') revisarHorarios_(ev, accion.datos);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  var lista;
-  try {
-    lista = leer_(ss, eid);
-    var texto = aplicarAccion(lista, accion, new Date().toISOString(), esAdmin);
-    escribirEvento_(ss, eid, lista);
-    anotar_(ss, eid, texto);
+  var lista = conLlave_(function () {
+    var l = leer_(ss, ev.id);
+    var texto = aplicarAccion(l, accion, new Date().toISOString(), esAdmin);
+    escribirEvento_(ss, ev.id, l);
+    anotar_(ss, ev.id, texto);
     SpreadsheetApp.flush();
-  } finally {
-    lock.releaseLock();
-  }
+    return l;
+  });
   if (tipo === 'calificar' && Number(accion.estrellas) > 0) {
     var cm = null;
     lista.forEach(function (x) { if (x.id === accion.id) cm = x; });
     var n = parseInt(accion.estrellas, 10), com = limpiarTexto(accion.comentario, 100);
-    if (cm) try { avisarA_(ss, eid, cm.personas, { titulo: cm.nombre + ': ' + n + (n === 1 ? ' estrella' : ' estrellas'), texto: limpiarNombre(accion.nombre) + (com ? ' dice: ' + com : ' calificó tu tarea.'), id: cm.id }); } catch (e) {}
+    if (cm) try { avisarA_(ss, ev.id, cm.personas, { titulo: cm.nombre + ': ' + n + (n === 1 ? ' estrella' : ' estrellas'), texto: accion.nombre + (com ? ' dice: ' + com : ' calificó tu tarea.'), id: cm.id }); } catch (e) {}
   }
-  return estadoPublico_(ss, eid);
-}
-
-// ---------- Participantes y WhatsApp ----------
-function leerParticipantes_(ss) {
-  return filas_(hoja_(ss, HOJA_PARTICIPANTES, COL_PARTICIPANTES), 4).filter(function (f) { return f[0]; })
-    .map(function (f) { return { nombre: f[0], whatsapp: f[1], actualizado: f[2], evento: f[3] }; });
-}
-function escribirParticipantes_(ss, lista) {
-  reescribir_(hoja_(ss, HOJA_PARTICIPANTES, COL_PARTICIPANTES), 4, lista.map(function (p) { return [p.nombre, p.whatsapp, p.actualizado, p.evento]; }));
-}
-
-// Lo llama la página cuando alguien escribe su nombre y, si quiere, su WhatsApp.
-function registrar(eventoId, nombre, telefono) {
-  nombre = limpiarNombre(nombre);
-  if (!nombre) throw new Error('Escribe tu nombre.');
-  var tel = normalizarTelefono(telefono);
-  if (!tel) return true;   // sin número no se guarda nada
-  var ss = libro_();
-  var eid = resolverEvento_(ss, String(eventoId || ''));
-  if (!eid) throw new Error('Elige primero un evento.');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var lista = leerParticipantes_(ss), ahora = new Date().toISOString(), hallado = false;
-    lista.forEach(function (p) { if (p.evento === eid && mismoNombre(p.nombre, nombre)) { p.whatsapp = tel; p.actualizado = ahora; hallado = true; } });
-    if (!hallado) lista.push({ nombre: nombre, whatsapp: tel, actualizado: ahora, evento: eid });
-    escribirParticipantes_(ss, lista);
-    return true;
-  } finally { lock.releaseLock(); }
-}
-
-// Solo los administradores ven los números.
-function obtenerParticipantes(eventoId, usuario, clave) {
-  var ss = libro_();
-  revisarAdmin_(ss, eventoId, usuario, clave);
-  return leerParticipantes_(ss).filter(function (p) { return p.evento === eventoId; });
-}
-
-function borrarParticipante(eventoId, usuario, clave, nombre) {
-  var ss = libro_();
-  revisarAdmin_(ss, eventoId, usuario, clave);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    escribirParticipantes_(ss, leerParticipantes_(ss).filter(function (p) { return !(p.evento === eventoId && mismoNombre(p.nombre, nombre)); }));
-    return leerParticipantes_(ss).filter(function (p) { return p.evento === eventoId; });
-  } finally { lock.releaseLock(); }
+  return estadoPublico_(ss, ev.id, esAdmin ? '' : token);
 }
 
 // ---------- Contraseñas ----------
@@ -1074,89 +1151,42 @@ function resumenClave_(clave) {
   var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, sal + '|' + String(clave), Utilities.Charset.UTF_8);
   return Utilities.base64Encode(b);
 }
-
-function contarFallo_(llave) {
-  var cache = CacheService.getScriptCache();
-  cache.put(llave, String(Number(cache.get(llave) || 0) + 1), 600);
-}
-function bloqueado_(llave) {
-  if (Number(CacheService.getScriptCache().get(llave) || 0) >= 5) throw new Error('Demasiados intentos equivocados. Espera 10 minutos.');
-}
-
-function esMaster_(usuario, clave) {
-  var guardada = PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN');
-  return !!guardada && mismoNombre(usuario || '', USUARIO_MASTER) && resumenClave_(clave) === guardada;
-}
-
-function revisarMaster_(usuario, clave) {
-  if (!PropertiesService.getScriptProperties().getProperty('CLAVE_ADMIN')) throw new Error('Primero hay que crear la contraseña del administrador general.');
-  bloqueado_('fallos');
-  if (!esMaster_(usuario, clave)) { contarFallo_('fallos'); throw new Error('Usuario o contraseña incorrectos.'); }
-  CacheService.getScriptCache().remove('fallos');
-  return 'master';
-}
-
-// Devuelve 'master' (administrador general) o 'evento' (administrador de ese evento).
 function revisarAdmin_(ss, eventoId, usuario, clave) {
-  var llave = 'fallos:' + String(eventoId || '');
-  bloqueado_(llave);
-  var rol = '';
-  if (esMaster_(usuario, clave)) rol = 'master';
-  else {
-    var ev = buscarEvento_(ss, String(eventoId || ''));
-    if (ev && ev.claveAdmin && mismoNombre(usuario || '', ev.admin) && resumenClave_(clave) === ev.claveAdmin) rol = 'evento';
-  }
-  if (rol) { CacheService.getScriptCache().remove(llave); return rol; }
-  contarFallo_(llave);
+  var ev = eventoDe_(ss, eventoId);
+  var cache = CacheService.getScriptCache(), llave = 'fallos:' + ev.id;
+  if (Number(cache.get(llave) || 0) >= 5) throw new Error('Demasiados intentos equivocados. Espera 10 minutos.');
+  if (ev.claveAdmin && mismoNombre(usuario || '', ev.admin) && resumenClave_(clave) === ev.claveAdmin) { cache.remove(llave); return ev; }
+  cache.put(llave, String(Number(cache.get(llave) || 0) + 1), 600);
   throw new Error('Usuario o contraseña incorrectos.');
 }
-
-// Contraseña del administrador general: se crea la primera vez, o se cambia con la actual.
-function guardarClave(usuario, actual, nueva) {
-  nueva = String(nueva || '');
-  if (!mismoNombre(usuario || '', USUARIO_MASTER)) throw new Error('El administrador general es el usuario ' + USUARIO_MASTER + '.');
-  if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var props = PropertiesService.getScriptProperties();
-    if (props.getProperty('CLAVE_ADMIN')) revisarMaster_(usuario, actual);
-    props.setProperty('CLAVE_ADMIN', resumenClave_(nueva));
-    return true;
-  } finally { lock.releaseLock(); }
+// Al entrar como administrador también se recupera su enlace personal, para usar la app como participante.
+function entrarAdmin(eventoId, usuario, clave) {
+  var ss = libro_(), ev = revisarAdmin_(ss, eventoId, usuario, clave), token = '';
+  usuariosDe_(ss, ev.id).forEach(function (u) { if (mismoNombre(u.nombre, ev.admin) && u.estado !== 'baja') token = u.token; });
+  return { ok: true, token: token, admin: ev.admin };
 }
-
-// El administrador de un evento cambia su propia contraseña.
-function cambiarClaveEvento(eventoId, usuario, actual, nueva) {
+function cambiarClave(eventoId, usuario, actual, nueva) {
   var ss = libro_();
   nueva = String(nueva || '');
   if (nueva.length < 6 || nueva.length > 60) throw new Error('La contraseña debe tener entre 6 y 60 caracteres.');
-  if (revisarAdmin_(ss, eventoId, usuario, actual) === 'master') return guardarClave(usuario, actual, nueva);
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
+  revisarAdmin_(ss, eventoId, usuario, actual);
+  conLlave_(function () {
     var evs = leerEventos_(ss);
     evs.forEach(function (v) { if (v.id === eventoId) v.claveAdmin = resumenClave_(nueva); });
     escribirEventos_(ss, evs);
-    return true;
-  } finally { lock.releaseLock(); }
-}
-
-function entrarAdmin(eventoId, usuario, clave) {
-  var ss = libro_();
-  if (!eventoId) return { rol: revisarMaster_(usuario, clave) };
-  return { rol: revisarAdmin_(ss, String(eventoId), usuario, clave) };
+  });
+  return true;
 }
 
 // ---------- API para la app instalable (GitHub Pages) ----------
 function funcionesApi_() {
-  return { obtenerEstado: obtenerEstado, ejecutar: ejecutar, entrarAdmin: entrarAdmin, guardarClave: guardarClave,
-    cambiarClaveEvento: cambiarClaveEvento, guardarEvento: guardarEvento, registrar: registrar,
-    obtenerParticipantes: obtenerParticipantes, borrarParticipante: borrarParticipante,
+  return { obtenerEstado: obtenerEstado, crearEvento: crearEvento, guardarEvento: guardarEvento, ejecutar: ejecutar,
+    registrar: registrar, guardarMiWhatsApp: guardarMiWhatsApp,
+    entrarAdmin: entrarAdmin, cambiarClave: cambiarClave,
+    obtenerUsuarios: obtenerUsuarios, altaUsuario: altaUsuario, bajaUsuario: bajaUsuario, nuevoEnlaceUsuario: nuevoEnlaceUsuario,
     clavePublicaAvisos: clavePublicaAvisos, suscribir: suscribir, desuscribir: desuscribir,
     avisosPendientes: avisosPendientes, probarAviso: probarAviso };
 }
-
 function doPost(e) {
   var salida;
   try {
@@ -1192,8 +1222,7 @@ function clavesVapid_() {
   if (d && pub) {
     var correcta = b64url_(P256.publica(d));
     if (correcta === pub) return { d: d, pub: pub };
-    // La clave pública guardada no calzaba: se corrige y los teléfonos vuelven a activar los avisos solos.
-    props.setProperty('VAPID_PUB', correcta);
+    props.setProperty('VAPID_PUB', correcta);   // la pública guardada no calzaba: se corrige y los teléfonos se vuelven a suscribir solos
     try { escribirAvisos_(libro_(), []); } catch (e) {}
     return { d: d, pub: correcta };
   }
@@ -1204,51 +1233,39 @@ function clavesVapid_() {
   props.setProperty('VAPID_PUB', b64url_(k.pub));
   return { d: k.d, pub: b64url_(k.pub) };
 }
-
 function clavePublicaAvisos() { return clavesVapid_().pub; }
 
 var SERVICIOS_PUSH = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
 
 function leerAvisos_(ss) {
-  return filas_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), 4).filter(function (f) { return f[0] && f[1]; })
-    .map(function (f) { return { nombre: f[0], endpoint: f[1], creado: f[2], evento: f[3] }; });
+  return filas_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), COL_AVISOS.length).filter(function (f) { return f[0] && f[3]; })
+    .map(function (f) { return { evento: f[0], usuario: f[1], nombre: f[2], endpoint: f[3], creado: f[4] }; });
 }
 function escribirAvisos_(ss, lista) {
-  reescribir_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), 4, lista.map(function (a) { return [a.nombre, a.endpoint, a.creado, a.evento]; }));
+  reescribir_(hoja_(ss, HOJA_AVISOS, COL_AVISOS), COL_AVISOS.length, lista.map(function (a) { return [a.evento, a.usuario, a.nombre, a.endpoint, a.creado]; }));
 }
 
 // La app instalable avisa: "este teléfono es de Ana, en este evento, y quiere avisos".
-function suscribir(eventoId, nombre, endpoint) {
-  nombre = limpiarNombre(nombre);
+function suscribir(eventoId, token, endpoint) {
   endpoint = String(endpoint || '');
-  if (!nombre) throw new Error('Escribe tu nombre antes de activar los avisos.');
+  var ss = libro_(), u = usuarioActivo_(ss, eventoId, token);
   if (!SERVICIOS_PUSH.test(endpoint) || endpoint.length > 1000) throw new Error('Este navegador no entregó una suscripción válida.');
-  var ss = libro_();
-  var eid = resolverEvento_(ss, String(eventoId || ''));
-  if (!eid) throw new Error('Elige primero un evento.');
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var lista = leerAvisos_(ss).filter(function (a) { return !(a.endpoint === endpoint && a.evento === eid); });
-    lista.push({ nombre: nombre, endpoint: endpoint, creado: new Date().toISOString(), evento: eid });
+  conLlave_(function () {
+    var lista = leerAvisos_(ss).filter(function (a) { return !(a.endpoint === endpoint && a.evento === eventoId); });
+    lista.push({ evento: eventoId, usuario: u.id, nombre: u.nombre, endpoint: endpoint, creado: new Date().toISOString() });
     escribirAvisos_(ss, lista);
-  } finally { lock.releaseLock(); }
+  });
   activarRevisionAvisos_();
   return true;
 }
-
 function desuscribir(endpoint) {
-  var ss = libro_(), lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try { escribirAvisos_(ss, leerAvisos_(ss).filter(function (a) { return a.endpoint !== String(endpoint); })); }
-  finally { lock.releaseLock(); }
+  var ss = libro_();
+  conLlave_(function () { escribirAvisos_(ss, leerAvisos_(ss).filter(function (a) { return a.endpoint !== String(endpoint); })); });
   return true;
 }
-
 function claveCola_(endpoint) {
   return 'cola:' + b64url_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(endpoint))).slice(0, 40);
 }
-
 // El teléfono pregunta qué decir cuando le llega un aviso.
 function avisosPendientes(endpoint) {
   var cache = CacheService.getScriptCache(), k = claveCola_(endpoint);
@@ -1256,7 +1273,6 @@ function avisosPendientes(endpoint) {
   cache.remove(k);
   return cola;
 }
-
 function jwtVapid_(aud) {
   var cache = CacheService.getScriptCache(), ck = 'jwt:' + aud;
   var guardado = cache.get(ck);
@@ -1271,7 +1287,6 @@ function jwtVapid_(aud) {
   cache.put(ck, jwt, 6 * 3600);
   return jwt;
 }
-
 // Guarda el mensaje para ese teléfono y le manda un "toque" para que lo muestre con sonido.
 function enviarAviso_(endpoint, mensaje) {
   var cache = CacheService.getScriptCache(), k = claveCola_(endpoint);
@@ -1284,10 +1299,9 @@ function enviarAviso_(endpoint, mensaje) {
     headers: { TTL: '3600', Urgency: 'high', Authorization: 'vapid t=' + jwtVapid_(aud) + ', k=' + clavesVapid_().pub }
   });
   var cod = r.getResponseCode();
-  if (cod >= 300) CacheService.getScriptCache().put('ultimoErrorPush', cod + ' ' + String(r.getContentText()).slice(0, 200), 3600);
+  if (cod >= 300) cache.put('ultimoErrorPush', cod + ' ' + String(r.getContentText()).slice(0, 200), 3600);
   return cod;
 }
-
 function avisarA_(ss, eventoId, nombres, mensaje) {
   var subs = leerAvisos_(ss), muertas = [];
   subs.forEach(function (s) {
@@ -1299,12 +1313,10 @@ function avisarA_(ss, eventoId, nombres, mensaje) {
   });
   if (muertas.length) escribirAvisos_(ss, subs.filter(function (s) { return muertas.indexOf(s.endpoint) < 0; }));
 }
-
 function probarAviso(endpoint) {
   endpoint = String(endpoint || '');
   var ss = libro_();
-  var esta = leerAvisos_(ss).some(function (a) { return a.endpoint === endpoint; });
-  if (!esta) throw new Error('Primero activa los avisos en este teléfono.');
+  if (!leerAvisos_(ss).some(function (a) { return a.endpoint === endpoint; })) throw new Error('Primero activa los avisos en este teléfono.');
   var cache = CacheService.getScriptCache(), k = 'prueba:' + claveCola_(endpoint);
   if (cache.get(k)) throw new Error('Espera un minuto antes de probar otra vez.');
   cache.put(k, '1', 60);
@@ -1328,14 +1340,13 @@ function revisarAvisos() {
       { t: L, tipo: 'hora', titulo: 'Es la hora: ' + c.nombre, texto: 'Si ya está lista, marca sus checks en la app.' }
     ];
     etapas.forEach(function (et) {
-      var marca = 'av:' + c.id + ':' + c.fecha + ' ' + c.hora + ':' + et.tipo;
+      var marca = 'av3:' + c.id + ':' + c.fecha + ' ' + c.hora + ':' + et.tipo;
       if (ahora < et.t || ahora > et.t + 20 * 60000 || props.getProperty(marca)) return;
       props.setProperty(marca, '1');
       avisarA_(ss, c.evento, c.personas, { titulo: et.titulo, texto: et.texto, id: c.id });
     });
   });
 }
-
 function activarRevisionAvisos_() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('REVISION_ACTIVA')) return;
@@ -1346,7 +1357,7 @@ function activarRevisionAvisos_() {
   } catch (e) { /* si falla, ejecuta instalarAvisos desde el editor */ }
 }
 function borrarRevisionAvisos_() {
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'revisarAvisos') ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().slice().forEach(function (t) { if (t.getHandlerFunction() === 'revisarAvisos') ScriptApp.deleteTrigger(t); });
   PropertiesService.getScriptProperties().deleteProperty('REVISION_ACTIVA');
 }
 
@@ -1356,21 +1367,16 @@ function instalarAvisos() {
   activarRevisionAvisos_();
   Logger.log('Revisión de avisos activa: ' + ScriptApp.getProjectTriggers().length + ' activador(es).');
 }
-
-// Opcional: ejecútala desde el editor para ver el enlace de la planilla.
+// Opcional: ejecútala desde el editor para ver el enlace de la planilla y los eventos creados.
 function verPlanilla() {
-  Logger.log(libro_().getUrl());
+  var ss = libro_();
+  Logger.log(ss.getUrl());
+  leerEventos_(ss).forEach(function (v) { Logger.log(v.nombre + ' · administra ' + v.admin + ' · ' + ScriptApp.getService().getUrl() + '?e=' + v.id); });
 }
 
 (function () {
   window.MODO_APP = 'demo';
-  // Primera vez: un evento de ejemplo, administrado por Norambuena (la contraseña se crea en la prueba).
-  var ss = libro_();
-  if (!leerEventos_(ss).length) {
-    escribirEventos_(ss, [{ id: 'e1', nombre: 'Año Nuevo Familia Norambuena', desde: '2026-12-31', hasta: '2027-01-01', hora: '20:00', descripcion: '', admin: USUARIO_MASTER, claveAdmin: '', creado: new Date().toISOString() }]);
-    escribirEvento_(ss, 'e1', ordenarComisiones(comisionesIniciales('2026-12-31', '2027-01-01')));
-    GAS_SIMULADO.guardar();
-  }
+  libro_();
   var permitidas = funcionesApi_();
   window.API_COMISIONES = {
     llamar: function (fn, args) {
@@ -1391,25 +1397,32 @@ function verPlanilla() {
 <script>
 {
 const ZONA = 'America/Santiago';
-// Evento elegido: viene en el enlace (?e=...), o es el último que se abrió en este teléfono.
-let eventoId = '';
-try {
-  const ini = window.EVENTO_INICIAL && window.EVENTO_INICIAL !== '__EVENTO_INICIAL__' ? window.EVENTO_INICIAL : '';
-  eventoId = ini || new URLSearchParams(location.search).get('e') || localStorage.getItem('comisiones.evento') || '';
-} catch (e) {}
+const LS = 'fest3.';
+const leerLS = k => { try { return localStorage.getItem(LS + k); } catch (e) { return null; } };
+const guardarLS = (k, v) => { try { v == null ? localStorage.removeItem(LS + k) : localStorage.setItem(LS + k, v); } catch (e) {} };
+// Evento y persona: vienen en el enlace (?e=evento&u=enlace personal), o son los últimos usados en este teléfono.
+const qs = new URLSearchParams(location.search);
+const ini = (window.INICIAL && typeof window.INICIAL === 'object') ? window.INICIAL : {e: qs.get('e') || '', u: qs.get('u') || ''};
+const valido = s => /^[A-Za-z0-9_-]{1,40}$/.test(s || '');
+let eventoId = valido(ini.e) ? ini.e : (leerLS('ultimo') || '');
+if (valido(ini.e) && valido(ini.u)) guardarLS('yo.' + ini.e, ini.u);
+const miToken = () => (eventoId && leerLS('yo.' + eventoId)) || '';
 const LL = (fn, ...args) => window.API_COMISIONES.llamar(fn, args);
 const API = {
-  estado: () => LL('obtenerEstado', eventoId),
-  accion: a => LL('ejecutar', Object.assign({evento: eventoId}, a)),
+  estado: () => LL('obtenerEstado', eventoId, miToken()),
+  accion: a => LL('ejecutar', Object.assign({evento: eventoId, token: miToken()}, a)),
+  crearEvento: (d, ej) => LL('crearEvento', d, ej),
+  guardarEvento: d => LL('guardarEvento', eventoId, admin.usuario, admin.clave, d),
   entrarAdmin: (u, p) => LL('entrarAdmin', eventoId, u, p),
-  guardarClave: (u, a, n) => LL('guardarClave', u, a, n),
-  cambiarClaveEvento: (u, a, n) => LL('cambiarClaveEvento', eventoId, u, a, n),
-  guardarEvento: (u, c, d, ej) => LL('guardarEvento', u, c, d, ej),
+  cambiarClave: (a, n) => LL('cambiarClave', eventoId, admin.usuario, a, n),
   registrar: (n, t) => LL('registrar', eventoId, n, t),
-  obtenerParticipantes: (u, c) => LL('obtenerParticipantes', eventoId, u, c),
-  borrarParticipante: (u, c, n) => LL('borrarParticipante', eventoId, u, c, n),
+  miWhatsApp: t => LL('guardarMiWhatsApp', eventoId, miToken(), t),
+  usuarios: () => LL('obtenerUsuarios', eventoId, admin.usuario, admin.clave),
+  alta: (n, t) => LL('altaUsuario', eventoId, admin.usuario, admin.clave, n, t),
+  baja: id => LL('bajaUsuario', eventoId, admin.usuario, admin.clave, id),
+  nuevoEnlace: id => LL('nuevoEnlaceUsuario', eventoId, admin.usuario, admin.clave, id),
   clavePublicaAvisos: () => LL('clavePublicaAvisos'),
-  suscribir: (n, ep) => LL('suscribir', eventoId, n, ep),
+  suscribir: ep => LL('suscribir', eventoId, miToken(), ep),
   desuscribir: ep => LL('desuscribir', ep),
   probarAviso: ep => LL('probarAviso', ep)
 };
@@ -1419,13 +1432,13 @@ const clave = s => String(s || '').trim().toLowerCase().normalize('NFD').replace
 const igual = (a, b) => clave(a) === clave(b);
 const NOM = {sin_gente:'Sin gente', pendiente:'Pendiente', hecha:'Lista, por calificar', calificada:'Calificada'};
 
-let datos = {comisiones: [], historial: [], eventos: [], url: ''};
+let datos = {comisiones: [], historial: [], url: ''};
 let filtro = 'todas', ocupado = false, ultimaLectura = 0;
 let yo = '';
-try { yo = localStorage.getItem('comisiones.nombre') || ''; } catch (e) {}
 // Sesión del administrador: solo mientras la pestaña esté abierta, nunca en el teléfono para siempre.
-let admin = null, participantes = [];
-try { admin = JSON.parse(sessionStorage.getItem('comisiones.admin') || 'null'); } catch (e) {}
+let admin = null, usuarios = [];
+try { admin = JSON.parse(sessionStorage.getItem('fest3.admin') || 'null'); } catch (e) {}
+if (admin && admin.evento !== eventoId) admin = null;
 let diaFiltro = '';
 const ev = () => datos.evento || null;
 const nombreEvento = () => (ev() && ev().nombre) || 'el evento';
@@ -1536,7 +1549,7 @@ function pintarEvento() {
   document.title = e ? e.nombre : 'Organizador de festividades';
   const dias = diasEvento();
   $('cuando').textContent = e ? (dias.length > 1 ? 'Del ' + nombreDia(e.desde) + ' al ' + nombreDia(e.hasta) : nombreDia(e.desde)) + (e.hora ? ', desde las ' + e.hora : '') + (e.descripcion ? '. ' + e.descripcion : '')
-    : 'Todavía no hay un evento. El administrador lo crea.';
+    : 'Reparte las tareas de tu evento: cada persona elige qué hace y marca lo que termina.';
   cuenta();
   const usados = [...new Set(datos.comisiones.map(diaDeGrupo).filter(Boolean))].sort();
   const lista = [...new Set(dias.concat(usados))].sort();
@@ -1547,12 +1560,13 @@ function pintarEvento() {
 }
 
 function pintarHola() {
-  const otros = ev() && (datos.eventos || []).length > 1 ? '<button id="bOtroEv">Otro evento</button>' : '';
+  if (!ev()) { $('hola').innerHTML = ''; return; }
   $('hola').innerHTML = (yo
-    ? `Hola, <b>${esc(yo)}</b><button id="bCambiar">No soy yo</button>`
-    : `<button id="bCambiar">Escribir mi nombre</button>`) + otros;
-  $('bCambiar').onclick = pedirNombre;
-  if ($('bOtroEv')) $('bOtroEv').onclick = elegirEvento;
+    ? `Hola, <b>${esc(yo)}</b><button id="bMisDatos">Mis datos</button>`
+    : `<button id="bRegistro">Registrarme</button>`) + '<button id="bOtroEv">Otro evento</button>';
+  if ($('bMisDatos')) $('bMisDatos').onclick = misDatos;
+  if ($('bRegistro')) $('bRegistro').onclick = () => pedirNombre();
+  $('bOtroEv').onclick = irAInicio;
 }
 
 // ---------- Avance ----------
@@ -1567,7 +1581,7 @@ function pintarAvance() {
   const general = conNota.length ? Math.round(conNota.reduce((t, c) => t + promedio(c), 0) / conNota.length * 10) / 10 : 0;
   $('ley').innerHTML = [['calificada', 'calificadas'], ['hecha', 'por calificar'], ['pendiente', 'en preparación'], ['sin_gente', 'sin gente']]
     .filter(([k]) => cont[k]).map(([k, t]) => `<span><b>${cont[k]}</b> ${t}</span>`).join('') +
-    (general ? `<span>Nota de la familia: <b>${coma(general)}</b> de 5</span>` : '');
+    (general ? `<span>Nota del grupo: <b>${coma(general)}</b> de 5</span>` : '');
 }
 
 // ---------- Lista ----------
@@ -1639,14 +1653,8 @@ function tabla(cs) {
 function pintarLista() {
   const cs = visibles();
   const vacios = {mias: 'No estás en ninguna comisión todavía. Elige una con «Me anoto».', verificar: 'No hay tareas listas esperando tu calificación.', libres: 'Todas las comisiones están completas.'};
-  if (!ev() && (datos.eventos || []).length) {
-    $('lista').innerHTML = `<h2 class="dia">Elige tu evento</h2>` + datos.eventos.map(v => `<article class="com"><div class="cab"><h3>${esc(v.nombre)}</h3></div>
-      <p class="desc">${esc(v.desde === v.hasta ? nombreDia(v.desde) : 'Del ' + nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</p>
-      <div class="acc"><button class="pri" data-ev="${esc(v.id)}">Entrar</button></div></article>`).join('');
-    $('lista').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
-    return;
-  }
-  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : (ev() ? 'Todavía no hay tareas. El administrador las agrega.' : 'Todavía no hay eventos. El administrador general los crea en «Administrador», abajo.')}</p>`; return; }
+  if (!ev()) { $('lista').innerHTML = ''; return; }
+  if (!cs.length) { $('lista').innerHTML = `<p class="vacio">${datos.comisiones.length ? (vacios[filtro] || (diaFiltro ? 'No hay tareas ese día.' : 'No hay tareas.')) : 'Todavía no hay tareas. Quien organiza las agrega.'}</p>`; return; }
   if (filtro === 'tabla') { $('lista').innerHTML = tabla(cs); return; }
   let dia = null, mom = null, html = '';
   const varios = new Set(cs.map(diaDeGrupo)).size > 1 || diasEvento().length > 1;
@@ -1664,31 +1672,107 @@ function pintarNovedades() {
   $('nov').innerHTML = h.length ? h.slice(0, 15).map(x => `<li>${esc(x.texto)}<time>${esc(hora(x.en))}</time></li>`).join('') : '<li class="mini">Todavía no hay cambios.</li>';
 }
 
-function elegirEvento() {
-  const evs = datos.eventos || [];
-  abrir(`<h2>Eventos</h2>
-    ${evs.length ? evs.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
-      <div class="bot"><button class="${v.id === eventoId ? 'sut' : 'pri'}" data-ev="${esc(v.id)}">${v.id === eventoId ? 'Estás aquí' : 'Abrir'}</button></div></div>`).join('') : '<p class="mini">Todavía no hay eventos.</p>'}
-    ${admin && admin.rol === 'master' ? '<div class="fila"><button class="pri" id="evNuevo">Crear un evento nuevo</button></div>' : ''}
-    <div class="fila"><button class="sut" id="evCerrar">Cerrar</button></div>`);
-  $('hoja').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
-  if ($('evNuevo')) $('evNuevo').onclick = () => datosEvento(true);
-  $('evCerrar').onclick = cerrar;
+// ---------- Inicio: crear un evento o abrir uno de este teléfono ----------
+function misEventos() { try { return JSON.parse(leerLS('eventos') || '[]').filter(x => x && valido(x.id)); } catch (e) { return []; } }
+function recordarEvento(e) {
+  const l = misEventos().filter(x => x.id !== e.id);
+  l.unshift({id: e.id, nombre: e.nombre, desde: e.desde, hasta: e.hasta});
+  guardarLS('eventos', JSON.stringify(l.slice(0, 15)));
+}
+function olvidarEvento(id) { guardarLS('eventos', JSON.stringify(misEventos().filter(x => x.id !== id))); }
+function pintarInicio() {
+  const hay = !!ev();
+  $('vistaEvento').hidden = !hay; $('inicio').hidden = hay;
+  if (hay) return;
+  const l = misEventos();
+  $('inicio').innerHTML = `${eventoId ? '<p class="aviso-suave">No encontré ese evento. Revisa el enlace que te mandaron o pídelo de nuevo a quien organiza.</p>' : ''}
+    <section class="tarjeta-ini">
+      <h2>Organiza tu evento</h2>
+      <p>Crea el evento, carga las tareas y comparte el enlace. Cada persona se registra, elige sus tareas y marca lo que hace. Quien crea el evento queda como su administrador.</p>
+      <div class="fila"><button class="pri" id="bCrearEv">Crear un evento</button></div>
+    </section>
+    ${l.length ? `<section class="tarjeta-ini"><h2>Tus eventos en este teléfono</h2>
+      ${l.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
+        <div class="bot"><button class="pri" data-ev="${esc(v.id)}">Abrir</button><button data-olvidar="${esc(v.id)}">Quitar de la lista</button></div></div>`).join('')}</section>` : ''}
+    <section class="tarjeta-ini"><h2>¿Te invitaron?</h2>
+      <p class="mini">Abre el enlace que te mandaron. Si estás en la app instalada, pégalo aquí.</p>
+      <label for="pEnlace">Enlace del evento</label><input id="pEnlace" inputmode="url" autocomplete="off" placeholder="https://…?e=…">
+      <div class="fila"><button class="sut" id="bPegar">Abrir el enlace</button></div></section>`;
+  $('bPegar').onclick = () => {
+    let e = '', u = '';
+    try { const q = new URL($('pEnlace').value.trim()).searchParams; e = q.get('e') || ''; u = q.get('u') || ''; } catch (x) {}
+    if (!valido(e)) { toast('Ese enlace no trae un evento. Copia el enlace completo que te mandaron.'); return; }
+    if (valido(u)) guardarLS('yo.' + e, u);
+    irAEvento(e);
+  };
+  $('bCrearEv').onclick = crearEventoForm;
+  $('inicio').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
+  $('inicio').querySelectorAll('[data-olvidar]').forEach(b => b.onclick = () => { olvidarEvento(b.dataset.olvidar); pintarInicio(); });
+}
+function irAInicio() {
+  eventoId = ''; guardarLS('ultimo', null); guardarSesion(null); usuarios = [];
+  datos = {comisiones: [], historial: [], url: datos.url, appInstalable: datos.appInstalable}; yo = '';
+  cerrar(); pintar(); window.scrollTo && window.scrollTo(0, 0);
+}
+async function irAEvento(id) {
+  eventoId = id; diaFiltro = ''; usuarios = []; guardarSesion(null);
+  cerrar(); await leer(false);
+  if (ev() && !yo) pedirNombre();
+  revisarSuscripcion();
+}
+
+function crearEventoForm() {
+  const hoy = hoyChile();
+  abrir(`<h2>Crear un evento</h2>
+    <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" placeholder="Por ejemplo: Año Nuevo en familia">
+    <div class="dos">
+      <div><label for="vDesde">Primer día</label><input id="vDesde" type="date" value="${esc(hoy)}"></div>
+      <div><label for="vHasta">Último día</label><input id="vHasta" type="date" value="${esc(hoy)}"></div>
+    </div>
+    <p class="mini">El evento puede durar de 1 a 5 días.</p>
+    <label for="vHora">Hora de inicio (opcional)</label><input id="vHora" type="time">
+    <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" placeholder="Por ejemplo: en la casa de la abuela">
+    <h2 style="font-size:19px;margin-top:18px">Tú administras este evento</h2>
+    <p class="mini">Con tu nombre y esta contraseña entras como administrador para cargar tareas y manejar a los usuarios. Guárdala bien: no se puede recuperar, y no la escribas en ningún chat.</p>
+    <label for="vAdm">Tu nombre</label><input id="vAdm" maxlength="40" autocomplete="username" value="${esc(yo)}" placeholder="Por ejemplo: Djinno">
+    <label for="vPass">Contraseña (6 caracteres o más)</label><input id="vPass" type="password" autocomplete="new-password" maxlength="60">
+    <label for="vRep">Repite la contraseña</label><input id="vRep" type="password" autocomplete="new-password" maxlength="60">
+    <label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo (cena de Año Nuevo)</label>
+    <div class="fila"><button class="pri" id="vOk">Crear el evento</button><button class="sut" id="vNo">Cancelar</button></div>`);
+  $('vNo').onclick = cerrar;
+  $('vDesde').onchange = () => { if ($('vHasta').value < $('vDesde').value) $('vHasta').value = $('vDesde').value; };
+  $('vOk').onclick = async () => {
+    const d = {nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value,
+      admin: $('vAdm').value.trim(), clave: $('vPass').value};
+    if (!d.nombre) { toast('Escribe el nombre del evento.'); $('vNom').focus(); return; }
+    if (!d.desde) { toast('Elige el primer día.'); return; }
+    const n = Math.round((msDe(d.hasta, '12:00') - msDe(d.desde, '12:00')) / 864e5) + 1;
+    if (n < 1) { toast('El último día no puede ser antes del primero.'); return; }
+    if (n > 5) { toast('El evento puede durar de 1 a 5 días.'); return; }
+    if (!d.admin) { toast('Escribe tu nombre.'); $('vAdm').focus(); return; }
+    if (d.clave.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
+    if (d.clave !== $('vRep').value) { toast('Las dos contraseñas no son iguales.'); return; }
+    $('vOk').disabled = true;
+    try {
+      const r = await API.crearEvento(d, $('vEj').checked);
+      eventoId = r.evento.id; guardarLS('yo.' + eventoId, r.token);
+      guardarSesion({usuario: d.admin, clave: d.clave, evento: eventoId});
+      recibir(r); ultimaLectura = Date.now(); cerrar(); pintar(); cargarUsuarios();
+      invitar(true);
+    } catch (x) { toast((x && x.message) || 'No pude crear el evento.'); $('vOk').disabled = false; }
+  };
 }
 
 function pintarAdmin() {
-  const master = admin && admin.rol === 'master';
   $('bNueva').hidden = !admin || !ev();
   $('bAdmin').textContent = admin ? 'Salir del modo administrador' : 'Administrador';
-  $('admbar').innerHTML = admin ? `<div class="admbar"><b>${master ? 'Administrador general: creas eventos y entras a todos.' : 'Administras «' + esc(nombreEvento()) + '»: tareas, horarios y personas.'}</b>
-    ${master ? '<button id="aEventos">Eventos</button>' : ''}${ev() ? '<button id="aEvento">Datos del evento</button><button id="aInvitar">Invitar</button>' : (master ? '<button id="aCrear">Crear un evento</button>' : '')}
+  $('admbar').innerHTML = admin && ev() ? `<div class="admbar"><b>Administras «${esc(nombreEvento())}»: tareas, horarios y usuarios.</b>
+    <button id="aUsuarios">Usuarios</button><button id="aEvento">Datos del evento</button><button id="aInvitar">Invitar</button>
     <button id="aClave">Cambiar mi contraseña</button><button id="aSalir">Salir</button></div>` : '';
-  if (admin) {
-    $('aSalir').onclick = salirAdmin; $('aClave').onclick = () => master ? crearClave(true) : cambiarClaveEvento();
-    if ($('aEventos')) $('aEventos').onclick = elegirEvento;
-    if ($('aEvento')) $('aEvento').onclick = () => datosEvento(false);
-    if ($('aCrear')) $('aCrear').onclick = () => datosEvento(true);
-    if ($('aInvitar')) $('aInvitar').onclick = invitar;
+  if (admin && ev()) {
+    $('aSalir').onclick = salirAdmin; $('aClave').onclick = cambiarClave;
+    $('aEvento').onclick = datosEvento; $('aInvitar').onclick = () => invitar(false);
+    $('aUsuarios').onclick = () => { const s = $('wsp'); if (s && s.scrollIntoView) s.scrollIntoView({behavior: 'smooth'}); };
   }
 }
 function telVisible(d) {
@@ -1696,8 +1780,9 @@ function telVisible(d) {
   const m = /^569(\d{4})(\d{4})$/.exec(d);
   return m ? '+56 9 ' + m[1] + ' ' + m[2] : '+' + d;
 }
+const tareasDe = n => datos.comisiones.filter(c => c.personas.some(p => igual(p, n)));
 function mensajePara(nombre) {
-  const mias = datos.comisiones.filter(c => c.personas.some(p => igual(p, nombre)));
+  const mias = tareasDe(nombre);
   const faltan = mias.filter(c => !c.hechoPor);
   const nom = nombre.split(' ')[0];
   if (!mias.length) return `Hola ${nom}, todavía no te anotas en ninguna tarea para ${nombreEvento()}. Elige una aquí: ${urlApp()}`;
@@ -1708,62 +1793,93 @@ function mensajePara(nombre) {
   });
   return `Hola ${nom}, te recuerdo ${faltan.length === 1 ? 'tu tarea' : 'tus tareas'} para ${nombreEvento()}:\n${lineas.join('\n')}\n\nVe marcando los checks en la app: ${urlApp()}`;
 }
-function pintarWhatsApp() {
+const enlacePersonal = u => (datos.url || location.href.split(/[?#]/)[0]) + '?e=' + encodeURIComponent(eventoId) + '&u=' + encodeURIComponent(u.token);
+function pintarUsuarios() {
   if (!admin || !ev()) { $('wsp').innerHTML = ''; return; }
-  const m = new Map();
-  participantes.forEach(p => m.set(clave(p.nombre), {nombre: p.nombre, whatsapp: p.whatsapp}));
-  datos.comisiones.forEach(c => c.personas.forEach(p => { if (!m.has(clave(p))) m.set(clave(p), {nombre: p, whatsapp: ''}); }));
-  const primera = n => Math.min(...datos.comisiones.filter(c => c.personas.some(p => igual(p, n)) && c.hora).map(limite), Infinity);
-  const gente = [...m.values()].sort((a, b) => primera(a.nombre) - primera(b.nombre) || a.nombre.localeCompare(b.nombre, 'es'));
-  $('wsp').innerHTML = `<section class="wsp"><h2>Recordatorios por WhatsApp</h2>
-    <p class="mini">Cada botón abre tu WhatsApp con el mensaje escrito para esa persona; tú solo tocas Enviar. Los números solo los ves tú.</p>
-    ${gente.length ? gente.map(p => {
-      const mias = datos.comisiones.filter(c => c.personas.some(x => igual(x, p.nombre)));
-      const texto = mensajePara(p.nombre);
-      const href = 'https://wa.me/' + (p.whatsapp || '') + '?text=' + encodeURIComponent(texto);
-      return `<div class="per"><b>${esc(p.nombre)}</b> <span class="tel">${p.whatsapp ? esc(telVisible(p.whatsapp)) : 'sin WhatsApp registrado'}</span>
-        <ul>${mias.length ? mias.map(c => `<li>${esc(c.nombre)}${c.hora ? ', ' + esc(textoPlazo(c).toLowerCase()) : ''} · ${NOM[estadoDe(c)].toLowerCase()}</li>`).join('') : '<li>No se ha anotado en ninguna tarea</li>'}</ul>
-        <div class="bot"><a class="wa" href="${esc(href)}" target="_blank" rel="noopener">${p.whatsapp ? 'Enviar por WhatsApp' : 'Elegir contacto en WhatsApp'}</a>
-        ${p.whatsapp ? `<button data-borrartel="${esc(p.nombre)}">Borrar número</button>` : ''}</div></div>`;
-    }).join('') : '<p class="mini">Todavía no hay nadie anotado ni registrado.</p>'}
-    <div class="fila"><button class="sut" id="wRec">Actualizar números</button></div></section>`;
-  $('wRec').onclick = cargarParticipantes;
-  $('wsp').querySelectorAll('[data-borrartel]').forEach(b => b.onclick = () => {
-    const n = b.dataset.borrartel;
-    abrir(`<h2>¿Borrar el WhatsApp de ${esc(n)}?</h2><p>Se borra el número de la planilla. La persona sigue en sus tareas.</p>
-      <div class="fila"><button class="no" id="tSi">Sí, borrar</button><button class="sut" id="tNo">No</button></div>`);
-    $('tNo').onclick = cerrar;
-    $('tSi').onclick = async () => { cerrar(); try { participantes = await API.borrarParticipante(admin.usuario, admin.clave, n); pintarWhatsApp(); toast('Número borrado'); } catch (e) { toast((e && e.message) || 'No pude borrarlo.'); } };
+  const activos = usuarios.filter(u => u.estado !== 'baja'), bajas = usuarios.filter(u => u.estado === 'baja');
+  const fila = u => {
+    const mias = tareasDe(u.nombre), deBaja = u.estado === 'baja', esAdm = igual(u.nombre, ev().admin);
+    const href = 'https://wa.me/' + (u.whatsapp || '') + '?text=' + encodeURIComponent(mensajePara(u.nombre));
+    return `<div class="per${deBaja ? ' baja' : ''}"><b>${esc(u.nombre)}</b>${esAdm ? ' <span class="cupo ok">Administrador</span>' : ''}${deBaja ? ' <span class="cupo lleno">De baja</span>' : ''}
+      <span class="tel">${u.whatsapp ? esc(telVisible(u.whatsapp)) : 'sin WhatsApp'}${u.origen === 'admin' && !esAdm ? ' · agregado por ti' : ''}</span>
+      ${deBaja ? '' : `<ul>${mias.length ? mias.map(c => `<li>${esc(c.nombre)}${c.hora ? ', ' + esc(textoPlazo(c).toLowerCase()) : ''} · ${NOM[estadoDe(c)].toLowerCase()}</li>`).join('') : '<li>No se ha anotado en ninguna tarea</li>'}</ul>`}
+      <div class="bot">${deBaja ? `<button data-altau="${esc(u.nombre)}">Dar de alta otra vez</button>` : `
+        <a class="wa" href="${esc(href)}" target="_blank" rel="noopener">${u.whatsapp ? 'Recordatorio por WhatsApp' : 'Recordatorio: elegir contacto'}</a>
+        <button data-enlace="${esc(u.id)}">Su enlace personal</button>${esAdm ? '' : `<button data-baja="${esc(u.id)}">Dar de baja</button>`}`}</div></div>`;
+  };
+  $('wsp').innerHTML = `<section class="wsp"><h2>Usuarios (${activos.length})</h2>
+    <p class="mini">Cada persona con las tareas que eligió. Los WhatsApp solo los ves tú. El recordatorio abre tu WhatsApp con el mensaje escrito; tú tocas Enviar.</p>
+    <div class="fila"><button class="pri" id="uAlta">Agregar un usuario</button><button class="sut" id="uRec">Actualizar</button></div>
+    ${activos.length ? activos.map(fila).join('') : '<p class="mini">Todavía no hay usuarios.</p>'}
+    ${bajas.length ? `<h3 class="momento">Dados de baja</h3>${bajas.map(fila).join('')}` : ''}</section>`;
+  $('uRec').onclick = cargarUsuarios;
+  $('uAlta').onclick = () => altaForm('');
+  $('wsp').querySelectorAll('[data-altau]').forEach(b => b.onclick = () => altaForm(b.dataset.altau));
+  $('wsp').querySelectorAll('[data-enlace]').forEach(b => b.onclick = () => verEnlace(usuarios.find(u => u.id === b.dataset.enlace)));
+  $('wsp').querySelectorAll('[data-baja]').forEach(b => b.onclick = () => {
+    const u = usuarios.find(x => x.id === b.dataset.baja); if (!u) return;
+    abrir(`<h2>¿Dar de baja a ${esc(u.nombre)}?</h2><p>Ya no podrá anotarse, marcar checks ni calificar, y sale de las tareas que no están listas. Lo que ya hizo queda registrado. Puedes darlo de alta otra vez.</p>
+      <div class="fila"><button class="no" id="uSi">Sí, dar de baja</button><button class="sut" id="uNo">No</button></div>`);
+    $('uNo').onclick = cerrar;
+    $('uSi').onclick = async () => { cerrar(); try { usuarios = await API.baja(u.id); await leer(true); toast(u.nombre + ' quedó de baja'); } catch (e) { toast((e && e.message) || 'No pude darlo de baja.'); } };
   });
 }
-async function cargarParticipantes() {
-  if (!admin || !ev()) return;
-  try { participantes = await API.obtenerParticipantes(admin.usuario, admin.clave) || []; pintarWhatsApp(); }
-  catch (e) { const msg = (e && e.message) || ''; if (/contraseña|intentos/.test(msg)) salirAdmin(); toast(msg || 'No pude cargar los números.'); }
+function altaForm(nombre) {
+  abrir(`<h2>${nombre ? 'Dar de alta otra vez' : 'Agregar un usuario'}</h2>
+    <p class="mini">Después le mandas su enlace personal; con él entra directo, sin registrarse.</p>
+    <label for="uNom">Nombre</label><input id="uNom" maxlength="40" value="${esc(nombre)}" placeholder="Por ejemplo: Tía Carmen">
+    <label for="uTel">WhatsApp (opcional)</label><input id="uTel" type="tel" inputmode="tel" maxlength="20" placeholder="+56 9 1234 5678">
+    <div class="fila"><button class="pri" id="uOk">Guardar</button><button class="sut" id="uNo">Cancelar</button></div>`);
+  $('uNo').onclick = cerrar;
+  $('uOk').onclick = async () => {
+    const n = $('uNom').value.trim(); if (!n) { toast('Escribe el nombre.'); return; }
+    $('uOk').disabled = true;
+    try {
+      usuarios = await API.alta(n, $('uTel').value.trim()); pintarUsuarios();
+      const u = usuarios.find(x => igual(x.nombre, n));
+      if (u) verEnlace(u); else cerrar();
+      toast(n + ' quedó en el evento');
+    } catch (e) { toast((e && e.message) || 'No pude agregarlo.'); $('uOk').disabled = false; }
+  };
 }
-function pintar() { pintarEvento(); pintarHola(); pintarAdmin(); pintarWhatsApp(); pintarAvisos(); pintarAvance(); pintarLista(); pintarNovedades(); }
+function verEnlace(u) {
+  if (!u) return;
+  const url = enlacePersonal(u);
+  const texto = `Hola ${u.nombre.split(' ')[0]}, este es tu enlace para ${nombreEvento()}. Con él eliges tus tareas y marcas lo que haces: ${url}`;
+  abrir(`<h2>Enlace personal de ${esc(u.nombre)}</h2>
+    <p>Con este enlace entra como ${esc(u.nombre)}, sin registrarse. Mándaselo solo a esa persona.</p>
+    <p class="inv">${esc(url)}</p>
+    <div class="fila"><button class="pri" id="iCopiar">Copiar el enlace</button></div>
+    ${u.whatsapp ? `<div class="enl"><a class="wa" href="${esc('https://wa.me/' + u.whatsapp + '?text=' + encodeURIComponent(texto))}" target="_blank" rel="noopener">Mandárselo por WhatsApp</a></div>` : ''}
+    ${botonesMensaje(texto)}
+    <div class="fila"><button class="sut" id="iNuevo">Hacer un enlace nuevo (el anterior deja de servir)</button></div>`);
+  conectarMensaje(texto);
+  $('iCopiar').onclick = async () => { try { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } catch (e) { toast('No pude copiar. Mantén apretado el enlace para copiarlo.'); } };
+  $('iNuevo').onclick = async () => { try { usuarios = await API.nuevoEnlace(u.id); pintarUsuarios(); verEnlace(usuarios.find(x => x.id === u.id)); toast('Enlace nuevo listo'); } catch (e) { toast((e && e.message) || 'No pude hacerlo.'); } };
+}
+async function cargarUsuarios() {
+  if (!admin || !ev()) return;
+  try { usuarios = await API.usuarios() || []; pintarUsuarios(); }
+  catch (e) { const msg = (e && e.message) || ''; if (/contraseña|intentos/.test(msg)) salirAdmin(); toast(msg || 'No pude cargar los usuarios.'); }
+}
+function pintar() { pintarEvento(); pintarHola(); pintarInicio(); pintarAdmin(); pintarUsuarios(); pintarAvisos(); pintarAvance(); pintarLista(); pintarNovedades(); }
 
 // ---------- Datos ----------
 function recibir(d) {
   datos = d;
-  eventoId = d.evento ? d.evento.id : '';
-  try { eventoId ? localStorage.setItem('comisiones.evento', eventoId) : localStorage.removeItem('comisiones.evento'); } catch (e) {}
-  if (admin && admin.rol !== 'master' && admin.evento !== eventoId) guardarSesion(null);
-}
-async function irAEvento(id) {
-  eventoId = id; diaFiltro = ''; participantes = [];
-  try { localStorage.setItem('comisiones.evento', id); } catch (e) {}
-  cerrar(); await leer(false);
-  if (admin) cargarParticipantes();
-  revisarSuscripcion();
+  yo = d.yo ? d.yo.nombre : '';
+  if (d.deBaja && eventoId) { guardarLS('yo.' + eventoId, null); aviso('Quedaste fuera de este evento. Habla con quien lo organiza.'); }
+  if (d.evento) { guardarLS('ultimo', d.evento.id); recordarEvento(d.evento); }
+  else if (eventoId) guardarLS('ultimo', null);
+  if (admin && admin.evento !== eventoId) guardarSesion(null);
 }
 async function leer(silencioso) {
   try {
     const d = await API.estado();
     if (!ocupado) { recibir(d); ultimaLectura = Date.now(); pintar(); }
-    aviso('');
+    if (!d.deBaja) aviso('');
   } catch (e) {
-    if (!silencioso) aviso('No pude cargar las comisiones. Revisa tu conexión; vuelvo a intentar solo.');
+    if (!silencioso) aviso('No pude cargar el evento. Revisa tu conexión; vuelvo a intentar solo.');
   }
 }
 
@@ -1774,14 +1890,16 @@ async function hacer(accion, exito) {
   ocupado = true;
   document.querySelectorAll('.acc button, td button, .hoja button, .pasos input').forEach(b => b.disabled = true);
   try {
-    accion.nombre = yo;
     if (deAdmin) { if (!admin) throw new Error('Entra como administrador primero.'); accion.usuario = admin.usuario; accion.clave = admin.clave; }
-    recibir(await API.accion(accion));
+    const r = await API.accion(accion);
+    if (deAdmin) r.yo = datos.yo, r.deBaja = false;
+    recibir(r);
     ultimaLectura = Date.now();
     if (exito) toast(exito);
   } catch (e) {
     const msg = (e && e.message) || 'No se pudo guardar. Intenta de nuevo.';
     if (deAdmin && /contraseña|intentos/.test(msg)) salirAdmin();
+    if (/Quedaste fuera|regístrate/.test(msg)) leer(true);
     toast(msg);
   } finally {
     ocupado = false;
@@ -1790,51 +1908,66 @@ async function hacer(accion, exito) {
 }
 
 // ---------- Hojas (ventanas) ----------
-let alCerrar = null;
 function abrir(html) { $('hoja').innerHTML = html; $('velo').classList.add('ver'); const f = $('hoja').querySelector('input,button'); if (f) f.focus(); }
 function cerrar() { $('velo').classList.remove('ver'); $('hoja').innerHTML = ''; }
-$('velo').addEventListener('click', e => { if (e.target.id === 'velo' && yo) cerrar(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && yo) cerrar(); });
-
-function nombresConocidos() {
-  const m = new Map();
-  datos.comisiones.forEach(c => { c.personas.forEach(p => m.set(clave(p), p)); c.votos.forEach(v => m.set(clave(v.nombre), v.nombre)); });
-  return [...m.values()].sort((a, b) => a.localeCompare(b, 'es'));
-}
+$('velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
 
 function pedirNombre(despues) {
-  const conocidos = nombresConocidos();
+  if (!ev()) return;
+  if (!ev().inscripcion) {
+    abrir(`<h2>Inscripción cerrada</h2><p>Quien organiza <b>${esc(ev().nombre)}</b> cerró la inscripción con el enlace. Pídele tu enlace personal para entrar.</p>
+      <div class="fila"><button class="sut" id="nNo">Ver las tareas</button></div>`);
+    $('nNo').onclick = cerrar; return;
+  }
   abrir(`<h2>¿Quién eres?</h2>
-    ${ev() ? `<p>Te registras para <b>${esc(ev().nombre)}</b>.</p>` : ''}<p class="mini">Tu nombre aparece en las tareas que tomes y cuando verifiques las de otros. Queda guardado en este teléfono.</p>
-    ${conocidos.length ? `<div class="chips">${conocidos.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
+    <p>Te registras en <b>${esc(ev().nombre)}</b>.</p><p class="mini">Tu nombre aparece en las tareas que tomes y cuando califiques las de otros. Queda guardado en este teléfono.</p>
     <label for="nNombre">Tu nombre</label>
-    <input id="nNombre" maxlength="40" autocomplete="given-name" value="${esc(yo)}" placeholder="Por ejemplo: Tía Carmen">
+    <input id="nNombre" maxlength="40" autocomplete="given-name" placeholder="Por ejemplo: Tía Carmen">
     <label for="nTel">Tu WhatsApp (opcional)</label>
     <input id="nTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678">
-    <p class="mini">Solo lo ve el administrador, para mandarte recordatorios de tus tareas. ${yo ? 'Déjalo vacío si ya lo diste.' : ''}</p>
-    <div class="fila"><button class="pri" id="nOk">Listo</button></div>`);
-  const ok = async n => {
-    n = String(n || '').replace(/[,;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+    <p class="mini">Solo lo ve quien organiza, para mandarte recordatorios de tus tareas.</p>
+    <div class="fila"><button class="pri" id="nOk">Registrarme</button><button class="sut" id="nNo">Solo mirar</button></div>
+    <p class="mini">¿Ya te registraste en otro teléfono? Pide tu enlace personal a quien organiza.</p>`);
+  const ok = async () => {
+    const n = $('nNombre').value.replace(/[,;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
     if (!n) { $('nNombre').focus(); toast('Escribe tu nombre.'); return; }
-    const tel = $('nTel').value.trim();
-    if (tel) {
-      $('nOk').disabled = true;
-      try { await API.registrar(n, tel); }
-      catch (e) { $('nOk').disabled = false; toast((e && e.message) || 'No pude guardar tu WhatsApp.'); $('nTel').focus(); return; }
-    }
-    yo = n; try { localStorage.setItem('comisiones.nombre', yo); } catch (e) {}
-    if (suscripcion) API.suscribir(yo, suscripcion.endpoint).catch(() => {});
-    cerrar(); pintar(); toast(tel ? 'Hola, ' + yo + '. Guardé tu WhatsApp.' : 'Hola, ' + yo);
-    if (typeof despues === 'function') despues();
+    $('nOk').disabled = true;
+    try {
+      const r = await API.registrar(n, $('nTel').value.trim());
+      guardarLS('yo.' + eventoId, r.token); yo = r.nombre;
+      if (suscripcion) API.suscribir(suscripcion.endpoint).catch(() => {});
+      cerrar(); await leer(true); toast('Hola, ' + r.nombre);
+      if (typeof despues === 'function') despues();
+    } catch (e) { $('nOk').disabled = false; toast((e && e.message) || 'No pude registrarte.'); }
   };
-  $('hoja').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { $('nNombre').value = b.dataset.n; $('nTel').focus(); });
-  $('nOk').onclick = () => ok($('nNombre').value);
-  $('nNombre').onkeydown = e => { if (e.key === 'Enter') ok($('nNombre').value); };
+  $('nNo').onclick = cerrar;
+  $('nOk').onclick = ok;
+  $('nNombre').onkeydown = e => { if (e.key === 'Enter') ok(); };
 }
 
+function misDatos() {
+  abrir(`<h2>Mis datos</h2>
+    <p>Estás como <b>${esc(yo)}</b> en ${esc(nombreEvento())}.</p>
+    <label for="mTel">Tu WhatsApp ${datos.yo && datos.yo.whatsapp ? '(ya lo diste; escribe otro para cambiarlo)' : '(opcional)'}</label>
+    <input id="mTel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+56 9 1234 5678">
+    <p class="mini">Solo lo ve quien organiza.</p>
+    <div class="fila"><button class="pri" id="mOk">Guardar</button><button class="sut" id="mNo">Cerrar</button></div>
+    <label>Tu enlace personal</label><p class="inv">${esc(enlacePersonal({token: miToken()}))}</p>
+    <p class="mini">Con él entras como ${esc(yo)} desde otro teléfono o desde la app instalada. No se lo pases a nadie.</p>
+    <div class="fila"><button class="sut" id="mCopiar">Copiar mi enlace</button></div>
+    <div class="fila"><button class="sut" id="mOlvidar">Salir en este teléfono</button></div>
+    <p class="mini">Si sales, para volver a entrar como ${esc(yo)} necesitas tu enlace personal, que te lo da quien organiza.</p>`);
+  $('mNo').onclick = cerrar;
+  $('mOk').onclick = async () => {
+    const t = $('mTel').value.trim(); if (!t) { toast('Escribe tu WhatsApp.'); return; }
+    try { await API.miWhatsApp(t); cerrar(); await leer(true); toast('WhatsApp guardado'); } catch (e) { toast((e && e.message) || 'No pude guardarlo.'); }
+  };
+  $('mCopiar').onclick = async () => { try { await navigator.clipboard.writeText(enlacePersonal({token: miToken()})); toast('Enlace copiado'); } catch (e) { toast('No pude copiar. Mantén apretado el enlace para copiarlo.'); } };
+  $('mOlvidar').onclick = () => { guardarLS('yo.' + eventoId, null); yo = ''; cerrar(); leer(true); toast('Saliste en este teléfono'); };
+}
 function editar(c) {
   if (!admin) { entrarAdmin(); return; }
-  if (!ev()) { datosEvento(true); return; }
   const nueva = !c;
   const grupo = c ? hermanos(c) : [];
   c = c || {id: '', nombre: '', descripcion: '', cupos: 1, minimo: 1, pasos: []};
@@ -1890,72 +2023,47 @@ function editar(c) {
 }
 
 function asignarPersona(c) {
-  const conocidos = new Map();
-  participantes.forEach(p => conocidos.set(clave(p.nombre), p.nombre));
-  nombresConocidos().forEach(n => conocidos.set(clave(n), n));
-  const libres = [...conocidos.values()].filter(n => !c.personas.some(p => igual(p, n))).sort((a, b) => a.localeCompare(b, 'es'));
+  const libres = usuarios.filter(u => u.estado !== 'baja' && !c.personas.some(p => igual(p, u.nombre))).map(u => u.nombre).sort((a, b) => a.localeCompare(b, 'es'));
   abrir(`<h2>Agregar persona</h2>
     <p class="mini">A «${esc(c.nombre)}»${c.hora ? ' ' + esc(textoPlazo(c).toLowerCase()) : ''}${textoCupo(c) ? ' · ' + esc(textoCupo(c)) : ''}.</p>
     ${llenaDe(c) ? '<p class="cupo lleno">Cupo completo: sube el máximo en «Editar tarea» para agregar a alguien más.</p>' : ''}
-    ${libres.length ? `<div class="chips">${libres.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
-    <label for="pNom">O escribe el nombre</label><input id="pNom" maxlength="40">
-    <div class="fila"><button class="pri" id="pOk">Agregar</button><button class="sut" id="pNo">Cancelar</button></div>`);
-  const ir = n => { n = String(n || '').trim(); if (!n) { toast('Elige o escribe un nombre.'); return; } cerrar(); hacer({tipo: 'asignar', id: c.id, persona: n}, n + ' quedó en la tarea'); };
-  $('hoja').querySelectorAll('[data-n]').forEach(b => b.onclick = () => ir(b.dataset.n));
-  $('pOk').onclick = () => ir($('pNom').value);
+    ${libres.length ? `<div class="chips">${libres.map(n => `<button data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '<p class="mini">No hay más usuarios para agregar. Súmalos en «Usuarios» con «Agregar un usuario».</p>'}
+    <div class="fila"><button class="sut" id="pNo">Cancelar</button></div>`);
+  $('hoja').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const n = b.dataset.n; cerrar(); hacer({tipo: 'asignar', id: c.id, persona: n}, n + ' quedó en la tarea'); });
   $('pNo').onclick = cerrar;
 }
 
 // ---------- Evento e invitación ----------
-function datosEvento(crear) {
+function datosEvento() {
   if (!admin) { entrarAdmin(); return; }
-  const master = admin.rol === 'master';
-  if (crear && !master) { toast('Solo el administrador general crea eventos.'); return; }
-  const nuevo = crear || !ev();
-  if (nuevo && !master) return;
-  const e = nuevo ? {nombre: '', desde: hoyChile(), hasta: hoyChile(), hora: '', descripcion: '', admin: admin.usuario} : ev();
-  abrir(`<h2>${nuevo ? 'Crear un evento' : 'Datos del evento'}</h2>
-    <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" value="${esc(e.nombre)}" placeholder="Por ejemplo: Año Nuevo Familia Norambuena">
+  const e = ev();
+  abrir(`<h2>Datos del evento</h2>
+    <label for="vNom">Nombre del evento</label><input id="vNom" maxlength="80" value="${esc(e.nombre)}">
     <div class="dos">
       <div><label for="vDesde">Primer día</label><input id="vDesde" type="date" value="${esc(e.desde)}"></div>
       <div><label for="vHasta">Último día</label><input id="vHasta" type="date" value="${esc(e.hasta)}"></div>
     </div>
     <p class="mini">El evento puede durar de 1 a 5 días.</p>
     <label for="vHora">Hora de inicio (opcional)</label><input id="vHora" type="time" value="${esc(e.hora)}">
-    <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" value="${esc(e.descripcion)}" placeholder="Por ejemplo: en la casa de la abuela">
-    ${master ? `<h2 style="font-size:19px;margin-top:18px">Administrador de este evento</h2>
-      <p class="mini">Esa persona entra con este usuario y contraseña, y solo puede manejar este evento. Dale la contraseña en persona, no por chat. Para administrarlo tú mismo, escribe ${esc('Norambuena')} y deja la contraseña vacía.</p>
-      <label for="vAdm">Usuario</label><input id="vAdm" maxlength="40" autocomplete="off" value="${esc(e.admin || '')}" placeholder="Por ejemplo: Tía Carmen">
-      <label for="vPass">${nuevo ? 'Contraseña' : 'Contraseña nueva (déjala vacía para no cambiarla)'}</label><input id="vPass" type="password" autocomplete="new-password" maxlength="60">
-      <label for="vRep">Repite la contraseña</label><input id="vRep" type="password" autocomplete="new-password" maxlength="60">` : ''}
-    ${nuevo ? '<label class="ck"><input type="checkbox" id="vEj"> Partir con tareas de ejemplo de Año Nuevo</label>' : ''}
-    <div class="fila"><button class="pri" id="vOk">${nuevo ? 'Crear el evento' : 'Guardar'}</button><button class="sut" id="vNo">Cancelar</button></div>`);
+    <label for="vDesc">Detalle (opcional)</label><input id="vDesc" maxlength="200" value="${esc(e.descripcion)}">
+    <label class="ck"><input type="checkbox" id="vIns" ${e.inscripcion ? 'checked' : ''}> Cualquiera con el enlace de invitación puede registrarse</label>
+    <p class="mini">Si lo desmarcas, solo entran las personas que ya están y las que tú agregues en «Usuarios», con su enlace personal.</p>
+    <div class="fila"><button class="pri" id="vOk">Guardar</button><button class="sut" id="vNo">Cancelar</button></div>`);
   $('vNo').onclick = cerrar;
   $('vDesde').onchange = () => { if ($('vHasta').value < $('vDesde').value) $('vHasta').value = $('vDesde').value; };
   $('vOk').onclick = async () => {
-    const d = {id: nuevo ? '' : e.id, nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value};
-    if (!d.nombre) { toast('Escribe el nombre del evento.'); $('vNom').focus(); return; }
-    if (!d.desde) { toast('Elige el primer día.'); return; }
+    const d = {nombre: $('vNom').value.trim(), desde: $('vDesde').value, hasta: $('vHasta').value || $('vDesde').value, hora: $('vHora').value, descripcion: $('vDesc').value, inscripcion: $('vIns').checked};
+    if (!d.nombre) { toast('Escribe el nombre del evento.'); return; }
     const n = Math.round((msDe(d.hasta, '12:00') - msDe(d.desde, '12:00')) / 864e5) + 1;
     if (n < 1) { toast('El último día no puede ser antes del primero.'); return; }
     if (n > 5) { toast('El evento puede durar de 1 a 5 días.'); return; }
-    if (master) {
-      d.admin = $('vAdm').value.trim(); d.claveAdmin = $('vPass').value;
-      if (!d.admin) { toast('Escribe el usuario del administrador del evento.'); $('vAdm').focus(); return; }
-      if (d.claveAdmin !== $('vRep').value) { toast('Las dos contraseñas no son iguales.'); return; }
-      if (d.claveAdmin && d.claveAdmin.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
-      if (nuevo && !d.claveAdmin && !igual(d.admin, 'Norambuena')) { toast('Ponle una contraseña al administrador del evento.'); return; }
-    }
     $('vOk').disabled = true;
-    try {
-      const r = await API.guardarEvento(admin.usuario, admin.clave, d, !!($('vEj') && $('vEj').checked));
-      recibir(r); cerrar(); pintar(); cargarParticipantes();
-      if (nuevo) invitar(); else toast('Evento guardado');
-    } catch (x) { toast((x && x.message) || 'No pude guardar el evento.'); $('vOk').disabled = false; }
+    try { const r = await API.guardarEvento(d); r.yo = datos.yo; recibir(r); cerrar(); pintar(); toast('Evento guardado'); }
+    catch (x) { toast((x && x.message) || 'No pude guardar el evento.'); $('vOk').disabled = false; }
   };
 }
 
-function cambiarClaveEvento() {
+function cambiarClave() {
   abrir(`<h2>Cambiar mi contraseña</h2>
     <label for="kAct">Contraseña actual</label><input id="kAct" type="password" autocomplete="current-password" maxlength="60">
     <label for="kNue">Contraseña nueva (6 caracteres o más)</label><input id="kNue" type="password" autocomplete="new-password" maxlength="60">
@@ -1966,15 +2074,16 @@ function cambiarClaveEvento() {
     const a = $('kAct').value, n = $('kNue').value;
     if (n.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
     if (n !== $('kRep').value) { toast('Las dos contraseñas nuevas no son iguales.'); return; }
-    try { await API.cambiarClaveEvento(admin.usuario, a, n); guardarSesion(Object.assign({}, admin, {clave: n})); cerrar(); toast('Contraseña cambiada'); }
+    try { await API.cambiarClave(a, n); guardarSesion(Object.assign({}, admin, {clave: n})); cerrar(); toast('Contraseña cambiada'); }
     catch (x) { toast((x && x.message) || 'No pude cambiar la contraseña.'); }
   };
 }
 
-function invitar() {
+function invitar(recienCreado) {
   const url = urlApp();
   const texto = `¡Te invito a ${nombreEvento()}! Regístrate con tu nombre y elige en qué tarea ayudas aquí: ${url}`;
-  abrir(`<h2>Invitación a ${esc(nombreEvento())}</h2>
+  abrir(`<h2>${recienCreado ? '¡Evento creado! ' : ''}Invitación a ${esc(nombreEvento())}</h2>
+    ${recienCreado ? '<p>Quedaste como administrador. Ahora puedes agregar tareas y compartir este enlace.</p>' : ''}
     <p>Comparte este enlace. Cada persona escribe su nombre, su WhatsApp si quiere, y elige sus tareas.</p>
     <p class="inv">${esc(url)}</p>
     <div class="fila"><button class="pri" id="iCopiar">Copiar el enlace</button></div>
@@ -1987,56 +2096,32 @@ function invitar() {
 // ---------- Administrador ----------
 function guardarSesion(a) {
   admin = a;
-  try { a ? sessionStorage.setItem('comisiones.admin', JSON.stringify(a)) : sessionStorage.removeItem('comisiones.admin'); } catch (e) {}
+  try { a ? sessionStorage.setItem('fest3.admin', JSON.stringify(a)) : sessionStorage.removeItem('fest3.admin'); } catch (e) {}
 }
-function salirAdmin() { guardarSesion(null); participantes = []; cerrar(); pintar(); }
+function salirAdmin() { guardarSesion(null); usuarios = []; cerrar(); pintar(); }
 
 function entrarAdmin() {
-  if (!datos.hayClave) { crearClave(false); return; }
-  abrir(`<h2>Administrador</h2>
-    <p class="mini">${ev() ? 'Para el administrador de «' + esc(nombreEvento()) + '» o el administrador general.' : 'Para el administrador general.'}</p>
-    <label for="aUsu">Usuario</label><input id="aUsu" autocomplete="username" autocapitalize="words" maxlength="40">
+  if (!ev()) { crearEventoForm(); return; }
+  abrir(`<h2>Administrador de ${esc(nombreEvento())}</h2>
+    <p class="mini">Entra con el nombre y la contraseña que usaste al crear el evento.</p>
+    <label for="aUsu">Nombre</label><input id="aUsu" autocomplete="username" autocapitalize="words" maxlength="40">
     <label for="aPass">Contraseña</label><input id="aPass" type="password" autocomplete="current-password" maxlength="60">
     <div class="fila"><button class="pri" id="aOk">Entrar</button><button class="sut" id="aNo">Cancelar</button></div>`);
   $('aNo').onclick = cerrar;
   const ir = async () => {
     const u = $('aUsu').value.trim(), p = $('aPass').value;
-    if (!u || !p) { toast('Escribe usuario y contraseña.'); return; }
+    if (!u || !p) { toast('Escribe tu nombre y la contraseña.'); return; }
     $('aOk').disabled = true;
     try {
       const r = await API.entrarAdmin(u, p);
-      guardarSesion({usuario: u, clave: p, rol: r.rol, evento: eventoId}); cerrar(); pintar(); toast('Entraste como administrador'); cargarParticipantes();
-      if (!ev() && r.rol === 'master' && !(datos.eventos || []).length) datosEvento(true);
+      guardarSesion({usuario: u, clave: p, evento: eventoId});
+      if (!miToken() && r.token) guardarLS('yo.' + eventoId, r.token);
+      cerrar(); await leer(true); toast('Entraste como administrador'); cargarUsuarios();
     }
     catch (e) { toast((e && e.message) || 'No pude entrar.'); $('aOk').disabled = false; }
   };
   $('aOk').onclick = ir; $('aPass').onkeydown = e => { if (e.key === 'Enter') ir(); };
 }
-
-function crearClave(cambio) {
-  abrir(`<h2>${cambio ? 'Cambiar la contraseña' : 'Crear la contraseña del administrador general'}</h2>
-    <p class="mini">${cambio ? 'Escribe la contraseña actual y la nueva.' : 'Esto se hace una sola vez, con el usuario Norambuena. Quien la cree podrá crear eventos y entrar a todos, así que hazlo tú antes de compartir el enlace.'}</p>
-    <label for="cUsu">Usuario</label><input id="cUsu" autocomplete="username" maxlength="40" value="${cambio && admin ? esc(admin.usuario) : ''}">
-    ${cambio ? `<label for="cAct">Contraseña actual</label><input id="cAct" type="password" autocomplete="current-password" maxlength="60">` : ''}
-    <label for="cNue">Contraseña nueva (6 caracteres o más)</label><input id="cNue" type="password" autocomplete="new-password" maxlength="60">
-    <label for="cRep">Repite la contraseña nueva</label><input id="cRep" type="password" autocomplete="new-password" maxlength="60">
-    <div class="fila"><button class="pri" id="cOk">Guardar contraseña</button><button class="sut" id="cNo">Cancelar</button></div>`);
-  $('cNo').onclick = cerrar;
-  $('cOk').onclick = async () => {
-    const u = $('cUsu').value.trim(), n = $('cNue').value, r = $('cRep').value, act = cambio ? $('cAct').value : '';
-    if (!u) { toast('Escribe el usuario.'); return; }
-    if (n.length < 6) { toast('La contraseña debe tener 6 caracteres o más.'); return; }
-    if (n !== r) { toast('Las dos contraseñas nuevas no son iguales.'); return; }
-    $('cOk').disabled = true;
-    try {
-      await API.guardarClave(u, act, n);
-      datos.hayClave = true; guardarSesion({usuario: u, clave: n, rol: 'master', evento: eventoId}); cerrar(); pintar(); cargarParticipantes();
-      toast(cambio ? 'Contraseña cambiada' : 'Contraseña creada. Ya eres el administrador general.');
-      if (!cambio && !ev() && !(datos.eventos || []).length) datosEvento(true);
-    } catch (e) { toast((e && e.message) || 'No pude guardar la contraseña.'); $('cOk').disabled = false; }
-  };
-}
-
 // ---------- Mensajes gratis: calendario, WhatsApp y SMS ----------
 const enlaceWA = t => 'https://wa.me/?text=' + encodeURIComponent(t);
 const enlaceSMS = t => 'sms:?body=' + encodeURIComponent(t);
@@ -2147,11 +2232,28 @@ const ICONO_MAS = '<svg class="ico" width="22" height="22" viewBox="0 0 22 22" a
 
 function urlInstalable() {
   const base = datos.appInstalable || '';
-  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) + (eventoId ? '&e=' + encodeURIComponent(eventoId) : '') : base;
+  // Lleva el evento y el enlace personal, porque la app instalada no ve lo guardado en esta página.
+  return base && datos.url ? base + '?api=' + encodeURIComponent(datos.url) + (eventoId ? '&e=' + encodeURIComponent(eventoId) + (miToken() ? '&u=' + encodeURIComponent(miToken()) : '') : '') : base;
 }
 
+// En iPhone la app instalada no ve lo guardado en Safari: se instala con el evento y la persona en su enlace de inicio.
+function prepararInicioIOS() {
+  if (MODO !== 'pwa' || !esIOS || instalada() || !eventoId) return;
+  const q = '?e=' + encodeURIComponent(eventoId) + (miToken() ? '&u=' + encodeURIComponent(miToken()) : '');
+  try { if (location.search !== q && history.replaceState) history.replaceState(null, '', location.pathname + q); } catch (e) {}
+  const m = document.querySelector('link[rel=manifest]');
+  if (m && m.dataset.ios !== q) {
+    const orig = m.dataset.orig || m.href; m.dataset.orig = orig; m.dataset.ios = q;
+    fetch(orig).then(r => r.json()).then(j => {
+      j.start_url = location.origin + location.pathname + q; j.scope = location.origin + location.pathname;
+      (j.icons || []).forEach(i => { i.src = new URL(i.src, orig).href; });
+      if (m.dataset.ios === q) m.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(j));
+    }).catch(() => {});
+  }
+}
 function pintarAvisos() {
   const el = $('avisos'); if (!el) return;
+  prepararInicioIOS();
   if (MODO !== 'pwa') {
     const u = urlInstalable();
     el.innerHTML = `<h2 id="tAvi">Avisos con sonido en tu teléfono</h2>
@@ -2200,8 +2302,8 @@ async function suscribirCon(clave) {
   let sub = await reg.pushManager.getSubscription();
   if (sub) { try { await sub.unsubscribe(); } catch (e) {} }
   sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64aBytes(clave)});
-  await API.suscribir(yo, sub.endpoint);
-  try { localStorage.setItem('comisiones.clavePush', clave); } catch (e) {}
+  await API.suscribir(sub.endpoint);
+  try { localStorage.setItem('fest3.clavePush', clave); } catch (e) {}
   return sub;
 }
 async function activarAvisos() {
@@ -2223,10 +2325,10 @@ async function revisarSuscripcion() {
     suscripcion = await reg.pushManager.getSubscription();
     if (suscripcion && yo) {
       // Si la clave de avisos del servidor cambió, se vuelve a suscribir solo (el permiso ya está dado).
-      let guardada = ''; try { guardada = localStorage.getItem('comisiones.clavePush') || ''; } catch (e) {}
+      let guardada = ''; try { guardada = localStorage.getItem('fest3.clavePush') || ''; } catch (e) {}
       const clave = await API.clavePublicaAvisos();
       if (clave !== guardada && Notification.permission === 'granted') suscripcion = await suscribirCon(clave);
-      else await API.suscribir(yo, suscripcion.endpoint);
+      else await API.suscribir(suscripcion.endpoint);
     }
   } catch (e) {}
   pintarAvisos();
@@ -2277,7 +2379,7 @@ $('bResumen').onclick = resumen;
 
 pintarEvento(); setInterval(cuenta, 30000);
 pintarHola();
-leer(false).then(() => { if (!yo) pedirNombre(); if (admin) cargarParticipantes(); revisarSuscripcion(); });
+leer(false).then(() => { if (ev() && !yo && !datos.deBaja) pedirNombre(); if (admin) cargarUsuarios(); revisarSuscripcion(); });
 setInterval(() => {
   if (document.visibilityState === 'visible' && !ocupado && !$('velo').classList.contains('ver')) leer(true);
   const s = Math.round((Date.now() - ultimaLectura) / 1000);
