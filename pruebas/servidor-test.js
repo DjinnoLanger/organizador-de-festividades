@@ -22,7 +22,7 @@ ok(mesa().pasos.length === 5, 'micro tareas de ejemplo');
 e = ctx.ejecutar({ tipo: 'anotar', id, nombre: 'Ana' });
 e = ctx.ejecutar({ tipo: 'anotar', id, nombre: 'José, el tío' });
 ok(mesa().personas.join('|') === 'Ana|José el tío', 'anotados, comas quitadas');
-ok(/completa/.test(intenta(() => ctx.ejecutar({ tipo: 'anotar', id, nombre: 'Pedro' }))), 'cupo lleno');
+ok(/cupo completo/.test(intenta(() => ctx.ejecutar({ tipo: 'anotar', id, nombre: 'Pedro' }))), 'cupo lleno');
 ok(/Faltan 5 checks/.test(intenta(() => ctx.ejecutar({ tipo: 'hecho', id, nombre: 'Ana' }))), 'no se termina sin los pasos');
 ok(/Solo quienes/.test(intenta(() => ctx.ejecutar({ tipo: 'paso', id, paso: mesa().pasos[0].id, ok: true, nombre: 'Pedro' }))), 'Pedro no marca checks ajenos');
 const pasosMesa = mesa().pasos;
@@ -69,10 +69,18 @@ e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', da
   horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1 }, { fecha: '2027-01-01', hora: '09:00', cupos: 3 }] } });
 panes = e.comisiones.filter(c => c.grupo === pan.grupo);
 ok(panes[0].cupos === 1 && panes[1].cupos === 3, 'personas distintas por horario');
+ok(/mínimo/.test(intenta(() => ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'x', pasos: [], horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 2, minimo: 3 }] } }))), 'mínimo mayor que máximo no');
 ok(panes[0].momento === 'Cena' && panes[1].momento === 'Desayuno', 'comida según la hora si no se elige');
 e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'Comprar marraquetas', cupos: 1, pasos: ['Ir a la panadería', 'Pagar'],
   horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1, momento: 'Cena' }, { fecha: '2027-01-01', hora: '09:00', cupos: 3, momento: 'Almuerzo' }] } });
 panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+e = ctx.ejecutar({ tipo: 'guardar', usuario: 'Norambuena', clave: 'secreto1', datos: { grupo: pan.grupo, nombre: 'Traer el pan', descripcion: 'Comprar marraquetas', cupos: 1, pasos: ['Ir a la panadería', 'Pagar'],
+  horarios: [{ fecha: '2026-12-31', hora: '19:30', cupos: 1, minimo: 1, momento: 'Cena' }, { fecha: '2027-01-01', hora: '09:00', cupos: 3, minimo: 2, momento: 'Almuerzo' }] } });
+panes = e.comisiones.filter(c => c.grupo === pan.grupo);
+ok(panes[1].minimo === 2 && panes[0].minimo === 1, 'mínimo por horario guardado y leído de la planilla');
+ok(/cupo completo/.test(intenta(() => ctx.ejecutar({ tipo: 'anotar', id: panes[0].id, nombre: 'Rosa' }))), 'inscripción cerrada al llenarse el cupo');
+ok(/cupo completo/.test(intenta(() => ctx.ejecutar({ tipo: 'asignar', id: panes[0].id, persona: 'Rosa', usuario: 'Norambuena', clave: 'secreto1' }))), 'el admin tampoco pasa el máximo');
+ok(S.libro().getSheetByName('Comisiones').filas[0][15] === 'minimo', 'encabezado minimo');
 ok(panes[1].momento === 'Almuerzo' && panes[0].personas.join() === 'Tito', 'comida elegida por el admin, sin perder gente');
 const iA = e.comisiones.indexOf(panes[1]), iL = e.comisiones.findIndex(c => c.nombre === 'Lavar la loza');
 ok(iL < iA && ctx.diaDeGrupo(e.comisiones[iL]) === '2026-12-31', 'lavar la loza a la 01:00 cuenta en la cena del 31');

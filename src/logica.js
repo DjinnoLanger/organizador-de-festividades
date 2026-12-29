@@ -152,7 +152,7 @@ function buscarComision(lista, id) {
 }
 
 function comisionVacia() {
-  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '', momento: '' };
+  return { id: '', orden: 0, nombre: '', descripcion: '', fecha: '', hora: '', cupos: 0, minimo: 0, personas: [], hechoPor: '', hechoEn: '', votos: [], pasos: [], creadaPor: '', grupo: '', momento: '' };
 }
 
 // Aplica una acción a la lista (la cambia) y devuelve el texto para el historial.
@@ -173,6 +173,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
     if (!nombre) throw new Error('La tarea necesita un nombre.');
     var desc = limpiarTexto(d.descripcion, LIMITES.descripcion);
     var cupos = Math.max(0, Math.min(LIMITES.cupos, parseInt(d.cupos, 10) || 0));
+    var minimo = Math.max(0, Math.min(LIMITES.cupos, parseInt(d.minimo, 10) || 0));
     // Horarios: la misma tarea puede repetirse en varios días y horas.
     var horarios = [], vistos = {};
     (Array.isArray(d.horarios) ? d.horarios : [{ fecha: d.fecha, hora: d.hora }]).forEach(function (h) {
@@ -185,10 +186,12 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
       if (vistos[clave]) return;
       vistos[clave] = 1;
       var cp = h.cupos === '' || h.cupos == null ? cupos : Math.max(0, Math.min(LIMITES.cupos, parseInt(h.cupos, 10) || 0));
-      horarios.push({ fecha: f, hora: hr, cupos: cp, momento: momentoDe(h.momento, hr) });
+      var mn = h.minimo === '' || h.minimo == null ? minimo : Math.max(0, Math.min(LIMITES.cupos, parseInt(h.minimo, 10) || 0));
+      if (cp && mn > cp) throw new Error('El mínimo de personas no puede ser mayor que el máximo.');
+      horarios.push({ fecha: f, hora: hr, cupos: cp, minimo: mn, momento: momentoDe(h.momento, hr) });
     });
     if (horarios.length > LIMITES.horarios) throw new Error('Una tarea puede tener hasta ' + LIMITES.horarios + ' horarios.');
-    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos, momento: momentoDe(d.momento, '') });
+    if (!horarios.length) horarios.push({ fecha: limpiarTexto(d.fecha, 10) || DIA_FIESTA, hora: '', cupos: cupos, minimo: cupos && minimo > cupos ? cupos : minimo, momento: momentoDe(d.momento, '') });
     var grupo = d.grupo ? String(d.grupo) : '';
     var existentes = grupo ? lista.filter(function (x) { return (x.grupo || x.id) === grupo; }) : [];
     if (grupo && !existentes.length) throw new Error('Esa tarea ya no existe. Recarga la página.');
@@ -207,7 +210,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
         lista.push(x);
       }
       usados.push(x);
-      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.fecha = h.fecha; x.hora = h.hora; x.momento = h.momento;
+      x.grupo = grupo; x.nombre = nombre; x.descripcion = desc; x.cupos = h.cupos; x.minimo = h.minimo; x.fecha = h.fecha; x.hora = h.hora; x.momento = h.momento;
       x.pasos = armarPasos(d.pasos, x.pasos);
       if (x.hechoPor && pasosListos(x) < x.pasos.length) { x.hechoPor = ''; x.hechoEn = ''; }
     });
@@ -234,6 +237,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
     var persona = limpiarNombre(accion.persona);
     if (!persona) throw new Error('Escribe el nombre de la persona.');
     if (estaEn(c.personas, persona)) throw new Error(persona + ' ya está en «' + c.nombre + '».');
+    if (c.cupos && c.personas.length >= c.cupos) throw new Error('«' + c.nombre + '» ya tiene su cupo completo. Sube el máximo para agregar a alguien más.');
     c.personas.push(persona);
     return 'El administrador agregó a ' + persona + ' en «' + c.nombre + '»' + (c.hora ? ' (' + c.fecha + ' ' + c.hora + ')' : '');
   }
@@ -246,7 +250,7 @@ function aplicarAccion(lista, accion, ahoraIso, esAdmin) {
   }
   if (tipo === 'anotar') {
     if (estaEn(c.personas, quien)) throw new Error('Ya estás en «' + c.nombre + '».');
-    if (c.cupos && c.personas.length >= c.cupos) throw new Error('«' + c.nombre + '» ya está completa.');
+    if (c.cupos && c.personas.length >= c.cupos) throw new Error('«' + c.nombre + '» ya tiene su cupo completo (' + c.cupos + (c.cupos === 1 ? ' persona' : ' personas') + ').');
     c.personas.push(quien);
     return quien + ' se anotó en «' + c.nombre + '»';
   }
@@ -317,7 +321,7 @@ function comisionesIniciales(desde, hasta) {
   return base.map(function (b, i) {
     var c = comisionVacia();
     var segundo = b[2] !== '2026-12-31';
-    c.id = 'c' + (i + 1); c.orden = i + 1; c.nombre = b[0]; c.descripcion = b[1]; c.cupos = b[4]; c.creadaPor = 'Inicio';
+    c.id = 'c' + (i + 1); c.orden = i + 1; c.nombre = b[0]; c.descripcion = b[1]; c.cupos = b[4]; c.minimo = 1; c.creadaPor = 'Inicio';
     c.fecha = segundo && dosDias ? sumarDia(desde, 1) : desde;
     c.hora = segundo && !dosDias ? tarde[b[3]] : b[3];
     c.grupo = c.id; c.momento = 'Cena';
