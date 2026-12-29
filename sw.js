@@ -1,6 +1,6 @@
 // Service worker del Organizador de festividades: muestra los avisos con sonido.
 const API = new URL(self.location.href).searchParams.get('api') || '';
-const CACHE = 'festividades-v1';
+const CACHE = 'festividades-v2';
 const ARCHIVOS = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', e => {
