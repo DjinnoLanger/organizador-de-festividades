@@ -20,7 +20,7 @@ App familiar y gratis para organizar un evento de 1 a 5 días (por ejemplo, «A�
 
 1. Pega `dist/Codigo.gs` en un proyecto nuevo de script.google.com e impleméntalo como **Aplicación web**, «Ejecutar como: Yo», acceso «Cualquier usuario».
 2. Abre el enlace /exec, entra a **Administrador** con el usuario Norambuena y crea la contraseña antes de compartir el enlace.
-3. Para la app instalable: la rama `gh-pages` tiene `dist/app-instalable`. GitHub Pages gratis necesita el repositorio público (Settings > General > Danger Zone) y Pages activado (Settings > Pages > rama `gh-pages`, `/ (root)`). Pon el enlace /exec en `config.js` para que funcione en iPhone.
+3. Para la app instalable: la raíz de `main` (y también la rama `gh-pages`) tiene una copia de `dist/app-instalable` (`index.html`, `sw.js`, `manifest.webmanifest`, íconos y `config.js`), así GitHub Pages abre la app tanto desde `main` como desde `gh-pages`. GitHub Pages gratis necesita el repositorio público (Settings > General > Danger Zone) y Pages activado (Settings > Pages > rama `gh-pages`, `/ (root)`). Pon el enlace /exec en `config.js` para que funcione en iPhone.
 
 ## Pruebas
 
