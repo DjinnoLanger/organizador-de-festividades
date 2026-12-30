@@ -1418,8 +1418,9 @@ const ZONA = 'America/Santiago';
 const LS = 'fest3.';
 // Si el navegador no deja guardar (algunos teléfonos bloquean el almacenamiento dentro de la página de Google), se recuerda mientras la página esté abierta.
 const MEM = {};
-const leerLS = k => { let v = null; try { v = localStorage.getItem(LS + k); } catch (e) {} return v != null ? v : (Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : null); };
-const guardarLS = (k, v) => { if (v == null) delete MEM[k]; else MEM[k] = String(v); try { v == null ? localStorage.removeItem(LS + k) : localStorage.setItem(LS + k, v); } catch (e) {} };
+const lsOk = (() => { try { localStorage.setItem(LS + 'prueba', '1'); localStorage.removeItem(LS + 'prueba'); return true; } catch (e) { return false; } })();
+const leerLS = k => { if (!lsOk) return Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : null; try { return localStorage.getItem(LS + k); } catch (e) { return null; } };
+const guardarLS = (k, v) => { if (!lsOk) { if (v == null) delete MEM[k]; else MEM[k] = String(v); return; } try { v == null ? localStorage.removeItem(LS + k) : localStorage.setItem(LS + k, v); } catch (e) {} };
 // Evento y persona: vienen en el enlace (?e=evento&u=enlace personal), o son los últimos usados en este teléfono.
 const qs = new URLSearchParams(location.search);
 const ini = (window.INICIAL && typeof window.INICIAL === 'object') ? window.INICIAL : {e: qs.get('e') || '', u: qs.get('u') || ''};
