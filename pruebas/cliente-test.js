@@ -161,6 +161,13 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   // otro evento desde el inicio
   $('bOtroEv').click(); await esperar(30);
   ok(!$('inicio').hidden && $('inicio').textContent.includes('Año Nuevo Familia Norambuena') && !$('admbar').textContent, 'inicio muestra tus eventos y sale del modo administrador');
+  // inicio de administrador
+  ok($('inicio').textContent.includes('Inicio de administrador'), 'el inicio tiene inicio de administrador');
+  $('iUsu').value = 'Djinno'; $('iPass').value = 'mala123'; $('iEntrar').click(); await esperar(500);
+  ok($('toast').textContent.includes('incorrectos') && !$('inicio').hidden, 'contraseña equivocada no entra');
+  w.localStorage.clear();
+  $('iUsu').value = 'djinno'; $('iPass').value = 'secreto1'; $('iEntrar').click(); await esperar(1200);
+  ok($('inicio').hidden && $('tEvento').textContent === 'Año Nuevo Familia Norambuena' && $('admbar').textContent.includes('Administras') && $('hola').textContent.includes('Djinno') && $('wsp').textContent.includes('Usuarios'), 'nombre y contraseña llevan directo a su evento como administrador');
   ok(errores.length === 0, 'sin errores: ' + errores.join());
   console.log('TODO OK [' + modo + ']'); process.exit(0);
 })();

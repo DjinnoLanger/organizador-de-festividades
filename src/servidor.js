@@ -416,6 +416,24 @@ function entrarAdmin(eventoId, usuario, clave) {
   usuariosDe_(ss, ev.id).forEach(function (u) { if (mismoNombre(u.nombre, ev.admin) && u.estado !== 'baja') token = u.token; });
   return { ok: true, token: token, admin: ev.admin };
 }
+// Desde el inicio de la app: el administrador entra con su nombre y contraseña, sin tener el enlace del evento.
+function entrarAdminInicio(usuario, clave) {
+  var ss = libro_();
+  usuario = limpiarNombre(usuario);
+  if (!usuario || !clave) throw new Error('Escribe tu nombre y la contraseña.');
+  var cache = CacheService.getScriptCache(), llave = 'fallosIni:' + claveNombre(usuario).slice(0, 60);
+  if (Number(cache.get(llave) || 0) >= 5) throw new Error('Demasiados intentos equivocados. Espera 10 minutos.');
+  var resumen = resumenClave_(clave), us = leerUsuarios_(ss), r = [];
+  leerEventos_(ss).forEach(function (ev) {
+    if (!ev.claveAdmin || !mismoNombre(usuario, ev.admin) || resumen !== ev.claveAdmin) return;
+    var token = '';
+    us.forEach(function (u) { if (u.evento === ev.id && mismoNombre(u.nombre, ev.admin) && u.estado !== 'baja') token = u.token; });
+    r.push({ id: ev.id, nombre: ev.nombre, desde: ev.desde, hasta: ev.hasta, admin: ev.admin, token: token });
+  });
+  if (!r.length) { cache.put(llave, String(Number(cache.get(llave) || 0) + 1), 600); throw new Error('Usuario o contraseña incorrectos.'); }
+  cache.remove(llave);
+  return r;
+}
 function cambiarClave(eventoId, usuario, actual, nueva) {
   var ss = libro_();
   nueva = String(nueva || '');
@@ -433,7 +451,7 @@ function cambiarClave(eventoId, usuario, actual, nueva) {
 function funcionesApi_() {
   return { obtenerEstado: obtenerEstado, crearEvento: crearEvento, guardarEvento: guardarEvento, ejecutar: ejecutar,
     registrar: registrar, guardarMiWhatsApp: guardarMiWhatsApp,
-    entrarAdmin: entrarAdmin, cambiarClave: cambiarClave,
+    entrarAdmin: entrarAdmin, entrarAdminInicio: entrarAdminInicio, cambiarClave: cambiarClave,
     obtenerUsuarios: obtenerUsuarios, altaUsuario: altaUsuario, bajaUsuario: bajaUsuario, nuevoEnlaceUsuario: nuevoEnlaceUsuario,
     clavePublicaAvisos: clavePublicaAvisos, suscribir: suscribir, desuscribir: desuscribir,
     avisosPendientes: avisosPendientes, probarAviso: probarAviso };

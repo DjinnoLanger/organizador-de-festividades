@@ -250,6 +250,7 @@ const API = {
   crearEvento: (d, ej) => LL('crearEvento', d, ej),
   guardarEvento: d => LL('guardarEvento', eventoId, admin.usuario, admin.clave, d),
   entrarAdmin: (u, p) => LL('entrarAdmin', eventoId, u, p),
+  entrarAdminInicio: (u, p) => LL('entrarAdminInicio', u, p),
   cambiarClave: (a, n) => LL('cambiarClave', eventoId, admin.usuario, a, n),
   registrar: (n, t) => LL('registrar', eventoId, n, t),
   miWhatsApp: t => LL('guardarMiWhatsApp', eventoId, miToken(), t),
@@ -399,10 +400,11 @@ function pintarHola() {
   if (!ev()) { $('hola').innerHTML = ''; return; }
   $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bMisDatos">Mis datos</button>`
-    : `<button id="bRegistro">Registrarme</button>`) + '<button id="bOtroEv">Otro evento</button>';
+    : `<button id="bRegistro">Registrarme</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>';
   if ($('bMisDatos')) $('bMisDatos').onclick = misDatos;
   if ($('bRegistro')) $('bRegistro').onclick = () => pedirNombre();
   $('bOtroEv').onclick = irAInicio;
+  if ($('bAdmHola')) $('bAdmHola').onclick = entrarAdmin;
 }
 
 // ---------- Avance ----------
@@ -522,6 +524,13 @@ function pintarInicio() {
   if (hay) return;
   const l = misEventos();
   $('inicio').innerHTML = `${eventoId ? '<p class="aviso-suave">No encontré ese evento. Revisa el enlace que te mandaron o pídelo de nuevo a quien organiza.</p>' : ''}
+    <section class="tarjeta-ini" aria-labelledby="tAdmIni">
+      <h2 id="tAdmIni">Inicio de administrador</h2>
+      <p class="mini">Si creaste un evento, entra con tu nombre y tu contraseña para administrarlo.</p>
+      <label for="iUsu">Nombre</label><input id="iUsu" autocomplete="username" autocapitalize="words" maxlength="40">
+      <label for="iPass">Contraseña</label><input id="iPass" type="password" autocomplete="current-password" maxlength="60">
+      <div class="fila"><button class="pri" id="iEntrar">Entrar como administrador</button></div>
+    </section>
     <section class="tarjeta-ini">
       <h2>Organiza tu evento</h2>
       <p>Crea el evento, carga las tareas y comparte el enlace. Cada persona se registra, elige sus tareas y marca lo que hace. Quien crea el evento queda como su administrador.</p>
@@ -542,6 +551,27 @@ function pintarInicio() {
     irAEvento(e);
   };
   $('bCrearEv').onclick = crearEventoForm;
+  const entrar = async () => {
+    const u = $('iUsu').value.trim(), p = $('iPass').value;
+    if (!u || !p) { toast('Escribe tu nombre y la contraseña.'); return; }
+    $('iEntrar').disabled = true;
+    try {
+      const evs = await API.entrarAdminInicio(u, p);
+      const abrirComoAdmin = async v => {
+        cerrar(); eventoId = v.id; diaFiltro = ''; usuarios = [];
+        if (!leerLS('yo.' + v.id) && v.token) guardarLS('yo.' + v.id, v.token);
+        guardarSesion({usuario: u, clave: p, evento: v.id});
+        await leer(false); toast('Entraste como administrador de «' + v.nombre + '»'); cargarUsuarios(); revisarSuscripcion();
+      };
+      if (evs.length === 1) { await abrirComoAdmin(evs[0]); return; }
+      abrir(`<h2>¿Qué evento quieres administrar?</h2>${evs.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
+        <div class="bot"><button class="pri" data-adm="${esc(v.id)}">Administrar</button></div></div>`).join('')}<div class="fila"><button class="sut" id="admNo">Cancelar</button></div>`);
+      $('admNo').onclick = cerrar;
+      $('hoja').querySelectorAll('[data-adm]').forEach(b => b.onclick = () => abrirComoAdmin(evs.find(v => v.id === b.dataset.adm)));
+    } catch (e) { toast((e && e.message) || 'No pude entrar.'); }
+    finally { if ($('iEntrar')) $('iEntrar').disabled = false; }
+  };
+  $('iEntrar').onclick = entrar; $('iPass').onkeydown = e => { if (e.key === 'Enter') entrar(); };
   $('inicio').querySelectorAll('[data-ev]').forEach(b => b.onclick = () => irAEvento(b.dataset.ev));
   $('inicio').querySelectorAll('[data-olvidar]').forEach(b => b.onclick = () => { olvidarEvento(b.dataset.olvidar); pintarInicio(); });
 }
