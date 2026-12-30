@@ -83,7 +83,9 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   $('mCerrar').click();
   // Pedro se registra con el enlace de invitación
   await comoUsuario('');
-  ok($('velo').classList.contains('ver') && $('hoja').textContent.includes('¿Quién eres?'), 'sin enlace personal pide registrarse');
+  ok($('velo').classList.contains('ver') && $('hoja').textContent.includes('Registro como cooperador') && $('hoja').textContent.includes('Entrar como administrador'), 'al abrir la invitación: cooperador o administrador');
+  $('bvCoop').click(); await esperar(20);
+  ok($('nNombre') && $('hoja').querySelector('h2').textContent === 'Registro como cooperador', 'registro como cooperador');
   $('nNombre').value = 'ana'; $('nOk').click(); await esperar(400);
   ok($('toast').textContent.includes('Ya hay alguien registrado como Ana'), 'no se puede usar el nombre de otra persona');
   $('nNombre').value = 'Pedro'; $('nTel').value = '123'; $('nOk').click(); await esperar(400);
@@ -130,6 +132,7 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   await comoUsuario(tP);
   ok(!$('hola').textContent.includes('Pedro') && $('aviso').textContent.includes('Quedaste fuera'), 'Pedro ve que quedó fuera');
   await comoUsuario('');
+  $('bvCoop').click(); await esperar(20);
   ok($('hoja').textContent.includes('Inscripción cerrada'), 'con la inscripción cerrada no se puede registrar');
   $('nNo').click();
   $('bAdmin').click(); await esperar(20); $('aUsu').value = 'Pedro'; $('aPass').value = 'secreto1'; $('aOk').click(); await esperar(400);
@@ -158,7 +161,7 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   $('bCerrarSesion').click(); await esperar(20);
   ok(!$('csAdmin') && $('csTodo'), 'cerrar sesión de participante');
   $('csTodo').click(); await esperar(30);
-  ok($('hola').textContent.includes('Registrarme') && !w.localStorage.getItem('fest3.yo.' + E) && !$('bCerrarSesion'), 'cerró la sesión de Ana en este teléfono');
+  ok($('hola').textContent.includes('Registro como cooperador') && !w.localStorage.getItem('fest3.yo.' + E) && !$('bCerrarSesion'), 'cerró la sesión de Ana en este teléfono');
   await entrarAdmin();
   $('bCerrarSesion').click(); await esperar(20);
   $('csAdmin').click(); await esperar(30);
@@ -171,7 +174,7 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   $('bOtroEv').click(); await esperar(30);
   ok(!$('inicio').hidden && $('inicio').textContent.includes('Año Nuevo Familia Norambuena') && !$('admbar').textContent, 'inicio muestra tus eventos y sale del modo administrador');
   // inicio de administrador
-  ok($('inicio').textContent.includes('Inicio de administrador'), 'el inicio tiene inicio de administrador');
+  ok($('inicio').textContent.includes('Entrar como administrador') && $('inicio').textContent.includes('Registro como cooperador'), 'el inicio ofrece entrar como administrador o registro como cooperador');
   $('iUsu').value = 'Djinno'; $('iPass').value = 'mala123'; $('iEntrar').click(); await esperar(500);
   ok($('toast').textContent.includes('incorrectos') && !$('inicio').hidden, 'contraseña equivocada no entra');
   w.localStorage.clear();

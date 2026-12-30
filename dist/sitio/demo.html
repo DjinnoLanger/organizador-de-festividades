@@ -1585,7 +1585,7 @@ function pintarHola() {
   if (!ev()) { $('hola').innerHTML = ''; return; }
   $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bMisDatos">Mis datos</button>`
-    : `<button id="bRegistro">Registrarme</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>'
+    : `<button id="bRegistro">Registro como cooperador</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>'
     + (yo || admin ? '<button id="bCerrarSesion">Salir</button>' : '');
   if ($('bMisDatos')) $('bMisDatos').onclick = misDatos;
   if ($('bRegistro')) $('bRegistro').onclick = () => pedirNombre();
@@ -1711,31 +1711,31 @@ function pintarInicio() {
   if (hay) return;
   const l = misEventos();
   $('inicio').innerHTML = `${eventoId ? '<p class="aviso-suave">No encontré ese evento. Revisa el enlace que te mandaron o pídelo de nuevo a quien organiza.</p>' : ''}
+    <h2 class="dia">¿Cómo quieres entrar?</h2>
     <section class="tarjeta-ini" aria-labelledby="tAdmIni">
-      <h2 id="tAdmIni">Inicio de administrador</h2>
-      <p class="mini">Si creaste un evento, entra con tu nombre y tu contraseña para administrarlo.</p>
+      <h2 id="tAdmIni">Entrar como administrador</h2>
+      <p class="mini">Si creaste un evento, entra con tu nombre y tu contraseña.</p>
       <label for="iUsu">Nombre</label><input id="iUsu" autocomplete="username" autocapitalize="words" maxlength="40">
       <label for="iPass">Contraseña</label><input id="iPass" type="password" autocomplete="current-password" maxlength="60">
       <div class="fila"><button class="pri" id="iEntrar">Entrar como administrador</button></div>
+      <p class="mini">¿Todavía no tienes un evento?</p>
+      <div class="fila"><button class="sut" id="bCrearEv">Crear un evento</button></div>
     </section>
-    <section class="tarjeta-ini">
-      <h2>Organiza tu evento</h2>
-      <p>Crea el evento, carga las tareas y comparte el enlace. Cada persona se registra, elige sus tareas y marca lo que hace. Quien crea el evento queda como su administrador.</p>
-      <div class="fila"><button class="pri" id="bCrearEv">Crear un evento</button></div>
+    <section class="tarjeta-ini" aria-labelledby="tCoopIni">
+      <h2 id="tCoopIni">Registro como cooperador</h2>
+      <p class="mini">Para tomar tareas del evento. Abre el enlace de invitación que te mandaron, o pégalo aquí.</p>
+      <label for="pEnlace">Enlace de invitación</label><input id="pEnlace" inputmode="url" autocomplete="off" placeholder="https://…?e=…">
+      <div class="fila"><button class="pri" id="bPegar">Registrarme como cooperador</button></div>
     </section>
     ${l.length ? `<section class="tarjeta-ini"><h2>Tus eventos en este teléfono</h2>
       ${l.map(v => `<div class="per"><b>${esc(v.nombre)}</b> <span class="tel">${esc(v.desde === v.hasta ? nombreDia(v.desde) : nombreDia(v.desde) + ' al ' + nombreDia(v.hasta))}</span>
-        <div class="bot"><button class="pri" data-ev="${esc(v.id)}">Abrir</button><button data-olvidar="${esc(v.id)}">Quitar de la lista</button></div></div>`).join('')}</section>` : ''}
-    <section class="tarjeta-ini"><h2>¿Te invitaron?</h2>
-      <p class="mini">Abre el enlace que te mandaron. Si estás en la app instalada, pégalo aquí.</p>
-      <label for="pEnlace">Enlace del evento</label><input id="pEnlace" inputmode="url" autocomplete="off" placeholder="https://…?e=…">
-      <div class="fila"><button class="sut" id="bPegar">Abrir el enlace</button></div></section>`;
+        <div class="bot"><button class="pri" data-ev="${esc(v.id)}">Abrir</button><button data-olvidar="${esc(v.id)}">Quitar de la lista</button></div></div>`).join('')}</section>` : ''}`;
   $('bPegar').onclick = () => {
     let e = '', u = '';
     try { const q = new URL($('pEnlace').value.trim()).searchParams; e = q.get('e') || ''; u = q.get('u') || ''; } catch (x) {}
     if (!valido(e)) { toast('Ese enlace no trae un evento. Copia el enlace completo que te mandaron.'); return; }
     if (valido(u)) guardarLS('yo.' + e, u);
-    irAEvento(e);
+    irAEvento(e, true);
   };
   $('bCrearEv').onclick = crearEventoForm;
   const entrar = async () => {
@@ -1767,10 +1767,10 @@ function irAInicio() {
   datos = {comisiones: [], historial: [], url: datos.url, appInstalable: datos.appInstalable}; yo = '';
   cerrar(); pintar(); window.scrollTo && window.scrollTo(0, 0);
 }
-async function irAEvento(id) {
+async function irAEvento(id, comoCooperador) {
   eventoId = id; diaFiltro = ''; usuarios = []; guardarSesion(null);
   cerrar(); await leer(false);
-  if (ev() && !yo) pedirNombre();
+  if (ev() && !yo) comoCooperador ? pedirNombre() : bienvenida();
   revisarSuscripcion();
 }
 
@@ -1966,6 +1966,18 @@ function cerrar() { $('velo').classList.remove('ver'); $('hoja').innerHTML = '';
 $('velo').addEventListener('click', e => { if (e.target.id === 'velo') cerrar(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
 
+function bienvenida() {
+  if (!ev()) return;
+  abrir(`<h2>Bienvenido a ${esc(ev().nombre)}</h2>
+    <p>¿Cómo quieres entrar?</p>
+    <div class="fila"><button class="pri" id="bvCoop">Registro como cooperador</button></div>
+    <p class="mini">Los cooperadores toman las tareas y marcan lo que hacen.</p>
+    <div class="fila"><button class="sut" id="bvAdm">Entrar como administrador</button></div>
+    <div class="fila"><button class="sut" id="bvMirar">Solo mirar las tareas</button></div>`);
+  $('bvCoop').onclick = () => pedirNombre();
+  $('bvAdm').onclick = entrarAdmin;
+  $('bvMirar').onclick = cerrar;
+}
 function pedirNombre(despues) {
   if (!ev()) return;
   if (!ev().inscripcion) {
@@ -1973,7 +1985,7 @@ function pedirNombre(despues) {
       <div class="fila"><button class="sut" id="nNo">Ver las tareas</button></div>`);
     $('nNo').onclick = cerrar; return;
   }
-  abrir(`<h2>¿Quién eres?</h2>
+  abrir(`<h2>Registro como cooperador</h2>
     <p>Te registras en <b>${esc(ev().nombre)}</b>.</p><p class="mini">Tu nombre aparece en las tareas que tomes y cuando califiques las de otros. Queda guardado en este teléfono.</p>
     <label for="nNombre">Tu nombre</label>
     <input id="nNombre" maxlength="40" autocomplete="given-name" placeholder="Por ejemplo: Tía Carmen">
@@ -2449,7 +2461,7 @@ $('bResumen').onclick = resumen;
 
 pintarEvento(); setInterval(cuenta, 30000);
 pintarHola();
-leer(false).then(() => { if (ev() && !yo && !datos.deBaja) pedirNombre(); if (admin) cargarUsuarios(); revisarSuscripcion(); });
+leer(false).then(() => { if (ev() && !yo && !datos.deBaja && !admin) bienvenida(); if (admin) cargarUsuarios(); revisarSuscripcion(); });
 setInterval(() => {
   if (document.visibilityState === 'visible' && !ocupado && !$('velo').classList.contains('ver')) leer(true);
   const s = Math.round((Date.now() - ultimaLectura) / 1000);

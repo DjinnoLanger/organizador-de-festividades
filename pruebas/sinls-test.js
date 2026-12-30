@@ -17,7 +17,8 @@ const w = dom.window, d = w.document, $ = id => d.getElementById(id);
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await esperar(400);
-  if (!$('hoja').textContent.includes('¿Quién eres?')) throw new Error('no pide registrarse: ' + $('hoja').textContent + errores);
+  if (!$('bvCoop')) throw new Error('no ofrece registrarse: ' + $('hoja').textContent + errores);
+  $('bvCoop').click(); await esperar(20);
   $('nNombre').value = 'Nicolas'; $('nOk').click(); await esperar(300);
   if (!$('hola').textContent.includes('Nicolas')) throw new Error('no quedó registrado: ' + $('toast').textContent);
   const mesa = [...d.querySelectorAll('article.com')].find(a => a.querySelector('h3').textContent.startsWith('Poner la mesa'));
