@@ -1586,7 +1586,7 @@ function pintarHola() {
   $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bMisDatos">Mis datos</button>`
     : `<button id="bRegistro">Registrarme</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>'
-    + (yo || admin ? '<button id="bCerrarSesion">Cerrar sesión</button>' : '');
+    + (yo || admin ? '<button id="bCerrarSesion">Salir</button>' : '');
   if ($('bMisDatos')) $('bMisDatos').onclick = misDatos;
   if ($('bRegistro')) $('bRegistro').onclick = () => pedirNombre();
   $('bOtroEv').onclick = irAInicio;
@@ -2158,11 +2158,11 @@ function olvidarmeAqui() {
   cerrar(); pintar(); toast('Cerraste la sesión en este teléfono');
 }
 function cerrarSesion() {
-  abrir(`<h2>Cerrar sesión</h2>
+  abrir(`<h2>Salir</h2>
     ${admin ? `<p>Estás como administrador de «${esc(nombreEvento())}».</p>
       <div class="fila"><button class="pri" id="csAdmin">Cerrar sesión de administrador</button></div>
       <p class="mini">Sigues en el evento${yo ? ' como ' + esc(yo) : ''}, sin poder editar tareas ni ver los números.</p>` : ''}
-    ${yo ? `<div class="fila"><button class="${admin ? 'sut' : 'pri'}" id="csTodo">Cerrar sesión en este teléfono</button></div>
+    ${yo ? `<div class="fila"><button class="${admin ? 'sut' : 'pri'}" id="csTodo">Salir del evento en este teléfono</button></div>
       <p class="mini">Para volver a entrar como ${esc(yo)} necesitas tu enlace personal${admin ? ', o entrar como administrador desde el inicio' : ', que te lo da quien organiza'}.</p>` : ''}
     <div class="fila"><button class="sut" id="csNo">Cancelar</button></div>`);
   $('csNo').onclick = cerrar;
