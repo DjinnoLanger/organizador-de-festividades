@@ -1582,11 +1582,13 @@ function pintarHola() {
   if (!ev()) { $('hola').innerHTML = ''; return; }
   $('hola').innerHTML = (yo
     ? `Hola, <b>${esc(yo)}</b><button id="bMisDatos">Mis datos</button>`
-    : `<button id="bRegistro">Registrarme</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>';
+    : `<button id="bRegistro">Registrarme</button>`) + (admin ? '' : '<button id="bAdmHola">Administrador</button>') + '<button id="bOtroEv">Inicio</button>'
+    + (yo || admin ? '<button id="bCerrarSesion">Cerrar sesión</button>' : '');
   if ($('bMisDatos')) $('bMisDatos').onclick = misDatos;
   if ($('bRegistro')) $('bRegistro').onclick = () => pedirNombre();
   $('bOtroEv').onclick = irAInicio;
   if ($('bAdmHola')) $('bAdmHola').onclick = entrarAdmin;
+  if ($('bCerrarSesion')) $('bCerrarSesion').onclick = cerrarSesion;
 }
 
 // ---------- Avance ----------
@@ -1816,7 +1818,7 @@ function pintarAdmin() {
   $('bAdmin').textContent = admin ? 'Salir del modo administrador' : 'Administrador';
   $('admbar').innerHTML = admin && ev() ? `<div class="admbar"><b>Administras «${esc(nombreEvento())}»: tareas, horarios y usuarios.</b>
     <button id="aUsuarios">Usuarios</button><button id="aEvento">Datos del evento</button><button id="aInvitar">Invitar</button>
-    <button id="aClave">Cambiar mi contraseña</button><button id="aSalir">Salir</button></div>` : '';
+    <button id="aClave">Cambiar mi contraseña</button><button id="aSalir">Cerrar sesión de administrador</button></div>` : '';
   if (admin && ev()) {
     $('aSalir').onclick = salirAdmin; $('aClave').onclick = cambiarClave;
     $('aEvento').onclick = datosEvento; $('aInvitar').onclick = () => invitar(false);
@@ -2004,7 +2006,7 @@ function misDatos() {
     <label>Tu enlace personal</label><p class="inv">${esc(enlacePersonal({token: miToken()}))}</p>
     <p class="mini">Con él entras como ${esc(yo)} desde otro teléfono o desde la app instalada. No se lo pases a nadie.</p>
     <div class="fila"><button class="sut" id="mCopiar">Copiar mi enlace</button></div>
-    <div class="fila"><button class="sut" id="mOlvidar">Salir en este teléfono</button></div>
+    <div class="fila"><button class="sut" id="mOlvidar">Cerrar sesión en este teléfono</button></div>
     <p class="mini">Si sales, para volver a entrar como ${esc(yo)} necesitas tu enlace personal, que te lo da quien organiza.</p>`);
   $('mNo').onclick = cerrar;
   $('mOk').onclick = async () => {
@@ -2012,7 +2014,7 @@ function misDatos() {
     try { await API.miWhatsApp(t); cerrar(); await leer(true); toast('WhatsApp guardado'); } catch (e) { toast((e && e.message) || 'No pude guardarlo.'); }
   };
   $('mCopiar').onclick = async () => { try { await navigator.clipboard.writeText(enlacePersonal({token: miToken()})); toast('Enlace copiado'); } catch (e) { toast('No pude copiar. Mantén apretado el enlace para copiarlo.'); } };
-  $('mOlvidar').onclick = () => { guardarLS('yo.' + eventoId, null); yo = ''; cerrar(); leer(true); toast('Saliste en este teléfono'); };
+  $('mOlvidar').onclick = olvidarmeAqui;
 }
 function editar(c) {
   if (!admin) { entrarAdmin(); return; }
@@ -2147,6 +2149,23 @@ function guardarSesion(a) {
   try { a ? sessionStorage.setItem('fest3.admin', JSON.stringify(a)) : sessionStorage.removeItem('fest3.admin'); } catch (e) {}
 }
 function salirAdmin() { guardarSesion(null); usuarios = []; cerrar(); pintar(); }
+function olvidarmeAqui() {
+  guardarLS('yo.' + eventoId, null); yo = ''; guardarSesion(null); usuarios = [];
+  if (datos) { datos.yo = null; }
+  cerrar(); pintar(); toast('Cerraste la sesión en este teléfono');
+}
+function cerrarSesion() {
+  abrir(`<h2>Cerrar sesión</h2>
+    ${admin ? `<p>Estás como administrador de «${esc(nombreEvento())}».</p>
+      <div class="fila"><button class="pri" id="csAdmin">Cerrar sesión de administrador</button></div>
+      <p class="mini">Sigues en el evento${yo ? ' como ' + esc(yo) : ''}, sin poder editar tareas ni ver los números.</p>` : ''}
+    ${yo ? `<div class="fila"><button class="${admin ? 'sut' : 'pri'}" id="csTodo">Cerrar sesión en este teléfono</button></div>
+      <p class="mini">Para volver a entrar como ${esc(yo)} necesitas tu enlace personal${admin ? ', o entrar como administrador desde el inicio' : ', que te lo da quien organiza'}.</p>` : ''}
+    <div class="fila"><button class="sut" id="csNo">Cancelar</button></div>`);
+  $('csNo').onclick = cerrar;
+  if ($('csAdmin')) $('csAdmin').onclick = () => { salirAdmin(); toast('Cerraste la sesión de administrador'); };
+  if ($('csTodo')) $('csTodo').onclick = olvidarmeAqui;
+}
 
 function entrarAdmin() {
   if (!ev()) { crearEventoForm(); return; }

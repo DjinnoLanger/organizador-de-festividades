@@ -125,7 +125,7 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   ok(filaPedro().textContent.includes('De baja') && !panes()[1].querySelector('.gente').textContent.includes('Pedro') && $('wsp').textContent.includes('Dados de baja'), 'baja: Pedro sale de las tareas pendientes');
   // cerrar inscripción
   btn('Datos del evento', $('admbar')).click(); await esperar(20); $('vIns').checked = false; $('vOk').click(); await esperar(500);
-  btn('Salir', $('admbar')).click(); await esperar(20);
+  btn('Cerrar sesión de administrador', $('admbar')).click(); await esperar(20);
   ok(!$('admbar').textContent && !$('wsp').textContent, 'salir del modo administrador oculta los números');
   await comoUsuario(tP);
   ok(!$('hola').textContent.includes('Pedro') && $('aviso').textContent.includes('Quedaste fuera'), 'Pedro ve que quedó fuera');
@@ -154,6 +154,15 @@ const marcarTodo = async n => { for (const cb of [...tarjeta(n).querySelectorAll
   } else {
     ok($('avisos').textContent.includes('Instala la app en tu teléfono'), 'modo prueba explica la app instalable');
   }
+  // cerrar sesión
+  $('bCerrarSesion').click(); await esperar(20);
+  ok(!$('csAdmin') && $('csTodo'), 'cerrar sesión de participante');
+  $('csTodo').click(); await esperar(30);
+  ok($('hola').textContent.includes('Registrarme') && !w.localStorage.getItem('fest3.yo.' + E) && !$('bCerrarSesion'), 'cerró la sesión de Ana en este teléfono');
+  await entrarAdmin();
+  $('bCerrarSesion').click(); await esperar(20);
+  $('csAdmin').click(); await esperar(30);
+  ok(!$('admbar').textContent && $('hola').textContent.includes('Djinno') && $('bCerrarSesion'), 'cerrar sesión de administrador deja seguir como participante');
   // seguridad: nombres raros
   await entrarAdmin();
   $('uAlta').click(); await esperar(20); $('uNom').value = '<img src=x onerror=alert(1)>'; $('uOk').click(); await esperar(600); $('mCerrar').click();
