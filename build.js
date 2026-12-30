@@ -65,7 +65,14 @@ const adaptadorPWA = `<script src="config.js"></script>
       if (!api) return Promise.reject(new Error('Falta el enlace de la app. Ábrela desde el enlace que te mandaron.'));
       return fetch(api, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
         .then(function (r) { return r.json(); })
-        .then(function (d) { if (!d || !d.ok) throw new Error((d && d.error) || 'Error'); return d.r; });
+        .then(function (d) {
+          if (!d || !d.ok) {
+            var m = (d && d.error) || 'Error';
+            if (/Función desconocida/.test(m)) m = 'El código en Google es de una versión anterior a esta app. Pega el código nuevo y usa Implementar > Administrar implementaciones > Nueva versión.';
+            throw new Error(m);
+          }
+          return d.r;
+        });
     }
   };
 })();
