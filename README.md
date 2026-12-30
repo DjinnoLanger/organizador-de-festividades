@@ -27,7 +27,7 @@ App gratis y genérica para repartir las tareas de un evento de 1 a 5 días (una
 ## Pruebas
 
 ```
-cd pruebas && npm install jsdom@24 && node firma-test.js && node servidor-test.js && node cliente-test.js demo && node cliente-test.js pwa && node gas-test.js && node enlace-test.js
+cd pruebas && npm install jsdom@24 && node firma-test.js && node servidor-test.js && node cliente-test.js demo && node cliente-test.js pwa && node gas-test.js && node enlace-test.js && node sinls-test.js
 ```
 
 Las pruebas simulan Google Apps Script; no reemplazan una prueba real en el teléfono.
